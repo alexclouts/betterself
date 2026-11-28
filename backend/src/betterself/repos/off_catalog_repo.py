@@ -1,15 +1,12 @@
-import logging
-import sqlite3
-from collections.abc import Iterator
-from contextlib import contextmanager
+from collections.abc import Iterable
 from dataclasses import dataclass
 from decimal import Decimal
-from pathlib import Path
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
 
 from betterself.core.exceptions import CatalogUnavailable
-from betterself.core.text_search import barcode_candidates, name_rank, tokenize
-
-logger = logging.getLogger(__name__)
+from betterself.models.catalog_models import CATALOG_SCHEMA, products
 
 # Les valeurs nutritionnelles d'Open Food Facts sont exprimées pour 100 g.
 REFERENCE_WEIGHT_G = Decimal("100.00")
@@ -24,10 +21,12 @@ MAX_SERVING_G = 1000
 # Longueur maximale des colonnes `unit_name` et `unit_name_plural`.
 MAX_UNIT_LENGTH = 50
 
+# Colonnes lues pour construire un CatalogProduct, dans l'ordre attendu par _to_product.
 PRODUCT_COLUMNS = (
-    "p.code, p.name, p.brands, p.serving_g, "
-    "p.unit_name, p.unit_name_plural, p.unit_g, p.weight_is_estimated, "
-    "p.kcal_100g, p.protein_100g, p.carbs_100g, p.fat_100g, p.scans"
+    products.c.code, products.c.name, products.c.brands, products.c.serving_g,
+    products.c.unit_name, products.c.unit_name_plural, products.c.unit_g,
+    products.c.weight_is_estimated, products.c.kcal_100g, products.c.protein_100g,
+    products.c.carbs_100g, products.c.fat_100g, products.c.scans,
 )
 
 
@@ -92,76 +91,27 @@ def _to_product(row: tuple) -> CatalogProduct:
 
 
 """
-Consulte, en lecture seule, le catalogue local construit à partir de l'export
-Open Food Facts. Lève `CatalogUnavailable` si le catalogue est absent ou illisible.
-
-Le fichier est ouvert à chaque requête, ce qui permet de le remplacer par une
-version plus récente sans redémarrer l'application.
+Consulte, en lecture seule, le catalogue construit à partir de l'export Open Food
+Facts (models/catalog_models.py). Lève `CatalogUnavailable` si le catalogue n'a
+pas encore été construit dans cette base de données.
 """
 class OffCatalogRepository:
-    def __init__(self, path: str | None):
-        self.path = path
+    def __init__(self, db: Session):
+        self.db = db
 
-    @contextmanager
-    def _connect(self) -> Iterator[sqlite3.Connection]:
-        # as_uri() encode les espaces du chemin ; mode=ro ne crée jamais de fichier.
-        uri = f"{Path(self.path).resolve().as_uri()}?mode=ro"
-        connection = sqlite3.connect(uri, uri=True)
-        try:
-            yield connection
-        finally:
-            connection.close()
-
-    def _fetch(self, statement: str, parameters: tuple, words: list[str]) -> list[CatalogProduct]:
-        if not self.path:
-            raise CatalogUnavailable("OFF_CATALOG_PATH n'est pas configuré.")
-
-        try:
-            with self._connect() as connection:
-                connection.create_function(
-                    "name_rank", 1, lambda name: name_rank(name, words), deterministic=True
-                )
-                rows = connection.execute(statement, parameters).fetchall()
-        except sqlite3.Error as error:
-            logger.warning("Catalogue Open Food Facts inaccessible.", exc_info=True)
-            raise CatalogUnavailable("Le catalogue est illisible.") from error
-
-        return [_to_product(row) for row in rows]
+    # Vérifie que la table existe, sans erreur SQL : une erreur annulerait la transaction en cours.
+    def is_available(self) -> bool:
+        table = func.to_regclass(f"{CATALOG_SCHEMA}.{products.name}")
+        return self.db.scalar(select(table)) is not None
 
     # Retourne un produit selon son code-barres exact.
     def get(self, code: str) -> CatalogProduct | None:
-        products = self._fetch(
-            f"SELECT {PRODUCT_COLUMNS} FROM products p WHERE p.code = ?", (code,), []
-        )
-        return products[0] if products else None
+        return self.get_many([code]).get(code)
 
-    """
-    Recherche des produits par code-barres, ou par nom et marque.
-    Les résultats sont triés par pertinence du nom, puis par popularité.
-    """
-    def search(self, query: str, limit: int = 20) -> list[CatalogProduct]:
-        words = tokenize(query)
-        if not words:
-            return []
+    # Retourne les produits portant ces codes-barres, indexés par code.
+    def get_many(self, codes: Iterable[str]) -> dict[str, CatalogProduct]:
+        if not self.is_available():
+            raise CatalogUnavailable("Le catalogue n'a pas été construit.")
 
-        for code in barcode_candidates(query):
-            product = self.get(code)
-            if product:
-                return [product]
-
-        # Chaque mot est mis entre guillemets pour que la syntaxe FTS5
-        # (OR, NEAR, *, :) saisie par l'utilisateur ne soit jamais interprétée.
-        match = " ".join(f'"{word}"*' for word in words)
-
-        return self._fetch(
-            f"""
-            SELECT {PRODUCT_COLUMNS}
-            FROM products_fts f
-            JOIN products p ON p.rowid = f.rowid
-            WHERE products_fts MATCH ?
-            ORDER BY name_rank(p.name), p.scans DESC, length(p.name), p.code
-            LIMIT ?
-            """,
-            (match, limit),
-            words,
-        )
+        rows = self.db.execute(select(*PRODUCT_COLUMNS).where(products.c.code.in_(list(codes))))
+        return {row.code: _to_product(tuple(row)) for row in rows}

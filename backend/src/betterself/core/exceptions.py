@@ -14,7 +14,7 @@ class RecipeWithoutIngredients(Exception):
         self.message = message
         super().__init__(self.message)
 
-# Le catalogue Open Food Facts est absent ou illisible.
+# Le catalogue Open Food Facts n'a pas été construit dans la base de données.
 class CatalogUnavailable(Exception):
     def __init__(self, message="Le catalogue Open Food Facts est indisponible"):
         self.message = message

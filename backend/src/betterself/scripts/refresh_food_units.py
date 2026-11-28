@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from betterself.core.database import SessionLocal, settings
+from betterself.core.database import SessionLocal
 # Tous les modèles doivent être chargés pour que SQLAlchemy résolve les relations
 # (Food → User, FoodConsumption…), comme dans alembic/env.py.
 from betterself.models import (  # noqa: F401
@@ -46,10 +46,11 @@ def refresh_food_units(db: Session, catalog: OffCatalogRepository) -> RefreshRep
             Food.source == FoodSource.OPEN_FOOD_FACTS,
             Food.external_reference_id.is_not(None),
         )
-    )
+    ).all()
+    catalog_products = catalog.get_many(food.external_reference_id for food in foods)
 
     for food in foods:
-        product = catalog.get(food.external_reference_id)
+        product = catalog_products.get(food.external_reference_id)
         if product is None:
             report.missing += 1
             continue
@@ -72,9 +73,8 @@ def refresh_food_units(db: Session, catalog: OffCatalogRepository) -> RefreshRep
 
 
 def main() -> None:
-    catalog = OffCatalogRepository(settings.off_catalog_path)
     with SessionLocal() as db:
-        report = refresh_food_units(db, catalog)
+        report = refresh_food_units(db, OffCatalogRepository(db))
         db.commit()
     print(
         f"{report.updated} aliments mis à jour, {report.unchanged} inchangés, "

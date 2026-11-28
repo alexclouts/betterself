@@ -1,7 +1,6 @@
 import pytest
 from sqlalchemy import func, select
 
-from betterself.core.config import settings
 from betterself.models.food_models import Food
 from tests.api_helpers import FOODS_URL
 from tests.test_food_search import consume, create_food, import_product
@@ -20,12 +19,12 @@ UNKNOWN_CODE = "4006381333931"
 
 
 @pytest.fixture
-def headers(client, configured_catalog):
+def headers(client, off_catalog):
     return auth_headers(register_and_login(client))
 
 
 @pytest.fixture
-def other_headers(client, configured_catalog):
+def other_headers(client, off_catalog):
     return auth_headers(register_and_login_other_user(client))
 
 
@@ -37,7 +36,7 @@ def count_foods(test_session) -> int:
     return test_session.scalar(select(func.count()).select_from(Food))
 
 
-def test_barcode_requires_authentication(client, configured_catalog):
+def test_barcode_requires_authentication(client, off_catalog):
     assert find(client, {}, CATALOG_CODE).status_code == 401
 
 
@@ -130,9 +129,9 @@ def test_barcode_invalid_format(client, headers, code):
 
 # Sans catalogue, un code inconnu de la base répond 503 : le client peut proposer
 # de créer l'aliment sans affirmer que le produit n'existe pas.
-def test_barcode_without_catalog(client, headers, monkeypatch):
+def test_barcode_without_catalog(client, headers, remove_catalog):
     food = create_food(client, headers, "Hummus maison", external_reference_id=UNKNOWN_CODE)
-    monkeypatch.setattr(settings, "off_catalog_path", None)
+    remove_catalog()
 
     # Les aliments de la base restent disponibles.
     assert find(client, headers, UNKNOWN_CODE).json()["food_id"] == food["id"]

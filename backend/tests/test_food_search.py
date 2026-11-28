@@ -3,7 +3,6 @@ from decimal import Decimal
 import pytest
 from sqlalchemy import func, select
 
-from betterself.core.config import settings
 from betterself.models.food_models import Food
 from tests.api_helpers import FOODS_URL
 from tests.utils import auth_headers, register_and_login, register_and_login_other_user
@@ -12,12 +11,12 @@ SEARCH_URL = f"{FOODS_URL}/search"
 
 
 @pytest.fixture
-def headers(client, configured_catalog):
+def headers(client, off_catalog):
     return auth_headers(register_and_login(client))
 
 
 @pytest.fixture
-def other_headers(client, configured_catalog):
+def other_headers(client, off_catalog):
     return auth_headers(register_and_login_other_user(client))
 
 
@@ -58,7 +57,7 @@ def consume(client, headers, food, consumed_at="2026-01-01T12:00:00Z"):
     return response.json()
 
 
-def test_search_requires_authentication(client, configured_catalog):
+def test_search_requires_authentication(client, off_catalog):
     assert client.get(SEARCH_URL, params={"query": "lait"}).status_code == 401
 
 
@@ -211,12 +210,12 @@ def test_limit(client, headers):
 
 
 # Sans catalogue, les aliments de la base restent disponibles.
-def test_search_without_catalog(client, headers, monkeypatch):
+def test_search_without_catalog(client, headers, remove_catalog):
     create_food(client, headers, "Café au lait")
     available = client.get(SEARCH_URL, params={"query": "lait"}, headers=headers).json()
     assert available["catalog_available"] is True
 
-    monkeypatch.setattr(settings, "off_catalog_path", None)
+    remove_catalog()
     body = client.get(SEARCH_URL, params={"query": "lait"}, headers=headers).json()
     assert body["catalog_available"] is False
     assert names(body["results"]) == ["Café au lait"]

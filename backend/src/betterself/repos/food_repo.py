@@ -1,17 +1,27 @@
 import uuid
+from dataclasses import dataclass
 from datetime import datetime
 
-from sqlalchemy import Select, and_, case, func, or_, select
+from sqlalchemy import DateTime, Select, Text, Uuid, and_, case, cast, func, literal, null, or_, select, union_all
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from betterself.core.exceptions import RecordNotFound
-from betterself.core.text_search import folded_column
+from betterself.core.text_search import folded_column, name_rank, prefix_query, words_column
+from betterself.models.catalog_models import products
 from betterself.models.consumption_models import FoodConsumption
 from betterself.models.food_models import Food, FoodSource
 from betterself.repos.off_catalog_repo import CatalogProduct
 from betterself.schemas.food_schemas import FoodCreate, FoodUpdate
 from betterself.models.user_models import User
+
+# Résultat de recherche : un aliment de la base ou un produit du catalogue.
+@dataclass(frozen=True)
+class SearchHit:
+    food_id: uuid.UUID | None
+    catalog_code: str | None
+    in_history: bool
+
 
 """
 Gère le catalogue d'aliments et de produits alimentaires.
@@ -62,11 +72,12 @@ class FoodRepository:
 
 
     """
-    Sélectionne les aliments avec la date de leur dernière utilisation par l'utilisateur.
-    Un aliment qu'il a créé, mais pas encore consigné, compte à partir de sa création.
-    La date est nulle si l'aliment ne fait pas partie de son historique.
+    Date de la dernière utilisation d'un aliment par l'utilisateur, avec la sous-requête
+    de ses consommations à joindre sur `foods`. Un aliment qu'il a créé, mais pas encore
+    consigné, compte à partir de sa création. La date est nulle si l'aliment ne fait
+    pas partie de son historique.
     """
-    def _select_with_last_use(self, user: User) -> Select[tuple[Food, datetime | None]]:
+    def _last_use(self, user: User):
         consumptions = (
             select(
                 FoodConsumption.food_id,
@@ -79,9 +90,14 @@ class FoodRepository:
         last_use = func.coalesce(
             consumptions.c.consumed_at,
             case((Food.created_by_user_id == user.id, Food.created_at)),
-        ).label("last_use")
+        )
+        return consumptions, last_use
 
-        return select(Food, last_use).outerjoin(
+
+    # Sélectionne les aliments avec la date de leur dernière utilisation par l'utilisateur.
+    def _select_with_last_use(self, user: User) -> Select[tuple[Food, datetime | None]]:
+        consumptions, last_use = self._last_use(user)
+        return select(Food, last_use.label("last_use")).outerjoin(
             consumptions, consumptions.c.food_id == Food.id
         )
 
@@ -95,37 +111,118 @@ class FoodRepository:
 
 
     """
-    Recherche des aliments dont le nom ou la marque contient tous les mots (déjà
-    normalisés), ou qui portent l'un des codes fournis. Chaque aliment est accompagné
-    de la date de sa dernière utilisation.
+    Recherche unique dans les aliments et dans le catalogue Open Food Facts, triée
+    entièrement par PostgreSQL. Les mots sont déjà normalisés (tokenize).
+
+    Un aliment correspond si son nom ou sa marque contient tous les mots, s'il porte
+    l'un des codes fournis, ou, pour un produit importé, si sa fiche du catalogue
+    correspond. Un produit du catalogue déjà importé n'apparaît qu'une fois, comme aliment.
+
+    Ordre : les `history_on_top` meilleurs aliments de l'historique de l'utilisateur
+    (pertinence, puis le plus récent), puis tous les autres résultats par pertinence
+    du nom, popularité, puis longueur du nom.
+
+    Sans catalogue (with_catalog=False), seuls les aliments sont cherchés.
     """
-    def search_with_history(
+    def search(
         self,
         user: User,
         *,
         words: list[str],
         barcodes: list[str],
-        catalog_codes: list[str],
-        limit: int = 200,
-    ) -> list[tuple[Food, datetime | None]]:
-        statement = self._select_with_last_use(user)
-        last_use = statement.selected_columns.last_use
-        text = folded_column(Food.name) + " " + folded_column(Food.brand)
+        with_catalog: bool,
+        history_on_top: int,
+        limit: int,
+    ) -> list[SearchHit]:
+        consumptions, last_use = self._last_use(user)
+        food_text = folded_column(Food.name) + " " + folded_column(Food.brand)
+        food_matches = [
+            # Les mots ne contiennent que des lettres et des chiffres : aucun
+            # caractère spécial de LIKE à échapper.
+            and_(*(food_text.like(f"%{word}%") for word in words)),
+            Food.external_reference_id.in_(barcodes),
+        ]
 
-        statement = statement.where(
-            or_(
-                # Les mots ne contiennent que des lettres et des chiffres : aucun
-                # caractère spécial de LIKE à échapper.
-                and_(*(text.like(f"%{word}%") for word in words)),
-                Food.external_reference_id.in_(barcodes),
+        foods = (
+            select(
+                Food.id.label("food_id"),
+                cast(null(), Text).label("catalog_code"),
+                Food.name.label("name"),
+                name_rank(words_column(Food.name), words).label("rank"),
+                last_use.label("last_use"),
+            )
+            .select_from(Food)
+            .outerjoin(consumptions, consumptions.c.food_id == Food.id)
+        )
+        branches = []
+
+        if with_catalog:
+            query = prefix_query(words)
+            # La popularité d'un produit importé est celle de sa fiche du catalogue.
+            foods = foods.add_columns(func.coalesce(products.c.scans, 0).label("popularity")).outerjoin(
+                products,
                 and_(
                     Food.source == FoodSource.OPEN_FOOD_FACTS,
-                    Food.external_reference_id.in_(catalog_codes),
+                    products.c.code == Food.external_reference_id,
                 ),
             )
-        ).order_by(last_use.desc().nulls_last(), func.length(Food.name))
+            food_matches.append(products.c.search_vector.op("@@")(query))
 
-        return [(food, used) for food, used in self.db.execute(statement.limit(limit))]
+            already_imported = select(Food.id).where(
+                Food.source == FoodSource.OPEN_FOOD_FACTS,
+                Food.external_reference_id == products.c.code,
+            )
+            branches.append(
+                select(
+                    cast(null(), Uuid).label("food_id"),
+                    products.c.code.label("catalog_code"),
+                    products.c.name.label("name"),
+                    name_rank(products.c.name_words, words).label("rank"),
+                    cast(null(), DateTime(timezone=True)).label("last_use"),
+                    products.c.scans.label("popularity"),
+                ).where(
+                    or_(products.c.search_vector.op("@@")(query), products.c.code.in_(barcodes)),
+                    ~already_imported.exists(),
+                )
+            )
+        else:
+            foods = foods.add_columns(literal(0).label("popularity"))
+
+        candidates = union_all(foods.where(or_(*food_matches)), *branches).subquery("candidates")
+
+        # Position de chaque aliment de l'historique parmi ceux de l'historique.
+        in_history = candidates.c.last_use.is_not(None)
+        ranked = select(
+            candidates,
+            in_history.label("in_history"),
+            func.row_number()
+            .over(partition_by=in_history, order_by=(candidates.c.rank, candidates.c.last_use.desc()))
+            .label("history_position"),
+        ).subquery("ranked")
+
+        on_top = and_(ranked.c.in_history, ranked.c.history_position <= history_on_top)
+        statement = (
+            select(ranked.c.food_id, ranked.c.catalog_code, ranked.c.in_history)
+            .order_by(
+                on_top.desc(),
+                case((on_top, ranked.c.history_position)),
+                ranked.c.rank,
+                ranked.c.popularity.desc(),
+                func.length(ranked.c.name),
+                # Ordre des caractères, indépendant de la langue de la base.
+                ranked.c.name.collate("C"),
+                ranked.c.catalog_code,
+            )
+            .limit(limit)
+        )
+        return [SearchHit(*row) for row in self.db.execute(statement)]
+
+
+    # Retourne les aliments portant ces identifiants, indexés par identifiant.
+    def get_many(self, food_ids: list[uuid.UUID]) -> dict[uuid.UUID, Food]:
+        if not food_ids:
+            return {}
+        return {food.id: food for food in self.db.scalars(select(Food).where(Food.id.in_(food_ids)))}
 
 
     """

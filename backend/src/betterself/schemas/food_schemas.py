@@ -157,5 +157,5 @@ class FoodSearchResult(BaseModel):
 
 class FoodSearchRead(BaseModel):
     results: list[FoodSearchResult]
-    # Faux si le catalogue Open Food Facts est absent ou illisible.
+    # Faux si le catalogue Open Food Facts n'a pas encore été construit dans la base.
     catalog_available: bool
