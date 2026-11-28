@@ -3,7 +3,10 @@ from decimal import Decimal
 import pytest
 from sqlalchemy import func, select
 
+from betterself.core.exceptions import CatalogUnavailable
 from betterself.models.food_models import Food
+from betterself.repos.food_repo import FoodRepository
+from betterself.repos.off_catalog_repo import OffCatalogRepository
 from tests.api_helpers import FOODS_URL
 from tests.utils import auth_headers, register_and_login, register_and_login_other_user
 
@@ -207,6 +210,27 @@ def test_barcode_finds_imported_food(client, headers):
 def test_limit(client, headers):
     create_food(client, headers, "Café au lait")
     assert len(search(client, headers, "lait", limit=3)) == 3
+
+
+# Un résultat disparu entre la recherche et son chargement (catalogue remplacé,
+# aliment supprimé) est omis, sans faire échouer la recherche.
+@pytest.mark.parametrize("lookup", ["empty", "unavailable"])
+def test_results_gone_after_search_are_skipped(client, headers, monkeypatch, lookup):
+    create_food(client, headers, "Café au lait")
+
+    def get_many(self, codes):
+        if lookup == "unavailable":
+            raise CatalogUnavailable()
+        return {}
+
+    monkeypatch.setattr(OffCatalogRepository, "get_many", get_many)
+    assert names(search(client, headers, "lait")) == ["Café au lait"]
+
+
+def test_deleted_food_is_skipped(client, headers, monkeypatch):
+    create_food(client, headers, "Café au lait")
+    monkeypatch.setattr(FoodRepository, "get_many", lambda self, food_ids: {})
+    assert names(search(client, headers, "lait"))[0] == "Lait"
 
 
 # Sans catalogue, les aliments de la base restent disponibles.

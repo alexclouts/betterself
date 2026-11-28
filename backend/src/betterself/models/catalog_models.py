@@ -16,7 +16,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import ARRAY, TSVECTOR
 
-from betterself.core.text_search import fold, tokenize
+from betterself.core.text_search import tokenize
 
 """
 Catalogue Open Food Facts, dans le schéma PostgreSQL « catalog ».
@@ -58,7 +58,9 @@ products = Table(
     Column("modified", BigInteger),
     # Mots du nom, sans accents ni majuscules (tokenize) : servent au classement.
     Column("name_words", ARRAY(Text), nullable=False),
-    # Nom et marque sans accents ni majuscules (fold) : servent à la recherche.
+    # Mots du nom et de la marque (tokenize), séparés par des espaces : servent à la recherche.
+    # Le découpage est fait en Python, comme pour les termes cherchés : le parseur de
+    # PostgreSQL garderait « mr.noodles », « lait/chocolat » ou « 3.25 » en un seul mot.
     Column("search_text", Text, nullable=False),
     Column(
         "search_vector",
@@ -96,7 +98,8 @@ def write_catalog(connection: Connection, rows: Iterable[tuple], schema: str = C
     with cursor.copy(statement) as copy:
         for row in rows:
             name, brands = row[1], row[2]
-            copy.write_row((*row, tokenize(name), fold(f"{name} {brands or ''}")))
+            search_words = tokenize(f"{name} {brands or ''}")
+            copy.write_row((*row, tokenize(name), " ".join(search_words)))
 
 
 """

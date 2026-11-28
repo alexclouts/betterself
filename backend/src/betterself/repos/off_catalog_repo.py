@@ -2,7 +2,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from decimal import Decimal
 
-from sqlalchemy import func, select
+from sqlalchemy import Text, any_, case, false, func, literal, select
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Session
 
 from betterself.core.exceptions import CatalogUnavailable
@@ -99,10 +100,20 @@ class OffCatalogRepository:
     def __init__(self, db: Session):
         self.db = db
 
-    # Vérifie que la table existe, sans erreur SQL : une erreur annulerait la transaction en cours.
+    """
+    Vérifie que le catalogue existe et que l'application peut le lire, sans erreur SQL :
+    une erreur annulerait la transaction en cours. Les droits sont vérifiés aussi, car
+    ils disparaissent si le schéma est recréé sans les accorder de nouveau (voir README).
+    CASE garantit l'ordre : la table n'est cherchée qu'avec l'accès au schéma.
+    """
     def is_available(self) -> bool:
+        schema = func.to_regnamespace(CATALOG_SCHEMA)
         table = func.to_regclass(f"{CATALOG_SCHEMA}.{products.name}")
-        return self.db.scalar(select(table)) is not None
+        readable = case(
+            (~func.coalesce(func.has_schema_privilege(schema, "USAGE"), false()), false()),
+            else_=func.coalesce(func.has_table_privilege(table, "SELECT"), false()),
+        )
+        return bool(self.db.scalar(select(readable)))
 
     # Retourne un produit selon son code-barres exact.
     def get(self, code: str) -> CatalogProduct | None:
@@ -113,5 +124,7 @@ class OffCatalogRepository:
         if not self.is_available():
             raise CatalogUnavailable("Le catalogue n'a pas été construit.")
 
-        rows = self.db.execute(select(*PRODUCT_COLUMNS).where(products.c.code.in_(list(codes))))
+        # Un seul paramètre (un tableau) : PostgreSQL limite une requête à 65 535 paramètres.
+        searched = literal(list(codes), ARRAY(Text))
+        rows = self.db.execute(select(*PRODUCT_COLUMNS).where(products.c.code == any_(searched)))
         return {row.code: _to_product(tuple(row)) for row in rows}

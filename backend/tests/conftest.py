@@ -100,6 +100,10 @@ PRODUCTS = [
     ("0000000000086", "Poudre portion trop grande", None, 2500, 350, 10, 70, 3, 0),
     ("0000000000093", "Poudre portion limite", None, 1000, 350, 10, 70, 3, 0),
     ("0055653170259", "Biscuits à l'érable", "Dare", 20, 470.588, 5, 70, 19, 5),
+    # Ponctuation à l'intérieur d'un mot : le mot doit quand même être trouvé.
+    ("0000000000109", "Mr.Noodles poulet", "Nissin", 85, 450, 9, 60, 18, 3),
+    ("0000000000116", "Jus pomme/mangue", "Oasis", 250, 45, 0.2, 11, 0, 4),
+    ("0000000000123", "Yogourt 3.25 %", "Liberté", 175, 90, 4, 5, 3.25, 2),
 ]
 
 # Unités tirées de `serving_size` : code → (unité, pluriel, poids, poids estimé).

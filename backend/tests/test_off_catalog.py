@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 
 from betterself.core.exceptions import CatalogUnavailable
 from betterself.models.catalog_models import STAGING_SCHEMA, products, replace_catalog
@@ -65,6 +65,16 @@ def test_search_treats_operators_as_words(client, headers):
     assert search_catalog(client, headers, "lait OR creme") == []
 
 
+# Le point, la barre oblique et la décimale séparent les mots, comme dans les termes cherchés.
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [("noodles", "Mr.Noodles poulet"), ("mr noodles", "Mr.Noodles poulet"),
+     ("mangue", "Jus pomme/mangue"), ("yogourt 3.25", "Yogourt 3.25 %")],
+)
+def test_search_splits_words_on_punctuation(client, headers, query, expected):
+    assert search_catalog(client, headers, query) == [expected]
+
+
 def test_search_handles_apostrophes(client, headers):
     assert search_catalog(client, headers, "l'erable") == ["Biscuits à l'érable"]
 
@@ -94,6 +104,38 @@ def test_missing_catalog_is_unavailable(test_session):
         catalog.get("0000000000024")
     with pytest.raises(CatalogUnavailable):
         catalog.get_many(["0000000000024"])
+
+
+# Un catalogue que l'application n'a pas le droit de lire est indisponible, sans erreur SQL
+# qui annulerait la transaction. Arrive si le schéma est recréé sans accorder les droits.
+def test_catalog_without_privileges_is_unavailable(test_session, catalog):
+    role = "betterself_lecteur_test"
+
+    def available_as_role() -> bool:
+        test_session.execute(text(f"SET LOCAL ROLE {role}"))
+        try:
+            return catalog.is_available()
+        finally:
+            test_session.execute(text("RESET ROLE"))
+
+    test_session.execute(text(f"CREATE ROLE {role}"))
+    assert available_as_role() is False
+
+    test_session.execute(text(f"GRANT USAGE ON SCHEMA catalog TO {role}"))
+    assert available_as_role() is False
+
+    test_session.execute(text(f"GRANT SELECT ON catalog.products TO {role}"))
+    assert available_as_role() is True
+    # La transaction est toujours utilisable.
+    assert catalog.get("0000000000024").name == "Lait"
+
+
+# Un seul paramètre SQL, peu importe le nombre de codes (PostgreSQL en accepte 65 535).
+def test_get_many_accepts_many_codes(catalog):
+    codes = [f"{number:013d}" for number in range(70_000)]
+    found = catalog.get_many(codes)
+    assert found["0000000000024"].name == "Lait"
+    assert len(found) == 12
 
 
 # --- Mise à jour du catalogue ---
