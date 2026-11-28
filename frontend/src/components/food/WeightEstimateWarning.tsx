@@ -13,7 +13,7 @@ export function WeightEstimateWarning({ className = "" }: { className?: string }
       className={className}
     >
       <p>
-        Nos données pour cet emballage n’indique pas le poids en grammes de cette portion. Elle est convertie de
+        Les données pour cet emballage n’indiquent pas le poids en grammes de cette portion. Elle est convertie de
         façon approximative, ce qui peut produire des erreurs de calcul. Vérifiez la valeur
         nutritionnelle pour confirmer l'exactitude des informations affichées.
       </p>
