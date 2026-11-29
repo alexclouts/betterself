@@ -222,9 +222,9 @@ body {
     margin: 0;
   }
 
-  /* Même taille que les paragraphes : sinon les boutons suivent la racine (16px sur mobile). */
+  /* Même taille que les paragraphes : sinon les boutons suivent la racine (18px sur ordinateur). */
   button {
-    font-size: 18px;
+    font-size: 16px;
   }
 }
 
