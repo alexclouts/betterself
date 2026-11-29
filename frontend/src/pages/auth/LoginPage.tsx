@@ -68,13 +68,13 @@ export function LoginPage() {
     }
 
     return (
-        <main className="flex min-h-screen items-center justify-center bg-background p-4">
+        <main className="flex min-h-screen w-full items-center justify-center bg-background p-4">
             <Card className="w-full max-w-sm p-6 bg-surface">
                 <form className="flex flex-col gap-6" onSubmit={handleSubmit}>
 
                     <div className="flex flex-col items-center gap-1">
                         <img src={logo} alt="" className="h-28 w-28" />
-                        <h1 className="mt-0 font-semibold tracking-tight text-foreground">BetterSelf</h1>
+                        <h1 className="mt-0 font-semibold tracking-tight">BetterSelf</h1>
                     </div>
 
                     <Input
@@ -97,7 +97,7 @@ export function LoginPage() {
                         <Link
                             to="/forgot-password"
                             state={{ email: email.trim() }}
-                            className="text-sm text-primary-ink font-bold"
+                            className="text-sm text-foreground font-bold"
                         >
                             Mot de passe oublié ?
                         </Link>
