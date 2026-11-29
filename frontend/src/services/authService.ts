@@ -79,6 +79,28 @@ export const authService = {
         }
     },
 
+    // Demande un lien de réinitialisation du mot de passe. La réponse est la même,
+    // que l'adresse ait un compte ou non.
+    async forgotPassword(email: string): Promise<MessageResponse> {
+        try {
+            const { forgotPasswordAuthForgotPasswordPost } = getAuthentication();
+            return await forgotPasswordAuthForgotPasswordPost({ email });
+        } catch (error) {
+            throw new Error(getErrorMessage(error, "Impossible d'envoyer le courriel. Réessayez plus tard."), { cause: error });
+        }
+    },
+
+    // Choisit un nouveau mot de passe avec le jeton reçu dans le lien.
+    // Retourne un jeton d'accès : l'utilisateur est connecté directement.
+    async resetPassword(token: string, password: string): Promise<LoginResponse> {
+        try {
+            const { resetPasswordAuthResetPasswordPost } = getAuthentication();
+            return await resetPasswordAuthResetPasswordPost({ token, password });
+        } catch (error) {
+            throw new Error(getErrorMessage(error, "Impossible de réinitialiser le mot de passe."), { cause: error });
+        }
+    },
+
     // Fonction de connexion
     async login(
     credentials: LoginPayload
