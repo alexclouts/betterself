@@ -37,3 +37,10 @@ class InvalidPasswordResetToken(Exception):
     def __init__(self, message="Ce lien de réinitialisation est invalide ou expiré."):
         self.message = message
         super().__init__(self.message)
+
+# Le jeton de rafraîchissement est absent, inconnu, expiré, révoqué ou réutilisé :
+# la personne doit se reconnecter.
+class InvalidRefreshToken(Exception):
+    def __init__(self, message="Votre session a expiré. Veuillez vous reconnecter."):
+        self.message = message
+        super().__init__(self.message)

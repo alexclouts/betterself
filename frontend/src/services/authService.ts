@@ -41,7 +41,12 @@ export const authService = {
     setToken(token: string) {
         useAuthStore.getState().setAuth(token);
     },
+    // Ferme la session côté serveur (le cookie de rafraîchissement est révoqué et
+    // effacé), puis localement. La déconnexion locale ne dépend pas de la réponse :
+    // hors ligne, la personne est quand même déconnectée de cet appareil.
     logout() {
+        const { logoutAuthLogoutPost } = getAuthentication();
+        void logoutAuthLogoutPost().catch(() => {});
         useAuthStore.getState().clearAuth();
     },
 

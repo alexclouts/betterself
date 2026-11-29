@@ -114,24 +114,97 @@ export function TermsPage() {
 
                     <Subheading>Disponibilité et responsabilité</Subheading>
                     <p>
-                        Le service est offert tel quel. Il peut être interrompu, modifié ou cesser.
-                        [À COMPLÉTER : limites de responsabilité, droit applicable et tribunaux
-                        compétents, à faire valider par une personne compétente en droit.]
+                        L'application est offerte « tel quel » et selon les disponibilités techniques. 
+                        Nous nous efforçons d'assurer le bon fonctionnement de l'application, sans 
+                        toutefois garantir un accès continu, ininterrompu ou exempt d'erreurs. 
+                        Certaines fonctionnalités peuvent être temporairement indisponibles en raison 
+                        de travaux de maintenance, de mises à jour, de défaillances techniques ou de 
+                        circonstances indépendantes de notre volonté.
+                        
+                        Nous nous réservons le droit de modifier, de suspendre ou de mettre fin à certaines 
+                        fonctionnalités ou au service, sous réserve des obligations légales applicables.
+                    </p>
+                    <p>
+                        L'utilisateur demeure responsable de l'utilisation qu'il fait des informations et des 
+                        fonctionnalités proposées par BetterSelf, notamment dans le cadre de ses décisions 
+                        alimentaires et de ses objectifs de poids.
+                    </p>
+                    <p>
+                        
+                        Dans les limites permises par les lois applicables, BetterSelf ne garantit pas 
+                        l'exactitude, l'exhaustivité ou la pertinence des informations nutritionnelles, 
+                        des calculs ou des recommandations générées par l'application.
+                        
+                        BetterSelf ne peut être tenue responsable des dommages résultant d'une utilisation 
+                        inappropriée de l'application ou de décisions prises par l'utilisateur sur la seule 
+                        base des informations qui y sont présentées, sous réserve des responsabilités qui 
+                        ne peuvent être exclues ou limitées par la loi.
+                        
+                        Aucune disposition des présentes conditions d'utilisation n'a pour effet de limiter 
+                        les droits ou les recours dont bénéficie l'utilisateur en vertu des lois applicables.
                     </p>
 
                     <Subheading>Fin de l'utilisation</Subheading>
                     <p>
                         Vous pouvez cesser d'utiliser BetterSelf et demander la suppression de votre
-                        compte en tout temps (voir « Vos droits » ci-dessous). [À COMPLÉTER : cas où
-                        l'exploitant peut suspendre ou fermer un compte.]
+                        compte en tout temps (voir « Vos droits » ci-dessous). Nous nous réservons le 
+                        droit de suspendre temporairement ou de fermer un compte BetterSelf dans les 
+                        situations suivantes :
                     </p>
+
+                    <List>
+                        <li>L'utilisateur ne respecte pas les présentes conditions d'utilisation.</li>
+                        <li>L'utilisateur utilise l'application à des fins frauduleuses, illégales ou abusives.</li>
+                        <li>L'utilisateur tente de compromettre la sécurité, l'intégrité ou le fonctionnement de l'application ou de ses systèmes.</li>
+                        <li>L'utilisateur transmet volontairement des renseignements faux ou trompeurs dans le but de contourner les mécanismes de 
+                            sécurité ou les règles de fonctionnement de l'application.</li>
+                        <li>L'utilisation du compte entraîne un risque pour les autres utilisateurs, pour l'exploitant ou pour les infrastructures de BetterSelf.</li>
+                        <li>Une obligation légale ou une demande d'une autorité compétente exige la suspension ou la fermeture du compte.</li>
+                    </List>
+
+                    <p>
+                        Lorsque les circonstances le permettent, l'utilisateur sera informé de la suspension ou 
+                        de la fermeture de son compte ainsi que du motif applicable. Il pourra également être invité 
+                        à corriger la situation à l'origine de la suspension, lorsque cela est possible. 
+                        En cas de risque immédiat pour la sécurité, de fraude présumée ou de situation nécessitant 
+                        une intervention urgente, la suspension ou la fermeture du compte pourra être effectuée sans préavis.
+                    </p>
+
+                    <p>
+                        La fermeture d'un compte entraîne la perte de l'accès aux fonctionnalités et aux données associées 
+                        au compte, sous réserve des obligations légales applicables en matière de conservation et de protection 
+                        des renseignements personnels.
+                    </p>
+
+
 
                     <Subheading>Modifications</Subheading>
                     <p>
                         Ces conditions portent un numéro de version. Si elles changent, la nouvelle
-                        version et sa date d'entrée en vigueur sont publiées sur cette page. [À
-                        COMPLÉTER : comment les utilisateurs existants sont avisés d'un changement et
-                        invités à accepter la nouvelle version.]
+                        version et sa date d'entrée en vigueur sont publiées sur cette page.
+                    </p>
+
+                    <p>
+                        Nous nous réservons le droit de modifier les présentes conditions d'utilisation afin 
+                        de tenir compte de l'évolution de BetterSelf, de ses fonctionnalités ou des exigences légales applicables.
+                        Lorsqu'une modification est apportée, la nouvelle version des conditions d'utilisation est publiée 
+                        dans l'application ou sur le site Web de BetterSelf, accompagnée de sa date de mise à jour.
+                    </p>
+
+                    <p>
+                        Les utilisateurs disposant d'un compte actif seront informés des modifications par courrier électronique, 
+                        à l'adresse associée à leur compte. Ce courriel présentera sommairement les changements apportés et, 
+                        lorsque nécessaire, invitera les utilisateurs à consulter et à accepter la nouvelle version des 
+                        conditions d'utilisation.                    
+                    </p>
+
+                    <p>
+                        Lorsque l'acceptation d'une nouvelle version est requise, les utilisateurs pourront être invités 
+                        à confirmer leur accord lors de leur prochaine connexion à l'application. 
+                        Le refus des nouvelles conditions peut entraîner la restriction de l'accès au service ou la fermeture 
+                        du compte, sous réserve des droits et recours prévus par les lois applicables.
+
+                        La date de la dernière mise à jour est indiquée dans les présentes conditions d'utilisation.
                     </p>
                 </section>
 
@@ -147,8 +220,11 @@ export function TermsPage() {
                     <Subheading>Responsable de la protection des renseignements personnels</Subheading>
                     <p>
                         Une personne est responsable de la protection de vos renseignements et répond
-                        à vos questions et à vos demandes : [À COMPLÉTER : nom et coordonnées du
-                        responsable].
+                        à vos questions et à vos demandes :
+                        <br /><br />
+                        <strong>Nom :</strong> Alexandre Cloutier<br />
+                        <strong>Courriel :</strong> info@cloutierdev.com<br />
+                        <strong>Téléphone :</strong> 418-930-2227
                     </p>
 
                     <Subheading>Renseignements que nous recueillons</Subheading>
@@ -294,12 +370,34 @@ export function TermsPage() {
                         des facteurs relatifs à la vie privée.]
                     </p>
                     <p>
-                        Vos renseignements sont conservés tant que votre compte existe. Quand un
-                        compte est supprimé, le profil, l'objectif, les cibles, les pesées, le
-                        journal, les recettes et les jetons sont supprimés avec lui. Les aliments que
-                        vous avez créés restent dans la liste commune, sans lien avec vous. [À
-                        COMPLÉTER : durée de conservation d'un compte jamais confirmé ou inactif,
-                        des jetons expirés, des journaux du serveur et des copies de sauvegarde.]
+                        Vos renseignements personnels sont conservés tant que votre compte existe et 
+                        qu'ils sont nécessaires à la fourniture du service. Les comptes qui n'ont jamais 
+                        été confirmés sont automatiquement supprimés après un délai de 30 jours suivant leur 
+                        création. Les comptes inactifs ne sont pas automatiquement supprimés. Ils sont conservés 
+                        jusqu'à ce que l'utilisateur demande leur suppression ou qu'une autre situation 
+                        justifie leur fermeture conformément aux présentes conditions.
+                    </p>
+
+                    <p> 
+                        Lorsqu'un compte est supprimé, le profil, les objectifs, les cibles nutritionnelles, 
+                        les pesées, le journal alimentaire, les recettes personnelles et les jetons associés 
+                        au compte sont supprimés des systèmes actifs. Les jetons d'authentification expirés 
+                        sont supprimés automatiquement dans un délai maximal de 30 jours suivant leur expiration.
+                    </p>
+                    <p>
+                        Les journaux techniques du serveur peuvent être conservés pendant une période maximale 
+                        de 12 mois à des fins de sécurité, de diagnostic et de prévention des abus. 
+                        Les copies de sauvegarde peuvent subsister pendant une période maximale de 90 jours après 
+                        leur création. Les renseignements associés à un compte supprimé disparaissent progressivement 
+                        de ces copies au fur et à mesure de leur renouvellement. 
+                        Ces copies ne sont pas utilisées pour rétablir un compte supprimé, sauf en cas de nécessité 
+                        technique exceptionnelle.
+                    </p>
+
+                    <p>
+                        Les renseignements qui doivent être conservés en vertu d'une obligation légale 
+                        peuvent être conservés pendant la période requise par cette obligation. 
+                        Ils demeurent protégés et ne sont utilisés qu'aux fins justifiant leur conservation.
                     </p>
 
                     <Subheading>Sécurité</Subheading>
@@ -335,9 +433,9 @@ export function TermsPage() {
                             le compte » du profil.]
                         </li>
                         <li>
-                            <strong>Portabilité :</strong> vous pouvez demander vos renseignements dans
-                            un format technologique structuré et couramment utilisé. [À COMPLÉTER :
-                            procédure et format.]
+                            <strong>Portabilité :</strong> vous pouvez demander une copie de vos 
+                            renseignements personnels informatisés que vous avez fournis à BetterSelf, 
+                            dans un format technologique structuré et couramment utilisé, tel que CSV ou JSON.
                         </li>
                     </List>
                     <p>

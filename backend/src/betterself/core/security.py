@@ -66,7 +66,8 @@ def password_changed_now() -> datetime:
 
 
 """
-Jetons à usage unique envoyés par courriel (vérification de l'adresse).
+Jetons aléatoires opaques : liens envoyés par courriel (vérification de l'adresse,
+réinitialisation du mot de passe) et jetons de rafraîchissement de session.
 
 Le jeton est aléatoire et long : un simple SHA-256 suffit pour le stocker.
 Argon2 est lent exprès pour protéger des mots de passe faibles, ce qui

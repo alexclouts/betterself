@@ -1,4 +1,4 @@
-import axios, { type AxiosRequestConfig } from "axios";
+import axios, { type AxiosRequestConfig, type InternalAxiosRequestConfig } from "axios";
 import { getAccessToken } from "../lib/auth";
 import { useAuthStore } from "../stores/authStore";
 
@@ -9,6 +9,8 @@ type ApiErrorDetail = {
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
+  // Envoie le cookie HttpOnly du jeton de rafraîchissement (et reçoit le nouveau).
+  withCredentials: true,
 });
 
 // Intercepteur pour ajouter le token d'accès aux requêtes sortantes.
@@ -21,18 +23,74 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+/*
+ * Rafraîchissement de la session.
+ *
+ * Le jeton d'accès expire vite (15 min). Le cookie HttpOnly du jeton de
+ * rafraîchissement en obtient un nouveau auprès de /auth/refresh, sans redemander
+ * le mot de passe. Les requêtes qui échouent en même temps attendent toutes le
+ * même rafraîchissement : un seul appel part à la fois.
+ */
+let refreshInFlight: Promise<string> | null = null;
+
+// Erreur levée quand le serveur refuse de continuer la session (401 sur /auth/refresh).
+class SessionExpiredError extends Error {}
+
+function refreshAccessToken(): Promise<string> {
+  if (!refreshInFlight) {
+    // Instance axios de base : ses erreurs ne repassent pas par l'intercepteur ci-dessous.
+    refreshInFlight = axios
+      .post<{ access_token: string }>("/auth/refresh", null, {
+        baseURL: api.defaults.baseURL,
+        withCredentials: true,
+      })
+      .then((response) => {
+        useAuthStore.getState().updateAccessToken(response.data.access_token);
+        return response.data.access_token;
+      })
+      .catch((error) => {
+        if (axios.isAxiosError(error) && error.response?.status === 401) {
+          throw new SessionExpiredError();
+        }
+        throw error;
+      })
+      .finally(() => {
+        refreshInFlight = null;
+      });
+  }
+  return refreshInFlight;
+}
+
+type RetriableRequest = InternalAxiosRequestConfig & { _retried?: boolean };
+
 // Intercepteur de réponse : un 401 sur une requête authentifiée signifie que le
-// token est invalide ou expiré. On vide l'authentification, ce qui renvoie
-// l'utilisateur vers /login via ProtectedRoute.
+// jeton d'accès est expiré ou révoqué. On le rafraîchit une fois, puis on relance
+// la requête. Si le serveur refuse la session, on vide l'authentification, ce qui
+// renvoie vers /login via ProtectedRoute. Une panne réseau pendant le rafraîchissement
+// ne déconnecte pas : la requête échoue simplement, et la suivante réessaiera.
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
+    const request = error.config as RetriableRequest | undefined;
+    const isAuthRoute = request?.url?.startsWith("/auth/") ?? false;
+
     if (
       axios.isAxiosError(error) &&
       error.response?.status === 401 &&
-      error.config?.headers?.Authorization
+      request?.headers?.Authorization &&
+      !isAuthRoute &&
+      !request._retried
     ) {
-      useAuthStore.getState().clearAuth();
+      request._retried = true;
+      try {
+        const token = await refreshAccessToken();
+        request.headers.Authorization = `Bearer ${token}`;
+        return api(request);
+      } catch (refreshError) {
+        if (refreshError instanceof SessionExpiredError) {
+          useAuthStore.getState().clearAuth();
+        }
+      }
     }
     return Promise.reject(error);
   },

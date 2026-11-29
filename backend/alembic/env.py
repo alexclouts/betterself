@@ -22,6 +22,7 @@ from betterself.models.target_models import GoalTarget
 from betterself.models.profile_models import UserProfile
 from betterself.models.email_verification_models import EmailVerificationToken
 from betterself.models.password_reset_models import PasswordResetToken
+from betterself.models.refresh_token_models import RefreshToken
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
