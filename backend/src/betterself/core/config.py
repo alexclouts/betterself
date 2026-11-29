@@ -16,7 +16,9 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://betterself:betterself@localhost:5432/betterself"
     secret_key: str = "change-me-in-development"
     algorithm: str = "HS256"
-    access_token_expire_minutes: int = 30
+    # Jeton d'accès (JWT) : court, car il ne peut pas être révoqué avant son expiration.
+    # Le jeton de rafraîchissement en obtient un nouveau sans redemander le mot de passe.
+    access_token_expire_minutes: int = 15
     allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     # Envoi des courriels. Les valeurs par défaut pointent vers Mailpit
@@ -47,6 +49,22 @@ class Settings(BaseSettings):
     password_reset_expire_minutes: int = 60
     # Délai minimal entre deux liens de réinitialisation envoyés au même compte.
     password_reset_resend_seconds: int = 60
+
+    # Jeton de rafraîchissement (cookie HttpOnly). Chaque usage le remplace et repousse
+    # son expiration : une personne active reste connectée, une session inutilisée
+    # pendant ce nombre de jours se ferme.
+    refresh_token_expire_days: int = 60
+    # Délai pendant lequel un jeton qui vient d'être remplacé reste accepté (sans en
+    # émettre un nouveau) : deux onglets peuvent rafraîchir en même temps. Après ce
+    # délai, sa réutilisation est traitée comme un vol et ferme toute la session.
+    refresh_token_reuse_grace_seconds: int = 20
+    refresh_cookie_name: str = "betterself_refresh"
+    # Secure : le cookie ne circule qu'en HTTPS (les navigateurs l'acceptent aussi
+    # sur http://localhost). À laisser à true hors d'un cas de test particulier.
+    refresh_cookie_secure: bool = True
+    # « lax » suffit quand le frontend et l'API partagent le même domaine principal
+    # (ex. betterself.ca et api.betterself.ca), et bloque l'envoi depuis d'autres sites.
+    refresh_cookie_samesite: str = "lax"
 
     model_config = {
         "env_file": ".env",
