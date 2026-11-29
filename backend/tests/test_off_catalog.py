@@ -1,32 +1,40 @@
 from decimal import Decimal
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 
-from betterself.core.config import settings
 from betterself.core.exceptions import CatalogUnavailable
+from betterself.models.catalog_models import STAGING_SCHEMA, products, replace_catalog
 from betterself.models.food_models import Food, FoodSource
 from betterself.repos.off_catalog_repo import OffCatalogRepository
 from betterself.scripts.refresh_food_units import refresh_food_units
 from tests.api_helpers import FOODS_URL, RECIPES_URL
+from tests.conftest import catalog_rows
+from tests.test_food_search import names, search
 from tests.utils import auth_headers, register_and_login, register_and_login_other_user
 
 CATALOG_URL = f"{FOODS_URL}/catalog"
 
 @pytest.fixture
-def catalog(catalog_path):
-    return OffCatalogRepository(str(catalog_path))
+def catalog(test_session, off_catalog):
+    return OffCatalogRepository(test_session)
 
 
-def names(products):
-    return [product.name for product in products]
+@pytest.fixture
+def headers(client, off_catalog):
+    return auth_headers(register_and_login(client))
+
+
+# Recherche sans aliment dans la base : seuls les produits du catalogue répondent.
+def search_catalog(client, headers, query, **params):
+    return names(search(client, headers, query, **params))
 
 
 # --- Recherche dans le catalogue ---
 
 
-def test_search_prefers_exact_then_leading_word_then_popularity(catalog):
-    assert names(catalog.search("lait")) == [
+def test_search_prefers_exact_then_leading_word_then_popularity(client, headers):
+    assert search_catalog(client, headers, "lait") == [
         "Lait",                            # nom exact
         "Lait 2 %",                        # commence par le mot entier
         "Petit écolier chocolat au lait",  # contient le mot entier, plus populaire
@@ -36,39 +44,49 @@ def test_search_prefers_exact_then_leading_word_then_popularity(catalog):
 
 
 @pytest.mark.parametrize("query", ["creme glacee", "CRÈME GLACÉE", "crème gla"])
-def test_search_ignores_accents_and_case(catalog, query):
-    assert names(catalog.search(query)) == ["Crème glacée"]
+def test_search_ignores_accents_and_case(client, headers, query):
+    assert search_catalog(client, headers, query) == ["Crème glacée"]
 
 
-def test_search_matches_brand_and_name_together(catalog):
-    assert names(catalog.search("natrel boisson")) == ["Boisson au lait"]
+def test_search_matches_brand_and_name_together(client, headers):
+    assert search_catalog(client, headers, "natrel boisson") == ["Boisson au lait"]
 
 
-# La syntaxe FTS5 saisie par l'utilisateur ne doit jamais être interprétée.
+# La syntaxe tsquery saisie par l'utilisateur ne doit jamais être interprétée.
 @pytest.mark.parametrize(
     "query",
-    ['"', "lait\"", "lait OR creme", "NEAR(", "lait*", "name:lait", "l'érable", "2 %", "-", "()", "   ", "", "\x00"],
+    ['"', "lait\"", "lait OR creme", "lait & !creme", "lait:*", "(lait | creme)", "l'érable", "2 %", "-", "()", "   ", "", "\x00"],
 )
-def test_search_never_fails_on_special_characters(catalog, query):
-    assert isinstance(catalog.search(query), list)
+def test_search_never_fails_on_special_characters(client, headers, query):
+    assert isinstance(search(client, headers, query), list)
 
 
-def test_search_treats_operators_as_words(catalog):
-    assert catalog.search("lait OR creme") == []
+def test_search_treats_operators_as_words(client, headers):
+    assert search_catalog(client, headers, "lait OR creme") == []
 
 
-def test_search_handles_apostrophes(catalog):
-    assert names(catalog.search("l'erable")) == ["Biscuits à l'érable"]
+# Le point, la barre oblique et la décimale séparent les mots, comme dans les termes cherchés.
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [("noodles", "Mr.Noodles poulet"), ("mr noodles", "Mr.Noodles poulet"),
+     ("mangue", "Jus pomme/mangue"), ("yogourt 3.25", "Yogourt 3.25 %")],
+)
+def test_search_splits_words_on_punctuation(client, headers, query, expected):
+    assert search_catalog(client, headers, query) == [expected]
 
 
-def test_search_respects_limit(catalog):
-    assert len(catalog.search("lait", limit=2)) == 2
+def test_search_handles_apostrophes(client, headers):
+    assert search_catalog(client, headers, "l'erable") == ["Biscuits à l'érable"]
+
+
+def test_search_respects_limit(client, headers):
+    assert len(search(client, headers, "lait", limit=2)) == 2
 
 
 # Un code-barres UPC (12 chiffres) correspond au code EAN-13 du catalogue.
 @pytest.mark.parametrize("query", ["0055653170259", "055653170259", "55653170259"])
-def test_search_by_barcode(catalog, query):
-    assert names(catalog.search(query)) == ["Biscuits à l'érable"]
+def test_search_by_barcode(client, headers, query):
+    assert search_catalog(client, headers, query) == ["Biscuits à l'érable"]
 
 
 def test_get_by_code(catalog):
@@ -78,35 +96,84 @@ def test_get_by_code(catalog):
     assert catalog.get("9999999999999") is None
 
 
-# Un catalogue absent ne doit pas être confondu avec une recherche sans résultat.
-def test_missing_catalog_is_unavailable(tmp_path):
-    for path in (None, "", str(tmp_path / "absent.sqlite")):
-        catalog = OffCatalogRepository(path)
-        with pytest.raises(CatalogUnavailable):
-            catalog.search("lait")
-        with pytest.raises(CatalogUnavailable):
-            catalog.get("0000000000024")
-    assert not (tmp_path / "absent.sqlite").exists()
-
-
-def test_corrupted_catalog_is_unavailable(tmp_path):
-    path = tmp_path / "off.sqlite"
-    path.write_bytes(b"ceci n'est pas une base SQLite" * 100)
+# Un catalogue jamais construit ne doit pas être confondu avec une recherche sans résultat.
+def test_missing_catalog_is_unavailable(test_session):
+    catalog = OffCatalogRepository(test_session)
+    assert catalog.is_available() is False
     with pytest.raises(CatalogUnavailable):
-        OffCatalogRepository(str(path)).search("lait")
+        catalog.get("0000000000024")
+    with pytest.raises(CatalogUnavailable):
+        catalog.get_many(["0000000000024"])
+
+
+# Un catalogue que l'application n'a pas le droit de lire est indisponible, sans erreur SQL
+# qui annulerait la transaction. Arrive si le schéma est recréé sans accorder les droits.
+def test_catalog_without_privileges_is_unavailable(test_session, catalog):
+    role = "betterself_lecteur_test"
+
+    def available_as_role() -> bool:
+        test_session.execute(text(f"SET LOCAL ROLE {role}"))
+        try:
+            return catalog.is_available()
+        finally:
+            test_session.execute(text("RESET ROLE"))
+
+    test_session.execute(text(f"CREATE ROLE {role}"))
+    assert available_as_role() is False
+
+    test_session.execute(text(f"GRANT USAGE ON SCHEMA catalog TO {role}"))
+    assert available_as_role() is False
+
+    test_session.execute(text(f"GRANT SELECT ON catalog.products TO {role}"))
+    assert available_as_role() is True
+    # La transaction est toujours utilisable.
+    assert catalog.get("0000000000024").name == "Lait"
+
+
+# Un seul paramètre SQL, peu importe le nombre de codes (PostgreSQL en accepte 65 535).
+def test_get_many_accepts_many_codes(catalog):
+    codes = [f"{number:013d}" for number in range(70_000)]
+    found = catalog.get_many(codes)
+    assert found["0000000000024"].name == "Lait"
+    assert len(found) == 12
+
+
+# --- Mise à jour du catalogue ---
+
+
+def count_products(test_session) -> int:
+    return test_session.scalar(select(func.count()).select_from(products))
+
+
+# Le nouveau catalogue remplace l'ancien en entier, et le schéma temporaire disparaît.
+def test_replace_catalog_swaps_contents(test_session, catalog):
+    assert count_products(test_session) == len(catalog_rows())
+
+    replace_catalog(test_session.connection(), catalog_rows()[:2])
+
+    assert count_products(test_session) == 2
+    assert catalog.get("0000000000017").name == "Petit écolier chocolat au lait"
+    assert catalog.get("0000000000055") is None
+    staging = test_session.scalar(select(func.to_regnamespace(STAGING_SCHEMA)))
+    assert staging is None
+
+
+# Le premier catalogue peut être construit dans une base qui n'en a pas encore.
+def test_replace_catalog_creates_first_catalog(test_session):
+    replace_catalog(test_session.connection(), catalog_rows())
+    assert OffCatalogRepository(test_session).get("0000000000024").name == "Lait"
 
 
 # --- Routes ---
 
 
-def test_import_without_catalog(client, monkeypatch):
-    monkeypatch.setattr(settings, "off_catalog_path", None)
+def test_import_without_catalog(client):
     headers = auth_headers(register_and_login(client))
     response = client.post(f"{CATALOG_URL}/0000000000024/import", headers=headers)
     assert response.status_code == 503
 
 
-def test_import_creates_food(client, configured_catalog):
+def test_import_creates_food(client, off_catalog):
     token = register_and_login(client)
     response = client.post(
         f"{CATALOG_URL}/0000000000055/import", headers=auth_headers(token)
@@ -124,7 +191,7 @@ def test_import_creates_food(client, configured_catalog):
 
 
 # Deux utilisateurs qui choisissent le même produit partagent le même aliment.
-def test_import_is_idempotent(client, configured_catalog, test_session):
+def test_import_is_idempotent(client, off_catalog, test_session):
     first = client.post(
         f"{CATALOG_URL}/0000000000024/import",
         headers=auth_headers(register_and_login(client)),
@@ -139,18 +206,18 @@ def test_import_is_idempotent(client, configured_catalog, test_session):
 
 
 # Un produit retiré du catalogue reste utilisable s'il a déjà été importé.
-def test_import_returns_existing_food_without_catalog(client, configured_catalog, monkeypatch):
+def test_import_returns_existing_food_without_catalog(client, off_catalog, remove_catalog):
     headers = auth_headers(register_and_login(client))
     url = f"{CATALOG_URL}/0000000000024/import"
     first = client.post(url, headers=headers)
-    monkeypatch.setattr(settings, "off_catalog_path", None)
+    remove_catalog()
     second = client.post(url, headers=headers)
     assert second.status_code == 200
     assert second.json()["id"] == first.json()["id"]
 
 
 # La portion du fabricant est conservée avec l'aliment.
-def test_import_keeps_serving(client, configured_catalog):
+def test_import_keeps_serving(client, off_catalog):
     headers = auth_headers(register_and_login(client))
     food = client.post(f"{CATALOG_URL}/0000000000024/import", headers=headers).json()
     assert Decimal(food["serving_g"]) == 250
@@ -163,7 +230,7 @@ def test_import_keeps_serving(client, configured_catalog):
     assert Decimal(read["serving_g"]) == Decimal(found["serving_g"]) == 250
 
 
-def test_import_without_serving(client, configured_catalog):
+def test_import_without_serving(client, off_catalog):
     headers = auth_headers(register_and_login(client))
     food = client.post(f"{CATALOG_URL}/0000000000048/import", headers=headers).json()
     assert food["serving_g"] is None
@@ -200,7 +267,7 @@ def test_volume_serving_is_estimated(catalog):
     assert product.weight_is_estimated is True
 
 
-def test_import_keeps_unit(client, configured_catalog):
+def test_import_keeps_unit(client, off_catalog):
     headers = auth_headers(register_and_login(client))
     food = client.post(f"{CATALOG_URL}/0000000000024/import", headers=headers).json()
     assert (food["unit_name"], food["unit_name_plural"]) == ("tasse", "tasses")
@@ -215,7 +282,7 @@ def test_import_keeps_unit(client, configured_catalog):
 
 
 # Le résultat de recherche d'un produit pas encore importé porte aussi l'unité.
-def test_search_result_has_unit(client, configured_catalog):
+def test_search_result_has_unit(client, off_catalog):
     headers = auth_headers(register_and_login(client))
     results = client.get(f"{FOODS_URL}/search", params={"query": "ecolier"}, headers=headers).json()
     result = results["results"][0]
@@ -224,7 +291,7 @@ def test_search_result_has_unit(client, configured_catalog):
     assert result["weight_is_estimated"] is False
 
 
-def test_import_unknown_product(client, configured_catalog):
+def test_import_unknown_product(client, off_catalog):
     response = client.post(
         f"{CATALOG_URL}/9999999999999/import",
         headers=auth_headers(register_and_login(client)),
@@ -232,12 +299,12 @@ def test_import_unknown_product(client, configured_catalog):
     assert response.status_code == 404
 
 
-def test_import_requires_authentication(client, configured_catalog):
+def test_import_requires_authentication(client, off_catalog):
     assert client.post(f"{CATALOG_URL}/0000000000024/import").status_code == 401
 
 
 # Un aliment manuel portant le même code ne doit pas être confondu avec le produit.
-def test_import_ignores_manual_food_with_same_reference(client, configured_catalog):
+def test_import_ignores_manual_food_with_same_reference(client, off_catalog):
     headers = auth_headers(register_and_login(client))
     manual = client.post(
         FOODS_URL,
@@ -279,7 +346,7 @@ def test_import_survives_concurrent_insert(test_session, catalog, monkeypatch):
 
 
 # L'aliment importé s'utilise dans le journal comme les autres.
-def test_imported_food_can_be_consumed(client, configured_catalog):
+def test_imported_food_can_be_consumed(client, off_catalog):
     headers = auth_headers(register_and_login(client))
     food = client.post(f"{CATALOG_URL}/0000000000024/import", headers=headers).json()
     response = client.post(
@@ -292,7 +359,7 @@ def test_imported_food_can_be_consumed(client, configured_catalog):
 
 
 # L'ingrédient d'une recette garde l'unité de l'aliment importé.
-def test_recipe_ingredient_has_unit(client, configured_catalog):
+def test_recipe_ingredient_has_unit(client, off_catalog):
     headers = auth_headers(register_and_login(client))
     food = client.post(f"{CATALOG_URL}/0000000000017/import", headers=headers).json()
     recipe = client.post(

@@ -48,3 +48,16 @@ uv run pytest
 - `uv sync` installe les dépendances et met à jour l’environnement virtuel local selon `uv.lock`.
 - `uv run alembic upgrade head` crée ou met à jour le schéma de la base de développement.
 - `uv run pytest` exécute les tests sur la base `betterself_test`. Chaque test s’exécute dans une transaction annulée à la fin, la base reste donc vide. Pour utiliser une autre base, définir la variable d’environnement `TEST_DATABASE_URL`.
+
+### Catalogue Open Food Facts
+
+Le catalogue est chargé dans PostgreSQL (schéma `catalog`), à côté des tables de l’application. Il n’est pas géré par Alembic : le script le reconstruit en entier à partir de l’export CSV d’Open Food Facts. Depuis `backend/` :
+
+```bash
+uv run --group catalog python -m betterself.scripts.build_catalog <dossier>   # <dossier>/raw/products.csv.gz
+uv run python -m betterself.scripts.refresh_food_units                        # recopie les unités sur les aliments déjà importés
+```
+
+- Le script écrit dans la base de `DATABASE_URL`. Le nouveau catalogue remplace l’ancien d’un seul coup : l’application peut rester en marche.
+- Sans catalogue, la recherche se limite aux aliments déjà présents dans la base.
+- Si l’application se connecte avec un autre rôle que celui qui construit le catalogue, ce rôle doit recevoir `USAGE` sur le schéma `catalog` et `SELECT` sur ses tables. Le schéma étant recréé à chaque mise à jour, il faut accorder ces droits après chaque construction, ou une fois pour toutes avec `ALTER DEFAULT PRIVILEGES`.

@@ -11,7 +11,6 @@ from fastapi import (
 )
 from sqlalchemy.orm import Session
 
-from betterself.core.config import settings
 from betterself.core.database import get_db
 from betterself.core.exceptions import CatalogUnavailable, RecordNotFound
 from betterself.models.food_models import FoodCategory
@@ -40,8 +39,10 @@ def get_food_service(
 ) -> FoodRepository:
     return FoodRepository(session)
 
-def get_off_catalog() -> OffCatalogRepository:
-    return OffCatalogRepository(settings.off_catalog_path)
+def get_off_catalog(
+    session: Session = Depends(get_db),
+) -> OffCatalogRepository:
+    return OffCatalogRepository(session)
 
 
 # Fonction pour rechercher des aliments

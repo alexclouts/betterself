@@ -1,13 +1,13 @@
 import os
-import sqlite3
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from betterself.core.config import settings
 from betterself.core.database import Base, create_db_engine, get_db
 from betterself.core.email import get_email_sender
+from betterself.models.catalog_models import CATALOG_SCHEMA, STAGING_SCHEMA, write_catalog
 from betterself.main import app
 from betterself.models.user_models import User
 
@@ -36,7 +36,11 @@ def test_engine():
     engine = create_db_engine(TEST_DATABASE_URL)
 
     # Repart d'un schéma propre, même si une session précédente a été interrompue.
+    # Le catalogue n'existe que dans les tests qui le demandent (fixture off_catalog).
     Base.metadata.drop_all(bind=engine)
+    with engine.begin() as connection:
+        for schema in (CATALOG_SCHEMA, STAGING_SCHEMA):
+            connection.execute(text(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE'))
     Base.metadata.create_all(bind=engine)
 
     yield engine
@@ -114,6 +118,10 @@ PRODUCTS = [
     ("0000000000086", "Poudre portion trop grande", None, 2500, 350, 10, 70, 3, 0),
     ("0000000000093", "Poudre portion limite", None, 1000, 350, 10, 70, 3, 0),
     ("0055653170259", "Biscuits à l'érable", "Dare", 20, 470.588, 5, 70, 19, 5),
+    # Ponctuation à l'intérieur d'un mot : le mot doit quand même être trouvé.
+    ("0000000000109", "Mr.Noodles poulet", "Nissin", 85, 450, 9, 60, 18, 3),
+    ("0000000000116", "Jus pomme/mangue", "Oasis", 250, 45, 0.2, 11, 0, 4),
+    ("0000000000123", "Yogourt 3.25 %", "Liberté", 175, 90, 4, 5, 3.25, 2),
 ]
 
 # Unités tirées de `serving_size` : code → (unité, pluriel, poids, poids estimé).
@@ -124,39 +132,28 @@ PRODUCT_UNITS = {
 }
 
 
-# Construit un petit catalogue ayant le même schéma que build_catalog.py.
-# Le dossier contient une espace, comme le disque externe.
+# Tuples dans l'ordre de catalog_models.PRODUCT_COLUMNS.
+def catalog_rows() -> list[tuple]:
+    rows = []
+    for code, name, brands, serving_g, kcal, protein, carbs, fat, scans in PRODUCTS:
+        unit_name, unit_name_plural, unit_g, estimated = PRODUCT_UNITS.get(code, (None, None, None, 0))
+        rows.append((
+            code, name, brands, None, serving_g, unit_name, unit_name_plural, unit_g,
+            bool(estimated), kcal, protein, carbs, fat, scans, None,
+        ))
+    return rows
+
+
+# Construit le petit catalogue de test dans la transaction du test, avec la même
+# fonction que build_catalog.py. Il disparaît avec l'annulation de la transaction.
 @pytest.fixture
-def catalog_path(tmp_path):
-    folder = tmp_path / "USB Externe"
-    folder.mkdir()
-    path = folder / "off.sqlite"
-
-    db = sqlite3.connect(path)
-    db.executescript("""
-    CREATE TABLE products (
-      code TEXT PRIMARY KEY, name TEXT NOT NULL, brands TEXT, categories_tags TEXT,
-      serving_g REAL, unit_name TEXT, unit_name_plural TEXT, unit_g REAL,
-      weight_is_estimated INTEGER NOT NULL DEFAULT 0,
-      kcal_100g REAL, protein_100g REAL, carbs_100g REAL,
-      fat_100g REAL, scans INTEGER, modified INTEGER);
-    CREATE VIRTUAL TABLE products_fts USING fts5(
-      name, brands, content='products', tokenize='unicode61 remove_diacritics 2');
-    """)
-    db.executemany(
-        "INSERT INTO products (code, name, brands, serving_g, kcal_100g, protein_100g, "
-        "carbs_100g, fat_100g, scans, unit_name, unit_name_plural, unit_g, weight_is_estimated) "
-        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-        [(*product, *PRODUCT_UNITS.get(product[0], (None, None, None, 0))) for product in PRODUCTS],
-    )
-    db.execute("INSERT INTO products_fts(products_fts) VALUES ('rebuild')")
-    db.commit()
-    db.close()
-    return path
+def off_catalog(test_session):
+    write_catalog(test_session.connection(), catalog_rows())
 
 
-# Configure l'application pour utiliser le catalogue de test.
+# Retire le catalogue en cours de test, pour simuler un catalogue jamais construit.
 @pytest.fixture
-def configured_catalog(monkeypatch, catalog_path):
-    monkeypatch.setattr(settings, "off_catalog_path", str(catalog_path))
-    return catalog_path
+def remove_catalog(test_session):
+    def remove():
+        test_session.execute(text(f'DROP SCHEMA "{CATALOG_SCHEMA}" CASCADE'))
+    return remove
