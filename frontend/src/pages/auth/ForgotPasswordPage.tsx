@@ -52,8 +52,8 @@ export function ForgotPasswordPage() {
     }
 
     return (
-        <main className="flex min-h-screen items-center justify-center bg-background p-4">
-            <Card className="w-full max-w-sm px-12 bg-surface">
+        <main className="flex min-h-screen w-full items-center justify-center bg-background p-4">
+            <Card className="w-full max-w-sm p-6 bg-surface">
                 {sentTo ? (
                     <div className="flex flex-col gap-6">
                         <h1>Vérifiez vos courriels</h1>
@@ -71,7 +71,7 @@ export function ForgotPasswordPage() {
 
                         <Button
                             type="button"
-                            variant="ghost"
+                            variant="secondary"
                             className="font-bold disabled:opacity-50"
                             disabled={isSubmitting || secondsLeft > 0}
                             onClick={() => send(sentTo)}
@@ -79,14 +79,7 @@ export function ForgotPasswordPage() {
                             {secondsLeft > 0 ? `Renvoyer le lien (${secondsLeft} s)` : "Renvoyer le lien"}
                         </Button>
 
-                        <div className="flex flex-col items-center gap-3">
-                            <button
-                                type="button"
-                                className="text-primary-ink font-bold"
-                                onClick={() => { setSentTo(null); setError(null); }}
-                            >
-                                Utiliser une autre adresse
-                            </button>
+                        <div className="flex justify-center">
                             <a href="/login" className="text-primary-ink font-bold">Retour à la connexion</a>
                         </div>
                     </div>
