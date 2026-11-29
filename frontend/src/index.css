@@ -74,8 +74,8 @@
   --chart-actual: var(--primary-dark);
   --chart-plan: var(--secondary-dark);
 
-  /* Polices fournies par l'application (main.tsx) : Inter pour le texte, Poppins pour les titres. */
-  --sans: 'Inter Variable', system-ui, 'Segoe UI', Roboto, sans-serif;
+  /* Polices fournies par l'application (main.tsx) : Figtree pour le texte, Poppins pour les titres. */
+  --sans: 'Figtree Variable', system-ui, 'Segoe UI', Roboto, sans-serif;
   --heading: Poppins, system-ui, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
 

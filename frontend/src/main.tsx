@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
-import "@fontsource-variable/inter/index.css";
+import "@fontsource-variable/figtree/index.css";
 import "@fontsource/poppins/500.css";
 import "@fontsource/poppins/600.css";
 import './index.css'
