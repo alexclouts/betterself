@@ -1,6 +1,6 @@
 // src/features/auth/LoginPage.tsx
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { authService, EmailNotVerifiedError } from "../../services/authService";
 import { ResendVerificationButton } from "../../components/auth/ResendVerificationButton";
 import { useAuthStore } from "../../stores/authStore";
@@ -91,6 +91,17 @@ export function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     />
+
+                    <div className="flex justify-end -mt-3">
+                        {/* L'adresse déjà saisie est reprise sur la page suivante. */}
+                        <Link
+                            to="/forgot-password"
+                            state={{ email: email.trim() }}
+                            className="text-sm text-primary-ink font-bold"
+                        >
+                            Mot de passe oublié ?
+                        </Link>
+                    </div>
 
                     {error && (
                         <p className="text-sm text-danger" role="alert">

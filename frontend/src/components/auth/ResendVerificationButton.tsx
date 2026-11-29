@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Button from "../ui/Button";
 import { authService } from "../../services/authService";
 import { useToastStore } from "../../stores/toastStore";
+import { useCooldown } from "../../hooks/useCooldown";
 
 // Même délai que email_verification_resend_seconds côté backend : un clic plus tôt
 // ne renverrait rien, on évite donc de laisser croire qu'un courriel est parti.
@@ -15,21 +16,15 @@ type Props = {
 
 // Bouton pour recevoir un nouveau lien de vérification par courriel.
 export function ResendVerificationButton({ email, startWithCooldown = false }: Props) {
-    const [secondsLeft, setSecondsLeft] = useState(startWithCooldown ? COOLDOWN_SECONDS : 0);
+    const { secondsLeft, start: startCooldown } = useCooldown(COOLDOWN_SECONDS, startWithCooldown);
     const [isSending, setIsSending] = useState(false);
-
-    useEffect(() => {
-        if (secondsLeft <= 0) return;
-        const timer = setTimeout(() => setSecondsLeft((seconds) => seconds - 1), 1000);
-        return () => clearTimeout(timer);
-    }, [secondsLeft]);
 
     async function handleClick() {
         setIsSending(true);
         try {
             const response = await authService.resendVerification(email.trim());
             useToastStore.getState().showToast(response.message);
-            setSecondsLeft(COOLDOWN_SECONDS);
+            startCooldown();
         } catch (error) {
             useToastStore.getState().showToast(
                 error instanceof Error ? error.message : "Impossible d'envoyer le courriel.",
