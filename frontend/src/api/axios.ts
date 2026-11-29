@@ -62,6 +62,12 @@ export function getErrorMessage(
   fallback: string
 ): string {
   if (axios.isAxiosError<ApiErrorDetail>(error)) {
+    // Une erreur serveur (5xx) peut décrire l'état interne du backend : on ne
+    // montre que le message de repli, même si le backend a oublié de la masquer.
+    if ((error.response?.status ?? 0) >= 500) {
+      return fallback;
+    }
+
     const detail = error.response?.data?.detail;
 
     if (typeof detail === "string") {

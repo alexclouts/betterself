@@ -6,8 +6,6 @@ import type { OnboardingCreate } from "../api/generated/onboardingCreate";
 import type { OnboardingStatusRead } from "../api/generated/onboardingStatusRead";
 import type { GoalPreviewRead } from "../api/generated/goalPreviewRead";
 
-const DEFAULT_ERROR = "Une erreur est survenue.";
-
 export const onboardingService = {
   // Récupère le statut actuel de l’onboarding.
   async getOnboardingStatus(): Promise<OnboardingStatusRead> {

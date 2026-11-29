@@ -56,7 +56,9 @@ export function OnboardingPage() {
     return (
       <div className="onboarding-error">
         <p className="text-danger" role="alert">
-          Impossible de récupérer l’état de votre onboarding.
+          {/* Message du client API : texte prévu par le backend, ou repli générique
+              pour une erreur serveur ou réseau (voir getErrorMessage). */}
+          {error ?? "Impossible de récupérer l’état de votre onboarding."}
         </p>
 
         <button

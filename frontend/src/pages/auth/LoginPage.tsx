@@ -47,7 +47,7 @@ export function LoginPage() {
                     onboardingStatus.is_complete ? "/" : "/onboarding",
                     { replace: true }
                 );
-            } catch(error) {
+            } catch {
                 // Si la vérification du statut de l'onboarding échoue, on affiche un message d'erreur.
                 setError(
                     "Connexion réussie, mais impossible de vérifier votre onboarding. Réessayez."
@@ -109,8 +109,11 @@ export function LoginPage() {
 
                     {unverifiedEmail && <ResendVerificationButton email={unverifiedEmail} />}
 
-                    <Button className="bg-primary text-white font-bold hover:bg-primary-dark mt-4">
-                    Se connecter
+                    <Button
+                        className="bg-primary text-white font-bold hover:bg-primary-dark mt-4 disabled:opacity-50"
+                        disabled={isSubmitting}
+                    >
+                        {isSubmitting ? "Connexion…" : "Se connecter"}
                     </Button>
 
                     <div className="flex justify-center">

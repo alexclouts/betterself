@@ -1,7 +1,6 @@
 import { useOnboarding } from "../../context/OnboardingContext";
 import Button from "../../components/ui/Button";
 import Select from "../../components/ui/Select";
-import { useState } from "react";
 import Input from "../ui/Input";
 
 type GoalStepProps = {
