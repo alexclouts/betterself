@@ -14,6 +14,7 @@ import { notifySaveResult } from "../../lib/targetUpdate";
 import { authService } from "../../services/authService";
 import { userService } from "../../services/userService";
 import { GoalSection } from "../../components/goal/GoalSection";
+import { AccountDataSection } from "../../components/profile/AccountDataSection";
 import { PageHeader } from "../../components/navigation/PageHeader";
 import { RequiredMark } from "../../components/ui/RequiredMark";
 import { maxBirthYear } from "../../lib/terms";
@@ -276,6 +277,7 @@ export function ProfilePage() {
 
           <GoalSection />
 
+          <AccountDataSection />
         </>
       )}
 

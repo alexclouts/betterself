@@ -11,6 +11,7 @@ import { TermsPage } from "../pages/legal/TermsPage";
 import { TERMS_PATH } from "../lib/terms";
 import { ProtectedRoute } from "../routes/ProtectedRoutes";
 import { OnboardingGuard } from "../routes/OnboardingGuard";
+import { TermsGuard } from "../routes/TermsGuard";
 import { TabLayout } from "../routes/TabLayout";
 import { HomePage } from "../pages/home/HomePage";
 import { OnboardingPage } from "../pages/onboarding/OnboardingPage";
@@ -49,33 +50,35 @@ export const router = createBrowserRouter(
 
             {/* Routes protégées nécessitant une authentification */}
             <Route element={<ProtectedRoute />}>
-                <Route path="/onboarding" element={<OnboardingPage />} />
-                
-                <Route element={<OnboardingGuard />}>
-                    {/* Onglets principaux, avec la barre de navigation fixe. */}
-                    <Route element={<TabLayout />}>
-                        <Route path="/" element={<HomePage />} />
-                        <Route path="/journal" element={<FoodJournalPage />} />
-                        <Route path="/recipes" element={<RecipesPage />} />
-                        <Route path="/measurements" element={<MeasurementsPage />} />
-                    </Route>
+                {/* Nouvelle version des conditions : acceptation demandée avant tout le reste. */}
+                <Route element={<TermsGuard />}>
+                    <Route path="/onboarding" element={<OnboardingPage />} />
 
-                    {/* Écrans de saisie, en plein écran. */}
-                    <Route path="/journal/add" element={<FoodSearchPage />} />
-                    <Route path="/journal/scan" element={<BarcodeScanPage />} />
-                    <Route path="/journal/food/new" element={<FoodCreatePage />} />
-                    <Route path="/journal/food/:id" element={<FoodAddPage />} />
-                    <Route path="/journal/entry/:entryId" element={<FoodAddPage />} />
-                    <Route path="/journal/recipe/:recipeId" element={<RecipeAddPage />} />
-                    <Route path="/journal/recipe-entry/:entryId" element={<RecipeEntryEditPage />} />
-                    <Route path="/measurements/new" element={<WeightEntryPage />} />
-                    <Route path="/measurements/:measurementId/edit" element={<WeightEntryPage />} />
-                    <Route path="/profile" element={<ProfilePage />} />
-                    <Route path="/recipes/new" element={<RecipeNewPage />} />
-                    <Route path="/recipes/:recipeId" element={<RecipeEditPage />} />
-                    <Route path="/recipes/:recipeId/edit" element={<RecipeDetailsPage />} />
+                    <Route element={<OnboardingGuard />}>
+                        {/* Onglets principaux, avec la barre de navigation fixe. */}
+                        <Route element={<TabLayout />}>
+                            <Route path="/" element={<HomePage />} />
+                            <Route path="/journal" element={<FoodJournalPage />} />
+                            <Route path="/recipes" element={<RecipesPage />} />
+                            <Route path="/measurements" element={<MeasurementsPage />} />
+                        </Route>
+
+                        {/* Écrans de saisie, en plein écran. */}
+                        <Route path="/journal/add" element={<FoodSearchPage />} />
+                        <Route path="/journal/scan" element={<BarcodeScanPage />} />
+                        <Route path="/journal/food/new" element={<FoodCreatePage />} />
+                        <Route path="/journal/food/:id" element={<FoodAddPage />} />
+                        <Route path="/journal/entry/:entryId" element={<FoodAddPage />} />
+                        <Route path="/journal/recipe/:recipeId" element={<RecipeAddPage />} />
+                        <Route path="/journal/recipe-entry/:entryId" element={<RecipeEntryEditPage />} />
+                        <Route path="/measurements/new" element={<WeightEntryPage />} />
+                        <Route path="/measurements/:measurementId/edit" element={<WeightEntryPage />} />
+                        <Route path="/profile" element={<ProfilePage />} />
+                        <Route path="/recipes/new" element={<RecipeNewPage />} />
+                        <Route path="/recipes/:recipeId" element={<RecipeEditPage />} />
+                        <Route path="/recipes/:recipeId/edit" element={<RecipeDetailsPage />} />
+                    </Route>
                 </Route>
-                
             </Route>
         </Route>
     )
