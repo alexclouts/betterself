@@ -31,3 +31,13 @@ class VerifyEmailRequest(BaseModel):
 # Demande d'un nouveau lien de vérification
 class ResendVerificationRequest(BaseModel):
     email: EmailStr
+
+# Demande d'un lien de réinitialisation du mot de passe
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+# Jeton reçu par courriel et nouveau mot de passe
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(min_length=1, max_length=128)
+    # Mêmes règles qu'à l'inscription (UserCreate).
+    password: str = Field(min_length=8, max_length=128)

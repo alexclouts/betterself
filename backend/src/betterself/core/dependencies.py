@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from betterself.repos.user_repo import UserRepository
 from betterself.core.config import settings
 from betterself.core.database import get_db
+from betterself.core.security import issued_before_password_change
 from betterself.models.user_models import User
 from betterself.services.user_service import UserService
 from betterself.services.target_service import TargetService
@@ -62,6 +63,10 @@ def get_current_user(
     user = user_service.get_user_by_id(user_id)
 
     if user is None:
+        raise credentials_exception
+
+    # Jeton émis avant une réinitialisation du mot de passe : la session est fermée.
+    if issued_before_password_change(payload, user.password_changed_at):
         raise credentials_exception
 
     return user

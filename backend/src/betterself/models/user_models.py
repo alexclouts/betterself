@@ -68,6 +68,13 @@ class User(Base):
         nullable=True,
     )
 
+    # Date du dernier changement de mot de passe (réinitialisation). Les jetons
+    # d'accès émis avant cette date sont refusés. None si le mot de passe n'a jamais changé.
+    password_changed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
     # Relation vers le profil utilisateur associé. Un utilisateur peut avoir au maximum un profil.
     profile: Mapped["UserProfile | None"] = relationship(
         "UserProfile",

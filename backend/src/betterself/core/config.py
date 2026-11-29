@@ -42,6 +42,11 @@ class Settings(BaseSettings):
     email_verification_resend_seconds: int = 60
     # Délai minimal entre deux avis « vous avez déjà un compte » envoyés à la même adresse.
     account_notice_cooldown_seconds: int = 3600
+    # Durée de validité d'un lien de réinitialisation du mot de passe. Courte, car
+    # le lien donne accès au compte.
+    password_reset_expire_minutes: int = 60
+    # Délai minimal entre deux liens de réinitialisation envoyés au même compte.
+    password_reset_resend_seconds: int = 60
 
     model_config = {
         "env_file": ".env",

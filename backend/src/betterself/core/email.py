@@ -1,3 +1,4 @@
+import logging
 import smtplib
 import ssl
 from email.message import EmailMessage
@@ -13,6 +14,11 @@ directement de SMTP. On peut ainsi remplacer l'envoi réel par un faux pendant
 les tests (voir FakeEmailSender dans tests/conftest.py) ou changer de fournisseur
 sans toucher aux services.
 """
+
+logger = logging.getLogger(__name__)
+
+# Courriel prêt à être envoyé.
+Email = tuple[str, str, str]  # (destinataire, sujet, contenu)
 
 
 class EmailSender(Protocol):
@@ -91,3 +97,13 @@ def get_email_sender() -> EmailSender:
         use_ssl=settings.smtp_ssl,
         reply_to=settings.mail_reply_to,
     )
+
+
+# Tâche d'arrière-plan : un échec d'envoi est journalisé sans faire échouer la requête.
+# L'utilisateur peut toujours redemander le lien.
+def send_email(sender: EmailSender, email: Email) -> None:
+    to, subject, body = email
+    try:
+        sender.send(to, subject, body)
+    except Exception:
+        logger.exception("Échec de l'envoi du courriel « %s »", subject)
