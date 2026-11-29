@@ -72,3 +72,31 @@ L’authentification de base HTTP envoie le courriel et le mot de passe encodés
 L’authentification de BetterSelf sera réalisée avec des jetons JWT. Cette approche est adaptée à l’architecture séparée entre React et FastAPI, permet de protéger les endpoints de l’API et facilite l’identification de l’utilisateur à chaque requête.
 
 Les risques associés aux JWT, notamment le stockage du jeton et sa révocation, seront atténués par une durée d’expiration limitée, une configuration sécurisée des cookies si nécessaire et une validation rigoureuse des jetons côté backend. Les mots de passe seront toujours hachés et ne seront jamais stockés en clair.
+
+## Mise à jour (2026-11-29) : jetons de rafraîchissement
+
+### Contexte
+
+Le jeton JWT unique, valide 30 minutes et non renouvelable, déconnectait la personne au moins toutes les 30 minutes, même pendant qu'elle utilisait l'application. Pour une application qu'on ouvre plusieurs fois par jour sur son téléphone, il fallait se reconnecter à presque chaque usage. Allonger simplement la durée du JWT aurait aggravé les deux inconvénients relevés plus haut : le jeton est dans le `localStorage`, et il ne peut pas être révoqué.
+
+### Décision
+
+L'authentification utilise maintenant deux jetons :
+
+- **Jeton d'accès (JWT)** : inchangé dans son fonctionnement, mais plus court (15 minutes). Il accompagne chaque requête dans l'en-tête `Authorization`.
+- **Jeton de rafraîchissement** : une valeur aléatoire opaque, placée dans un cookie `HttpOnly`, `Secure`, `SameSite=Lax`. Le JavaScript de la page ne peut pas le lire, donc une faille XSS ne peut pas le voler. Seul son hash SHA-256 est conservé en base, comme les jetons envoyés par courriel (voir l'ADR `sha256-confirmation-token`).
+
+Quand le jeton d'accès expire, le frontend appelle `POST /auth/refresh`. Le backend vérifie le cookie, retourne un nouveau jeton d'accès et **remplace le cookie** par un nouveau jeton qui expire 60 jours plus tard. Une personne qui utilise l'application au moins une fois tous les 60 jours n'est donc jamais déconnectée.
+
+Les jetons d'une même connexion forment une **famille** :
+
+- **Rotation et détection de vol** : un jeton déjà remplacé qui revient signifie qu'il a été copié. Toute la famille est révoquée, pour le voleur comme pour la personne.
+- **Délai de grâce** : pendant 20 secondes, un jeton qui vient d'être remplacé donne encore un jeton d'accès, sans nouveau cookie. Deux onglets peuvent rafraîchir au même moment sans fermer la session.
+- **Révocation** : `POST /auth/logout` révoque la famille et efface le cookie. Une réinitialisation du mot de passe révoque toutes les sessions de l'utilisateur, sur tous ses appareils.
+
+### Conséquences
+
+- La déconnexion ferme réellement la session côté serveur. Avant, elle effaçait seulement le jeton du navigateur.
+- Le backend n'est plus entièrement sans état : il conserve une ligne par jeton de rafraîchissement (table `refresh_tokens`). Les jetons expirés ou révoqués ne sont pas encore supprimés automatiquement.
+- Le frontend et l'API doivent partager le même domaine principal (par exemple `betterself.ca` et `api.betterself.ca`) pour que le cookie `SameSite=Lax` circule. CORS autorise déjà les cookies (`allow_credentials`), et l'origine du frontend doit être dans `ALLOWED_ORIGINS`.
+- Le jeton d'accès reste dans le `localStorage`. Il est plus court qu'avant, mais le garder seulement en mémoire, et le rétablir avec le cookie au chargement de la page, réduirait encore l'exposition à une faille XSS.

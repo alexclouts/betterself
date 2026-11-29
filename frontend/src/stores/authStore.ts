@@ -7,6 +7,9 @@ import { queryClient } from "../lib/queryClient";
 type AuthState = {
     accessToken: string | null;
     setAuth: (token: string) => void;
+    // Remplace le jeton d'accès d'une session déjà ouverte (rafraîchissement) :
+    // contrairement à setAuth, le cache des données reste en place.
+    updateAccessToken: (token: string) => void;
     clearAuth: () => void;
 };
 
@@ -19,6 +22,10 @@ export const useAuthStore = create<AuthState>((set) => ({
         // Nouvelle session : on repart d'un cache vide pour ne jamais montrer
         // les données d'un autre utilisateur.
         queryClient.clear();
+        setAccessToken(token);
+        set({ accessToken: token });
+    },
+    updateAccessToken: (token) => {
         setAccessToken(token);
         set({ accessToken: token });
     },
