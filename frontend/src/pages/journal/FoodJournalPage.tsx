@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { FoodConsumptionRead } from "../../api/generated/foodConsumptionRead";
 import type { MealType } from "../../api/generated/mealType";
 import Button from "../../components/ui/Button";
+import PlusIcon from "../../components/ui/PlusIcon";
 import { DailySummaryCard } from "../../components/journal/DailySummaryCard";
 import { useJournalDay } from "../../hooks/useJournalDay";
 import { addDays, formatDayLabel, parseDateKey, todayKey } from "../../lib/date";
@@ -227,9 +228,10 @@ export function FoodJournalPage() {
                 <button
                   type="button"
                   onClick={() => handleAdd(meal)}
-                  className="mt-1 text-sm font-semibold text-primary-ink"
+                  className="mt-1 flex items-center gap-1 text-sm font-semibold text-primary-ink"
                 >
-                  + Ajouter un aliment
+                  <PlusIcon className="h-4 w-4" />
+                  Ajouter un aliment
                 </button>
               </section>
             );

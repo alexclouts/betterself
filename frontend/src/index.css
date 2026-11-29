@@ -107,7 +107,7 @@
     --text: #E8E8E8;
     --text-h: #F0F0F0;
     --muted: #9A9A9A;
-    --foreground: #b5b5b5;
+    --foreground: #d9d9d9;
     --bg: #161616;
     --surface: #282828;
     --surface-raised: #353535;
@@ -216,15 +216,15 @@ body {
 
   p {
     font-family: var(--sans);
-    font-size: 18px;
+    font-size: 16px;
     line-height: 135%;
     color: var(--muted);
     margin: 0;
   }
 
-  /* Même taille que les paragraphes : sinon les boutons suivent la racine (16px sur mobile). */
+  /* Même taille que les paragraphes : sinon les boutons suivent la racine (18px sur ordinateur). */
   button {
-    font-size: 18px;
+    font-size: 16px;
   }
 }
 

@@ -10,6 +10,7 @@ import { FoodResultItem } from "../../components/journal/FoodResultItem";
 import { RecipeResultItem } from "../../components/journal/RecipeResultItem";
 import { useRecipes } from "../../hooks/useRecipes";
 import { normalizeSearchText } from "../../lib/recipe";
+import PlusIcon from "../../components/ui/PlusIcon";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
 import { PageHeader } from "../../components/navigation/PageHeader";
@@ -160,24 +161,6 @@ export function FoodSearchPage() {
         <div className="mt-3 grid grid-cols-3 gap-2 text-sm font-semibold">
           <button
             type="button"
-            onClick={() =>
-              navigate("/journal/food/new", { state: { ...journalNavState, name: query.trim() } })
-            }
-            aria-label="Créer un aliment"
-            className="rounded-full bg-primary px-2 py-2 text-white hover:bg-primary-dark"
-          >
-            + Aliment
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate("/recipes/new", { state: journalNavState })}
-            aria-label="Créer une recette"
-            className="rounded-full bg-secondary px-2 py-2 text-white hover:bg-secondary-dark"
-          >
-            + Recette
-          </button>
-                    <button
-            type="button"
             onClick={() => navigate("/journal/scan", { state: journalNavState })}
             className="flex items-center justify-center gap-1.5 rounded-full bg-tertiary px-2 py-2 text-white hover:bg-tertiary-dark"
           >
@@ -196,6 +179,26 @@ export function FoodSearchPage() {
               <path d="M7 8v8M10 8v8M13 8v8M17 8v8" />
             </svg>
             Scanner
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              navigate("/journal/food/new", { state: { ...journalNavState, name: query.trim() } })
+            }
+            aria-label="Créer un aliment"
+            className="flex items-center justify-center gap-1.5 rounded-full bg-primary px-2 py-2 text-white hover:bg-primary-dark"
+          >
+            <PlusIcon />
+            Aliment
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate("/recipes/new", { state: journalNavState })}
+            aria-label="Créer une recette"
+            className="flex items-center justify-center gap-1.5 rounded-full bg-secondary px-2 py-2 text-white hover:bg-secondary-dark"
+          >
+            <PlusIcon />
+            Recette
           </button>
         </div>
       </div>

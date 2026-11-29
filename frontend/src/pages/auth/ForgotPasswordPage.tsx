@@ -71,7 +71,7 @@ export function ForgotPasswordPage() {
 
                         <Button
                             type="button"
-                            variant="secondary"
+                            variant="primary"
                             className="font-bold disabled:opacity-50"
                             disabled={isSubmitting || secondsLeft > 0}
                             onClick={() => send(sentTo)}

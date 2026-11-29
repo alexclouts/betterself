@@ -1,4 +1,5 @@
 import { formatNutrient } from "../../lib/food";
+import PlusIcon from "../ui/PlusIcon";
 
 export type CompositionItem = {
   key: string;
@@ -77,8 +78,9 @@ export function RecipeComposition({
         </ul>
       )}
 
-      <button type="button" onClick={onAdd} className="mt-1 text-sm font-semibold text-primary-ink">
-        + Ajouter un ingrédient
+      <button type="button" onClick={onAdd} className="mt-1 flex items-center gap-1 text-sm font-semibold text-primary-ink">
+        <PlusIcon className="h-4 w-4" />
+        Ajouter un ingrédient
       </button>
     </section>
   );
