@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Card from "../../components/ui/Card";
-import Input from "../../components/ui/Input";
+import PasswordInput from "../../components/ui/PasswordInput";
 import Button from "../../components/ui/Button";
 import { authService, IncorrectPasswordError } from "../../services/authService";
 import { useAuthStore } from "../../stores/authStore";
@@ -81,9 +81,8 @@ export function VerifyEmailPage() {
                             Entrez le mot de passe choisi à l'inscription pour activer votre compte.
                         </p>
 
-                        <Input
+                        <PasswordInput
                             placeholder="Mot de passe"
-                            type="password"
                             autoComplete="current-password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}

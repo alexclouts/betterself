@@ -7,6 +7,7 @@ import { useAuthStore } from "../../stores/authStore";
 import { useOnboarding } from "../../context/OnboardingContext";
 import Card from "../../components/ui/Card";
 import Input from "../../components/ui/Input";
+import PasswordInput from "../../components/ui/PasswordInput";
 import Button from "../../components/ui/Button";
 import logo from "../../assets/logo.png";
 
@@ -19,8 +20,6 @@ export function LoginPage() {
     // États du formulaire
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    
-    const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState<string | null>(null);
     // Le mot de passe est bon, mais l'adresse n'est pas confirmée : on propose de renvoyer le lien.
     // On garde l'adresse soumise : si le champ est modifié ensuite, le lien part quand même
@@ -84,9 +83,8 @@ export function LoginPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     />
-                    <Input
+                    <PasswordInput
                     placeholder="Mot de passe"
-                    type="password"
                     autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Card from "../../components/ui/Card";
-import Input from "../../components/ui/Input";
+import PasswordInput from "../../components/ui/PasswordInput";
 import Button from "../../components/ui/Button";
 import { authService } from "../../services/authService";
 import { useAuthStore } from "../../stores/authStore";
@@ -85,16 +85,14 @@ export function ResetPasswordPage() {
                             Choisissez un nouveau mot de passe d'au moins 8 caractères.
                         </p>
 
-                        <Input
+                        <PasswordInput
                             placeholder="Nouveau mot de passe"
-                            type="password"
                             autoComplete="new-password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                         />
-                        <Input
+                        <PasswordInput
                             placeholder="Confirmer le mot de passe"
-                            type="password"
                             autoComplete="new-password"
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
