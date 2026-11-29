@@ -38,7 +38,7 @@ export function ResendVerificationButton({ email, startWithCooldown = false }: P
     return (
         <Button
             type="button"
-            variant="secondary"
+            variant="primary"
             className="font-bold disabled:opacity-50"
             disabled={isSending || secondsLeft > 0 || !email.trim()}
             onClick={handleClick}
