@@ -31,3 +31,9 @@ class InvalidVerificationToken(Exception):
     def __init__(self, message="Ce lien de vérification est invalide ou expiré."):
         self.message = message
         super().__init__(self.message)
+
+# Le lien de réinitialisation du mot de passe est inconnu, expiré ou déjà utilisé.
+class InvalidPasswordResetToken(Exception):
+    def __init__(self, message="Ce lien de réinitialisation est invalide ou expiré."):
+        self.message = message
+        super().__init__(self.message)

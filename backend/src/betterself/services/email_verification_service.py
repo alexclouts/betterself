@@ -1,16 +1,13 @@
-import logging
 from datetime import datetime, timedelta, timezone
 
 from betterself.core.config import settings
-from betterself.core.email import EmailSender
+from betterself.core.email import Email
 from betterself.core.exceptions import IncorrectPassword, InvalidVerificationToken
 from betterself.core.security import generate_email_token, hash_email_token, verify_password
 from betterself.models.email_verification_models import EmailVerificationToken
 from betterself.models.user_models import User
 from betterself.repos.email_verification_repo import EmailVerificationRepository
 from betterself.repos.user_repo import UserRepository
-
-logger = logging.getLogger(__name__)
 
 """
 Vérification de l'adresse courriel.
@@ -23,10 +20,6 @@ Ainsi, un lien n'est jamais envoyé pour un jeton qui n'a pas été enregistré.
 Chaque envoi est limité dans le temps, pour qu'on ne puisse pas inonder une
 adresse de courriels en répétant une inscription ou une demande de renvoi.
 """
-
-# Courriel prêt à être envoyé.
-Email = tuple[str, str, str]  # (destinataire, sujet, contenu)
-
 
 class EmailVerificationService:
     def __init__(
@@ -157,13 +150,3 @@ def build_account_exists_email(to: str) -> Email:
         "L'équipe BetterSelf"
     )
     return to, "Vous avez déjà un compte BetterSelf", body
-
-
-# Tâche d'arrière-plan : un échec d'envoi est journalisé sans faire échouer la requête.
-# L'utilisateur peut toujours redemander le lien.
-def send_email(sender: EmailSender, email: Email) -> None:
-    to, subject, body = email
-    try:
-        sender.send(to, subject, body)
-    except Exception:
-        logger.exception("Échec de l'envoi du courriel « %s »", subject)
