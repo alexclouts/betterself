@@ -42,4 +42,4 @@ Le catalogue **Open Food Facts** utilise _DuckDB_ pour filtrer le fichier `CSV` 
 
 ## Conclusion
 
-_PostgreSQL_ est la solution privilégiée pour les données fortement relationnelles, la possibilité d'accéder aux données de manière concurrente et la protection de l'intégrité grâce aux validations de contraintes.
+_PostgreSQL_ est la solution privilégiée pour les données fortement relationnelles, la possibilité d'accéder aux données de manière concurrente et pour la protection de leur intégrité grâce aux validations de contraintes.
