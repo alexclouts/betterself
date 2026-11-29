@@ -3,7 +3,12 @@ from datetime import datetime, timedelta, timezone
 from betterself.core.config import settings
 from betterself.core.email import Email
 from betterself.core.exceptions import InvalidPasswordResetToken
-from betterself.core.security import generate_email_token, hash_email_token, hash_password
+from betterself.core.security import (
+    generate_email_token,
+    hash_email_token,
+    hash_password,
+    password_changed_now,
+)
 from betterself.models.password_reset_models import PasswordResetToken
 from betterself.models.user_models import User
 from betterself.repos.password_reset_repo import PasswordResetRepository
@@ -63,6 +68,8 @@ class PasswordResetService:
     # Recevoir le lien prouve que la personne contrôle l'adresse : un compte encore
     # non vérifié devient donc vérifié. Le mot de passe choisi par quiconque aurait
     # inscrit cette adresse avant son propriétaire cesse aussi de fonctionner.
+    # Toutes les sessions ouvertes sont fermées : seul le jeton d'accès retourné
+    # par le routeur, émis après le changement, reste valide.
     # Lève InvalidPasswordResetToken si le jeton est inconnu, expiré ou déjà utilisé.
     def reset_password(self, token: str, new_password: str) -> User:
         now = datetime.now(timezone.utc)
@@ -76,6 +83,8 @@ class PasswordResetService:
             raise InvalidPasswordResetToken()
 
         user.pwd_hash = hash_password(new_password)
+        # Les sessions ouvertes avec l'ancien mot de passe sont fermées.
+        user.password_changed_at = password_changed_now()
         if user.email_verified_at is None:
             user.email_verified_at = now
         # Annule ce jeton et tout autre lien encore valide.

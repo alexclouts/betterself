@@ -16,7 +16,11 @@ from betterself.schemas.user_schemas import (
     VerifyEmailRequest,
 )
 from betterself.services.user_service import UserService
-from betterself.core.security import create_access_token, verify_password
+from betterself.core.security import (
+    create_access_token,
+    issued_before_password_change,
+    verify_password,
+)
 from betterself.schemas.user_schemas import Token
 from betterself.prefix import AUTH_URL
 from betterself.core.exceptions import (
@@ -233,5 +237,9 @@ def read_current_user(
 
     user = service.get_user_by_id(UUID(user_id))
     if user is None:
+        raise credentials_exception
+
+    # Jeton émis avant une réinitialisation du mot de passe : la session est fermée.
+    if issued_before_password_change(payload, user.password_changed_at):
         raise credentials_exception
     return user

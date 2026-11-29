@@ -1,7 +1,8 @@
 import re
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 
 from fastapi.testclient import TestClient
+from jose import jwt
 from sqlalchemy import select
 
 from betterself.core.config import settings
@@ -10,7 +11,7 @@ from betterself.models.password_reset_models import PasswordResetToken
 from betterself.models.user_models import User
 from betterself.routers.auth_router import CHECK_INBOX_MESSAGE
 from tests.api_helpers import AUTH_URL
-from tests.utils import TEST_USER_EMAIL, TEST_USER_PASSWORD, registered_user
+from tests.utils import TEST_USER_EMAIL, TEST_USER_PASSWORD, auth_headers, registered_user
 
 """
 Tests du mot de passe oublié : demande du lien par courriel, puis choix d'un
@@ -179,3 +180,47 @@ def test_reset_password_verifies_unverified_account(client: TestClient, email_se
     assert user.email_verified_at is not None
     assert login_status(client, "intruderpass") == 401
     assert login_status(client, "ownerpassword") == 200
+
+
+# La réinitialisation ferme les sessions ouvertes : un jeton d'accès émis avant
+# est refusé, celui retourné par la réinitialisation fonctionne.
+def test_reset_password_revokes_existing_sessions(client: TestClient, email_sender, test_session, registered_user):
+    login = client.post(f"{AUTH_URL}/login", data={"username": TEST_USER_EMAIL, "password": TEST_USER_PASSWORD})
+    old_access = login.json()["access_token"]
+    assert client.get("/users/me", headers=auth_headers(old_access)).status_code == 200
+
+    forgot(client)
+    response = reset(client, last_reset_token(email_sender), "brandnewpass")
+    new_access = response.json()["access_token"]
+
+    # Simule un jeton émis une seconde avant le changement (iat est en secondes entières).
+    user = test_session.scalar(select(User).where(User.email == TEST_USER_EMAIL))
+    assert user.password_changed_at is not None
+    expired = jwt.encode(
+        {"sub": str(user.id), "iat": user.password_changed_at - timedelta(seconds=1),
+         "exp": user.password_changed_at + timedelta(minutes=5)},
+        settings.secret_key, algorithm=settings.algorithm,
+    )
+
+    assert client.get("/users/me", headers=auth_headers(expired)).status_code == 401
+    assert client.get("/users/me", headers=auth_headers(new_access)).status_code == 200
+    # /users/me passe par core.dependencies.get_current_user ; ce résumé passe par
+    # auth_router.read_current_user. Les deux refusent l'ancien jeton.
+    summary = f"/food-consumptions/summary?date={datetime.now(timezone.utc).date()}"
+    assert client.get(summary, headers=auth_headers(expired)).status_code == 401
+    assert client.get(summary, headers=auth_headers(new_access)).status_code == 200
+
+
+# Un jeton sans date d'émission (émis avant l'ajout de iat) est refusé après une réinitialisation.
+def test_reset_password_revokes_tokens_without_iat(client: TestClient, email_sender, test_session, registered_user):
+    user = test_session.scalar(select(User).where(User.email == TEST_USER_EMAIL))
+    legacy = jwt.encode(
+        {"sub": str(user.id), "exp": datetime.now(timezone.utc) + timedelta(minutes=5)},
+        settings.secret_key, algorithm=settings.algorithm,
+    )
+    assert client.get("/users/me", headers=auth_headers(legacy)).status_code == 200
+
+    forgot(client)
+    reset(client, last_reset_token(email_sender), "brandnewpass")
+
+    assert client.get("/users/me", headers=auth_headers(legacy)).status_code == 401
