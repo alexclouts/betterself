@@ -66,6 +66,14 @@ class Settings(BaseSettings):
     # (ex. betterself.ca et api.betterself.ca), et bloque l'envoi depuis d'autres sites.
     refresh_cookie_samesite: str = "lax"
 
+    # Durées de conservation (politique de confidentialité, « Où et combien de temps »),
+    # appliquées par scripts/purge_expired_data.py :
+    #   - compte jamais confirmé : supprimé ce nombre de jours après sa création;
+    #   - jeton expiré : supprimé ce nombre de jours après son expiration.
+    # Ne pas les allonger sans modifier le texte de la politique.
+    unverified_account_retention_days: int = 30
+    expired_token_retention_days: int = 30
+
     model_config = {
         "env_file": ".env",
         "extra": "ignore",

@@ -8,6 +8,7 @@ from betterself.models.recipe_models import Recipe
 from betterself.models.goal_models import NutritionGoal
 from betterself.models.profile_models import UserProfile
 from betterself.core.database import Base
+from betterself.core.terms import TERMS_VERSION
 
 """ 
 On déclare le modèle User qui représente un utilisateur dans la base de données. 
@@ -86,6 +87,12 @@ class User(Base):
         String(20),
         nullable=True,
     )
+
+    # Vrai si la version acceptée est celle en vigueur. Faux pour un compte créé avant
+    # l'ajout des conditions ou qui n'a pas encore accepté une nouvelle version.
+    @property
+    def terms_up_to_date(self) -> bool:
+        return self.terms_version == TERMS_VERSION
 
     # Relation vers le profil utilisateur associé. Un utilisateur peut avoir au maximum un profil.
     profile: Mapped["UserProfile | None"] = relationship(

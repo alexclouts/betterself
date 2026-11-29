@@ -370,6 +370,118 @@
             "OAuth2PasswordBearer": []
           }
         ]
+      },
+      "delete": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Delete Current User",
+        "operationId": "delete_current_user_users_me_delete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountDeletionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Mot de passe incorrect."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/users/me/terms": {
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Accept Current Terms",
+        "operationId": "accept_current_terms_users_me_terms_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermsAcceptance"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/users/me/export": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Export Personal Data",
+        "operationId": "export_personal_data_users_me_export_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalDataExport"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
       }
     },
     "/users/me/profile": {
@@ -2410,6 +2522,116 @@
   },
   "components": {
     "schemas": {
+      "AccountDeletionRequest": {
+        "properties": {
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "password"
+        ],
+        "title": "AccountDeletionRequest"
+      },
+      "AccountExportRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "email_verified_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email Verified At"
+          },
+          "password_changed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password Changed At"
+          },
+          "account_notice_sent_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Notice Sent At"
+          },
+          "terms_accepted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terms Accepted At"
+          },
+          "terms_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terms Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "is_active",
+          "created_at",
+          "email_verified_at",
+          "password_changed_at",
+          "account_notice_sent_at",
+          "terms_accepted_at",
+          "terms_version"
+        ],
+        "title": "AccountExportRead"
+      },
       "ActivityLevel": {
         "type": "string",
         "enum": [
@@ -3978,6 +4200,86 @@
         ],
         "title": "OnboardingStatusRead"
       },
+      "PersonalDataExport": {
+        "properties": {
+          "exported_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Exported At"
+          },
+          "account": {
+            "$ref": "#/components/schemas/AccountExportRead"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserProfileRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nutrition_goal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NutritionGoalRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/GoalTargetRead"
+            },
+            "type": "array",
+            "title": "Targets"
+          },
+          "measurements": {
+            "items": {
+              "$ref": "#/components/schemas/MeasurementRead"
+            },
+            "type": "array",
+            "title": "Measurements"
+          },
+          "food_consumptions": {
+            "items": {
+              "$ref": "#/components/schemas/FoodConsumptionRead"
+            },
+            "type": "array",
+            "title": "Food Consumptions"
+          },
+          "recipes": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeExportRead"
+            },
+            "type": "array",
+            "title": "Recipes"
+          },
+          "created_foods": {
+            "items": {
+              "$ref": "#/components/schemas/FoodRead"
+            },
+            "type": "array",
+            "title": "Created Foods"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exported_at",
+          "account",
+          "profile",
+          "nutrition_goal",
+          "targets",
+          "measurements",
+          "food_consumptions",
+          "recipes",
+          "created_foods"
+        ],
+        "title": "PersonalDataExport"
+      },
       "RecipeArchiveUpdate": {
         "properties": {
           "is_archived": {
@@ -4044,6 +4346,72 @@
         ],
         "title": "RecipeCreate"
       },
+      "RecipeExportRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "total_weight_g": {
+            "type": "string",
+            "title": "Total Weight G"
+          },
+          "servings": {
+            "type": "integer",
+            "title": "Servings"
+          },
+          "is_archived": {
+            "type": "boolean",
+            "title": "Is Archived"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "ingredients": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeIngredientExportRead"
+            },
+            "type": "array",
+            "title": "Ingredients"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "total_weight_g",
+          "servings",
+          "is_archived",
+          "created_at",
+          "updated_at",
+          "ingredients"
+        ],
+        "title": "RecipeExportRead"
+      },
       "RecipeIngredientCreate": {
         "properties": {
           "food_id": {
@@ -4081,6 +4449,30 @@
           "quantity_g"
         ],
         "title": "RecipeIngredientCreate"
+      },
+      "RecipeIngredientExportRead": {
+        "properties": {
+          "food_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Food Id"
+          },
+          "food_name": {
+            "type": "string",
+            "title": "Food Name"
+          },
+          "quantity_g": {
+            "type": "string",
+            "title": "Quantity G"
+          }
+        },
+        "type": "object",
+        "required": [
+          "food_id",
+          "food_name",
+          "quantity_g"
+        ],
+        "title": "RecipeIngredientExportRead"
       },
       "RecipeIngredientFoodRead": {
         "properties": {
@@ -4535,6 +4927,28 @@
         ],
         "title": "TargetUpdateStatus"
       },
+      "TermsAcceptance": {
+        "properties": {
+          "terms_accepted": {
+            "type": "boolean",
+            "title": "Terms Accepted"
+          },
+          "terms_version": {
+            "type": "string",
+            "maxLength": 20,
+            "title": "Terms Version",
+            "examples": [
+              "1.0"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "terms_accepted",
+          "terms_version"
+        ],
+        "title": "TermsAcceptance"
+      },
       "Token": {
         "properties": {
           "access_token": {
@@ -4555,17 +4969,6 @@
       },
       "UserCreate": {
         "properties": {
-          "email": {
-            "type": "string",
-            "format": "email",
-            "title": "Email"
-          },
-          "password": {
-            "type": "string",
-            "maxLength": 128,
-            "minLength": 8,
-            "title": "Password"
-          },
           "terms_accepted": {
             "type": "boolean",
             "title": "Terms Accepted"
@@ -4577,14 +4980,25 @@
             "examples": [
               "1.0"
             ]
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password"
           }
         },
         "type": "object",
         "required": [
-          "email",
-          "password",
           "terms_accepted",
-          "terms_version"
+          "terms_version",
+          "email",
+          "password"
         ],
         "title": "UserCreate"
       },
@@ -4777,13 +5191,43 @@
           "is_active": {
             "type": "boolean",
             "title": "Is Active"
+          },
+          "terms_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terms Version"
+          },
+          "terms_accepted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terms Accepted At"
+          },
+          "terms_up_to_date": {
+            "type": "boolean",
+            "title": "Terms Up To Date"
           }
         },
         "type": "object",
         "required": [
           "id",
           "email",
-          "is_active"
+          "is_active",
+          "terms_version",
+          "terms_accepted_at",
+          "terms_up_to_date"
         ],
         "title": "UserRead"
       },

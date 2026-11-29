@@ -62,7 +62,8 @@ def get_current_user(
 
     user = user_service.get_user_by_id(user_id)
 
-    if user is None:
+    # Compte supprimé ou suspendu (is_active faux) : la session ne continue pas.
+    if user is None or not user.is_active:
         raise credentials_exception
 
     # Jeton émis avant une réinitialisation du mot de passe : la session est fermée.
