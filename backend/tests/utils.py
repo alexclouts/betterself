@@ -7,6 +7,7 @@ import pytest
 from sqlalchemy import select
 
 from betterself.core.email import get_email_sender
+from betterself.core.terms import TERMS_VERSION
 from betterself.models.user_models import User
 
 # Adresse électronique et mot de passe utilisés pour le premier utilisateur de test
@@ -16,6 +17,17 @@ TEST_USER_PASSWORD = "testpassword"
 # Adresse électronique et mot de passe utilisés pour le second utilisateur de test
 OTHER_USER_EMAIL = "another@example.com"
 OTHER_USER_PASSWORD = "anotherpassword"
+
+
+# Corps d'une inscription valide : courriel, mot de passe et acceptation des conditions
+# d'utilisation dans leur version en vigueur.
+def register_payload(email: str, password: str) -> dict:
+    return {
+        "email": email,
+        "password": password,
+        "terms_accepted": True,
+        "terms_version": TERMS_VERSION,
+    }
 
 
 # Utilisateur inscrit dont l'adresse courriel est confirmée
@@ -40,7 +52,7 @@ def last_verification_token(client, email: str) -> str:
 
 # Inscrit un utilisateur et confirme son adresse en suivant le lien reçu par courriel.
 def register_and_verify(client, email: str, password: str) -> None:
-    response = client.post("/auth/register", json={"email": email, "password": password})
+    response = client.post("/auth/register", json=register_payload(email, password))
     assert response.status_code == 202
 
     token = last_verification_token(client, email)

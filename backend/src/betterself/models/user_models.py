@@ -75,6 +75,18 @@ class User(Base):
         nullable=True,
     )
 
+    # Consentement aux conditions d'utilisation et à la politique de confidentialité,
+    # enregistré à l'inscription : date de l'acceptation et version du texte accepté
+    # (core/terms.py). None pour les comptes créés avant l'ajout des conditions.
+    terms_accepted_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    terms_version: Mapped[str | None] = mapped_column(
+        String(20),
+        nullable=True,
+    )
+
     # Relation vers le profil utilisateur associé. Un utilisateur peut avoir au maximum un profil.
     profile: Mapped["UserProfile | None"] = relationship(
         "UserProfile",

@@ -10,7 +10,7 @@ from betterself.core.security import hash_email_token
 from betterself.models.email_verification_models import EmailVerificationToken
 from betterself.models.user_models import User
 from betterself.routers.auth_router import CHECK_INBOX_MESSAGE
-from tests.utils import last_verification_token, registered_user
+from tests.utils import last_verification_token, register_payload, registered_user
 from tests.api_helpers import AUTH_URL
 """
 Tests pour l'enregistrement d'un utilisateur. Ces tests vérifient que le processus d'enregistrement fonctionne correctement pour différents scénarios,
@@ -22,7 +22,7 @@ Les tests utilisent un client de test FastAPI pour effectuer des requêtes HTTP 
 def test_register_user_success(client: TestClient, email_sender, test_session):
     response = client.post(
         f"{AUTH_URL}/register",
-        json={"email": "Test@Example.com", "password": "testpassword"}
+        json=register_payload("Test@Example.com", "testpassword")
     )
     assert response.status_code == 202
     assert response.json() == {"message": CHECK_INBOX_MESSAGE}
@@ -48,7 +48,7 @@ def test_register_user_success(client: TestClient, email_sender, test_session):
 def test_register_user_existing_email(client: TestClient, email_sender, registered_user):
     response = client.post(
         f"{AUTH_URL}/register",
-        json={"email": "test@example.com", "password": "otherpassword"},
+        json=register_payload("test@example.com", "otherpassword"),
     )
 
     assert response.status_code == 202
@@ -66,7 +66,7 @@ def test_register_existing_email_notice_rate_limited(client: TestClient, email_s
     sent_before = len(email_sender.sent)
 
     for _ in range(3):
-        response = client.post(f"{AUTH_URL}/register", json={"email": "test@example.com", "password": "otherpassword"})
+        response = client.post(f"{AUTH_URL}/register", json=register_payload("test@example.com", "otherpassword"))
         assert response.status_code == 202
 
     assert len(email_sender.sent) == sent_before + 1
@@ -78,7 +78,7 @@ def test_register_again_unverified_sends_new_link(client: TestClient, email_send
     old_token = register(client)
     age_latest_token(test_session)
 
-    response = client.post(f"{AUTH_URL}/register", json={"email": "test@example.com", "password": "newpassword"})
+    response = client.post(f"{AUTH_URL}/register", json=register_payload("test@example.com", "newpassword"))
 
     assert response.status_code == 202
     assert email_sender.sent[-1]["subject"] == "Confirmez votre adresse courriel"
@@ -100,10 +100,10 @@ def test_register_again_unverified_rate_limited(client: TestClient, email_sender
 # Quelqu'un inscrit l'adresse d'une autre personne avant elle. La vraie propriétaire se
 # réinscrit, confirme avec son propre mot de passe, et l'intrus n'a plus accès au compte.
 def test_register_preemptive_account_is_reclaimed(client: TestClient, test_session):
-    client.post(f"{AUTH_URL}/register", json={"email": "victim@example.com", "password": "intruderpass"})
+    client.post(f"{AUTH_URL}/register", json=register_payload("victim@example.com", "intruderpass"))
     age_latest_token(test_session)
 
-    client.post(f"{AUTH_URL}/register", json={"email": "victim@example.com", "password": "ownerpassword"})
+    client.post(f"{AUTH_URL}/register", json=register_payload("victim@example.com", "ownerpassword"))
     token = last_verification_token(client, "victim@example.com")
 
     assert verify(client, token, "intruderpass").status_code == 401
@@ -118,7 +118,7 @@ def test_register_survives_email_failure(client: TestClient, email_sender, monke
         raise ConnectionRefusedError("SMTP indisponible")
 
     monkeypatch.setattr(email_sender, "send", fail)
-    response = client.post(f"{AUTH_URL}/register", json={"email": "test@example.com", "password": "testpassword"})
+    response = client.post(f"{AUTH_URL}/register", json=register_payload("test@example.com", "testpassword"))
 
     assert response.status_code == 202
 
@@ -177,7 +177,7 @@ def test_register_hides_database_error(client: TestClient, monkeypatch):
     monkeypatch.setattr(UserService, "register", fail)
     response = client.post(
         f"{AUTH_URL}/register",
-        json={"email": "test@example.com", "password": "testpassword"},
+        json=register_payload("test@example.com", "testpassword"),
         headers={"Origin": "http://localhost:8080"},
     )
 
@@ -191,7 +191,7 @@ def test_register_hides_database_error(client: TestClient, monkeypatch):
 
 # Le mot de passe est correct mais l'adresse n'est pas confirmée : connexion refusée
 def test_login_unverified_email(client: TestClient):
-    client.post(f"{AUTH_URL}/register", json={"email": "test@example.com", "password": "testpassword"})
+    client.post(f"{AUTH_URL}/register", json=register_payload("test@example.com", "testpassword"))
 
     response = client.post(f"{AUTH_URL}/login", data={"username": "test@example.com", "password": "testpassword"})
 
@@ -202,7 +202,7 @@ def test_login_unverified_email(client: TestClient):
 # Un mauvais mot de passe sur un compte non vérifié donne la même erreur qu'ailleurs :
 # on n'apprend pas que le compte existe sans connaître son mot de passe.
 def test_login_unverified_wrong_password(client: TestClient):
-    client.post(f"{AUTH_URL}/register", json={"email": "test@example.com", "password": "testpassword"})
+    client.post(f"{AUTH_URL}/register", json=register_payload("test@example.com", "testpassword"))
 
     response = client.post(f"{AUTH_URL}/login", data={"username": "test@example.com", "password": "wrongpassword"})
 
@@ -214,7 +214,7 @@ Tests pour la confirmation de l'adresse courriel avec le lien reçu.
 """
 
 def register(client: TestClient, email: str = "test@example.com") -> str:
-    client.post(f"{AUTH_URL}/register", json={"email": email, "password": "testpassword"})
+    client.post(f"{AUTH_URL}/register", json=register_payload(email, "testpassword"))
     return last_verification_token(client, email)
 
 
