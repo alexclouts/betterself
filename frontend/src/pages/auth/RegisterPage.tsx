@@ -1,6 +1,7 @@
 
 import Card from "../../components/ui/Card";
 import Input from "../../components/ui/Input";
+import PasswordInput from "../../components/ui/PasswordInput";
 import Button from "../../components/ui/Button";
 import { useState } from "react";
 import { authService } from "../../services/authService";
@@ -70,16 +71,14 @@ export function RegisterPage() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                     />
-                    <Input
+                    <PasswordInput
                         placeholder="Mot de passe"
-                        type="password"
                         autoComplete="new-password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                     />
-                    <Input
+                    <PasswordInput
                         placeholder="Confirmer le mot de passe"
-                        type="password"
                         autoComplete="new-password"
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
