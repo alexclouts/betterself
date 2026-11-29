@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { MeasurementRead } from "../../api/generated/measurementRead";
 import { WeightChart } from "../../components/measurements/WeightChart";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { useCurrentGoal } from "../../hooks/useCurrentGoal";
 import { useMeasurements } from "../../hooks/useMeasurements";
 import { formatLongDate } from "../../lib/date";
@@ -72,6 +74,9 @@ export function MeasurementsPage() {
   // supprimer la seule mesure restante.
   const isOnlyMeasurement = history.length <= 1;
 
+  // Mesure à supprimer, en attente de confirmation dans le dialogue.
+  const [pendingDelete, setPendingDelete] = useState<MeasurementRead | null>(null);
+
   function handleDelete(measurement: MeasurementRead) {
     if (isOnlyMeasurement) {
       useToastStore.getState().showToast(
@@ -80,11 +85,12 @@ export function MeasurementsPage() {
       );
       return;
     }
-    const label = `${formatWeight(measurement.weight_kg)} le ${formatLongDate(measurement.date)}`;
-    if (!window.confirm(`Supprimer la mesure de ${label} ?`)) {
-      return;
-    }
-    deleteMutation.mutate(measurement.id);
+    setPendingDelete(measurement);
+  }
+
+  function confirmDelete() {
+    if (pendingDelete) deleteMutation.mutate(pendingDelete.id);
+    setPendingDelete(null);
   }
 
   // Sous le graphique, ou sous le message s'il n'y a encore aucune mesure.
@@ -178,6 +184,16 @@ export function MeasurementsPage() {
           </ul>
         </>
       )}
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        title="Supprimer cette mesure ?"
+        message={pendingDelete ? `La mesure de ${formatWeight(pendingDelete.weight_kg)} du ${formatLongDate(pendingDelete.date)} sera supprimée.` : ""}
+        confirmLabel="Supprimer"
+        cancelLabel="Annuler"
+        onConfirm={confirmDelete}
+        onCancel={() => setPendingDelete(null)}
+      />
     </main>
   );
 }

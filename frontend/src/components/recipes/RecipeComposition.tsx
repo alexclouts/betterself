@@ -78,7 +78,7 @@ export function RecipeComposition({
         </ul>
       )}
 
-      <button type="button" onClick={onAdd} className="mt-1 flex items-center gap-1 text-sm font-semibold text-primary-ink">
+      <button type="button" onClick={onAdd} className="-mx-2 rounded-full px-2 py-1 transition-colors hover:bg-primary-dark/15 mt-1 flex items-center gap-1 text-sm font-semibold text-primary-ink">
         <PlusIcon className="h-4 w-4" />
         Ajouter un ingrédient
       </button>

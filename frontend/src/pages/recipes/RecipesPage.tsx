@@ -42,6 +42,7 @@ export function RecipesPage() {
       <label className="flex items-center justify-center gap-2 text-sm text-muted">
         <input
           type="checkbox"
+          className="accent-primary"
           checked={showArchived}
           onChange={(event) => setShowArchived(event.target.checked)}
         />
