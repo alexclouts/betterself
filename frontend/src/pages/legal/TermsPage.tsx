@@ -23,9 +23,10 @@ const SECTIONS = [
     { id: "confidentialite", title: "Politique de confidentialité" },
 ];
 
-// Liste à puces, dans le style des paragraphes.
+// Liste à puces, dans le style des paragraphes : même taille fixe (16px) et même
+// interligne que p dans index.css. text-base suivrait la racine (18px sur ordinateur).
 function List({ children }: { children: React.ReactNode }) {
-    return <ul className="list-disc space-y-1 pl-5 text-base text-muted">{children}</ul>;
+    return <ul className="list-disc space-y-1 pl-5 text-[16px] leading-[135%] text-muted">{children}</ul>;
 }
 
 // Sous-titre d'une partie : les styles de base ne définissent que h1 et h2.
