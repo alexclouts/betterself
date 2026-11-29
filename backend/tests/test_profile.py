@@ -342,3 +342,17 @@ def test_user_profile_isolated_between_users(client):
         headers=auth_headers(other_token),
     )
     assert response.status_code == 404
+
+# Âge minimal de 14 ans (conditions d'utilisation) : la limite est acceptée, l'année suivante refusée.
+def test_user_profile_minimum_age_boundary(client):
+    access_token = register_and_login(client)
+    payload = valid_user_profile_payload()
+
+    payload["year_of_birth"] = date.today().year - 14
+    response = client.put(PROFILE_URL, json=payload, headers=auth_headers(access_token))
+    assert response.status_code in (200, 201)  # 201 : le profil est créé
+
+    payload["year_of_birth"] = date.today().year - 13
+    response = client.put(PROFILE_URL, json=payload, headers=auth_headers(access_token))
+    assert response.status_code == 422
+    assert "14 ans" in response.text

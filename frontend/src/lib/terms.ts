@@ -16,3 +16,12 @@ export const TERMS_EFFECTIVE_DATE = "2026-11-29";
 // Adresse de la page des conditions, et ancre de la politique de confidentialité.
 export const TERMS_PATH = "/conditions";
 export const PRIVACY_PATH = "/conditions#confidentialite";
+
+// Âge minimal pour utiliser BetterSelf (voir TermsPage) : même valeur que MIN_AGE dans
+// backend/src/betterself/core/terms.py. Seule l'année de naissance est connue.
+export const MIN_AGE = 14;
+
+// Année de naissance la plus récente acceptée.
+export function maxBirthYear(): number {
+  return new Date().getFullYear() - MIN_AGE;
+}

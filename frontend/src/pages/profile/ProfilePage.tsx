@@ -16,6 +16,7 @@ import { userService } from "../../services/userService";
 import { GoalSection } from "../../components/goal/GoalSection";
 import { PageHeader } from "../../components/navigation/PageHeader";
 import { RequiredMark } from "../../components/ui/RequiredMark";
+import { maxBirthYear } from "../../lib/terms";
 
 const SEX_LABELS: Record<Sex, string> = {
   male: "Homme",
@@ -34,7 +35,6 @@ const ACTIVITY_LABELS: Record<ActivityLevel, string> = {
 // Mêmes bornes que le backend (UserProfileUpdate).
 const FIRST_NAME_MAX = 100;
 const MIN_BIRTH_YEAR = 1900;
-const MIN_AGE = 13;
 const MIN_HEIGHT_CM = 100;
 const MAX_HEIGHT_CM = 250;
 
@@ -65,7 +65,7 @@ function parseDecimal(value: string): number {
 
 // Messages d'erreur par champ (null si valide). Le format du prénom est vérifié par le backend.
 function validate(form: ProfileForm) {
-  const maxYear = new Date().getFullYear() - MIN_AGE;
+  const maxYear = maxBirthYear();
   const year = Number(form.yearOfBirth);
   const height = parseDecimal(form.heightCm);
 
