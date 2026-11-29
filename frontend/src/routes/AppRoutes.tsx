@@ -7,6 +7,8 @@ import { CheckEmailPage } from "../pages/auth/CheckEmailPage";
 import { VerifyEmailPage } from "../pages/auth/VerifyEmailPage";
 import { ForgotPasswordPage } from "../pages/auth/ForgotPasswordPage";
 import { ResetPasswordPage } from "../pages/auth/ResetPasswordPage";
+import { TermsPage } from "../pages/legal/TermsPage";
+import { TERMS_PATH } from "../lib/terms";
 import { ProtectedRoute } from "../routes/ProtectedRoutes";
 import { OnboardingGuard } from "../routes/OnboardingGuard";
 import { TabLayout } from "../routes/TabLayout";
@@ -42,6 +44,8 @@ export const router = createBrowserRouter(
             {/* Mot de passe oublié : demande du lien, puis choix du nouveau mot de passe */}
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
+            {/* Conditions d'utilisation et politique de confidentialité, lisibles sans compte */}
+            <Route path={TERMS_PATH} element={<TermsPage />} />
 
             {/* Routes protégées nécessitant une authentification */}
             <Route element={<ProtectedRoute />}>

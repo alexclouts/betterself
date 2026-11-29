@@ -354,3 +354,18 @@ def test_complete_onboarding_twice_keeps_single_active_target(client: TestClient
     current = client.get(TARGET_URL, headers=headers)
     assert current.status_code == 200, current.text
     assert Decimal(str(current.json()["reference_weight_kg"])) == Decimal("78")
+
+
+# Âge minimal de 14 ans, comme pour le profil : la limite est acceptée, l'année suivante refusée.
+def test_onboarding_minimum_age_boundary(client: TestClient) -> None:
+    access_token = register_and_login(client)
+    payload = make_onboarding_create_payload()
+
+    payload["birth_year"] = date.today().year - 13
+    response = client.post(ONBOARDING_URL, json=payload, headers=auth_headers(access_token))
+    assert response.status_code == 422
+    assert "14 ans" in response.text
+
+    payload["birth_year"] = date.today().year - 14
+    response = client.post(ONBOARDING_URL, json=payload, headers=auth_headers(access_token))
+    assert response.status_code == 201

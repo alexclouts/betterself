@@ -1,10 +1,11 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { FoodConsumptionRead } from "../../api/generated/foodConsumptionRead";
 import type { MealType } from "../../api/generated/mealType";
 import Button from "../../components/ui/Button";
 import PlusIcon from "../../components/ui/PlusIcon";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { DailySummaryCard } from "../../components/journal/DailySummaryCard";
 import { useJournalDay } from "../../hooks/useJournalDay";
 import { addDays, formatDayLabel, parseDateKey, todayKey } from "../../lib/date";
@@ -91,12 +92,12 @@ export function FoodJournalPage() {
     navigate(path, { state: { entry } });
   }
 
-  // Supprime une entrée du journal, après confirmation.
-  function handleDelete(entry: FoodConsumptionRead) {
-    if (!window.confirm(`Retirer « ${entry.item_name_snapshot} » du journal ?`)) {
-      return;
-    }
-    deleteMutation.mutate(entry.id);
+  // Entrée à retirer, en attente de confirmation dans le dialogue.
+  const [pendingDelete, setPendingDelete] = useState<FoodConsumptionRead | null>(null);
+
+  function confirmDelete() {
+    if (pendingDelete) deleteMutation.mutate(pendingDelete.id);
+    setPendingDelete(null);
   }
 
   return (
@@ -211,9 +212,7 @@ export function FoodJournalPage() {
 
                         <button
                           type="button"
-                          onClick={() => {
-                            void handleDelete(entry)}
-                          }
+                          onClick={() => setPendingDelete(entry)}
                           disabled={deletingId === entry.id}
                           aria-label={`Retirer ${entry.item_name_snapshot}`}
                           className="rounded-full px-3 py-1 text-muted hover:bg-surface-raised hover:text-danger disabled:opacity-50"
@@ -228,7 +227,7 @@ export function FoodJournalPage() {
                 <button
                   type="button"
                   onClick={() => handleAdd(meal)}
-                  className="mt-1 flex items-center gap-1 text-sm font-semibold text-primary-ink"
+                  className="-mx-2 rounded-full px-2 py-1 transition-colors hover:bg-primary-dark/15 mt-1 flex items-center gap-1 text-sm font-semibold text-primary-ink"
                 >
                   <PlusIcon className="h-4 w-4" />
                   Ajouter un aliment
@@ -238,6 +237,16 @@ export function FoodJournalPage() {
           })}
         </div>
       )}
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        title="Retirer cet aliment ?"
+        message={pendingDelete ? `« ${pendingDelete.item_name_snapshot} » sera retiré du journal.` : ""}
+        confirmLabel="Retirer"
+        cancelLabel="Annuler"
+        onConfirm={confirmDelete}
+        onCancel={() => setPendingDelete(null)}
+      />
     </main>
   );
 }

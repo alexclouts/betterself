@@ -6,6 +6,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from betterself.core.terms import validate_birth_year
 from betterself.schemas.target_update_schemas import TargetUpdateRead
 
 # Enum représentant le sexe d'un utilisateur.
@@ -76,20 +77,7 @@ class UserProfileUpdate(BaseModel):
     @field_validator("year_of_birth")
     @classmethod
     def validate_year_of_birth(cls, value: int) -> int:
-        current_year = date.today().year
-
-        if value > current_year:
-            raise ValueError(
-                "L'année de naissance ne peut pas être dans le futur."
-            )
-
-        # Refuse les nourrissons et les années manifestement invalides.
-        if value > current_year - 13:
-            raise ValueError(
-                "L'année de naissance est trop récente."
-            )
-
-        return value
+        return validate_birth_year(value)
 
     @field_validator("first_name")
     @classmethod

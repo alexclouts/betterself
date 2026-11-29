@@ -5,7 +5,8 @@ from betterself.models.profile_models import ActivityLevel
 from pydantic import BaseModel, model_validator
 from datetime import date
 from enum import Enum
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+from betterself.core.terms import validate_birth_year
 from betterself.schemas.goal_schemas import GoalType, GoalPace
 from betterself.schemas.profile_schemas import Sex
 
@@ -25,6 +26,12 @@ class OnboardingCreate(BaseModel):
     current_weight_kg: float = Field(ge=30, le=300)
     target_weight_kg: float | None = Field(default=None, ge=30, le=300)
     activity_level: ActivityLevel
+
+    # Même âge minimal que le profil (conditions d'utilisation).
+    @field_validator("birth_year")
+    @classmethod
+    def validate_birth_year(cls, value: int) -> int:
+        return validate_birth_year(value)
 
     # Validateur pour s'assurer que les objectifs et les poids sont cohérents.
     @model_validator(mode="after")

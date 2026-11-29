@@ -2,6 +2,7 @@ import { useOnboarding } from "../../context/OnboardingContext";
 import Input from "../ui/Input";
 import Select from "../ui/Select";
 import Button from "../ui/Button";
+import { MIN_AGE, maxBirthYear } from "../../lib/terms";
 
 type ProfileStepProps = {
   onNext: () => void;
@@ -14,9 +15,14 @@ export function ProfileStep({
 }: ProfileStepProps) {
   const { form, updateForm } = useOnboarding();
 
+  // Âge minimal des conditions d'utilisation : message dès qu'une année complète est trop récente.
+  const birthYearTooRecent =
+    /^\d{4}$/.test(form.birthYear) && Number(form.birthYear) > maxBirthYear();
+
   const isFormValid =
     form.firstName.trim().length > 0 &&
     form.birthYear !== "" &&
+    !birthYearTooRecent &&
     form.sex !== "" &&
     form.heightCm !== "" &&
     form.activityLevel !== "";
@@ -74,15 +80,22 @@ export function ProfileStep({
           name="birthYear"
           type="number"
           min={1900}
-          max={new Date().getFullYear()}
+          max={maxBirthYear()}
           value={form.birthYear}
           onChange={(e) =>
             updateForm({
               birthYear: e.target.value,
             })
           }
+          aria-invalid={birthYearTooRecent}
+          aria-describedby={birthYearTooRecent ? "birthYear-error" : undefined}
           required
         />
+        {birthYearTooRecent && (
+          <p id="birthYear-error" className="mt-1 text-sm text-danger" role="alert">
+            Vous devez avoir au moins {MIN_AGE} ans pour utiliser BetterSelf.
+          </p>
+        )}
       </div>
 
       <div>

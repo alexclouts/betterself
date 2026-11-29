@@ -47,7 +47,7 @@ export function CheckEmailPage() {
                     <ResendVerificationButton email={email} startWithCooldown={Boolean(initialEmail)} />
 
                     <div className="flex justify-center">
-                        <a href="/login" className="text-primary-ink font-bold">Retour à la connexion</a>
+                        <a href="/login" className="text-[16px] text-primary-ink font-bold">Retour à la connexion</a>
                     </div>
                 </div>
             </Card>

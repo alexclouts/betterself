@@ -4471,12 +4471,26 @@
             "maxLength": 128,
             "minLength": 8,
             "title": "Password"
+          },
+          "terms_accepted": {
+            "type": "boolean",
+            "title": "Terms Accepted"
+          },
+          "terms_version": {
+            "type": "string",
+            "maxLength": 20,
+            "title": "Terms Version",
+            "examples": [
+              "1.0"
+            ]
           }
         },
         "type": "object",
         "required": [
           "email",
-          "password"
+          "password",
+          "terms_accepted",
+          "terms_version"
         ],
         "title": "UserCreate"
       },

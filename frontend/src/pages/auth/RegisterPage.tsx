@@ -6,6 +6,7 @@ import Button from "../../components/ui/Button";
 import { useState } from "react";
 import { authService } from "../../services/authService";
 import { useNavigate } from "react-router-dom";
+import { PRIVACY_PATH, TERMS_PATH, TERMS_VERSION } from "../../lib/terms";
 
 export function RegisterPage() {
     const navigate = useNavigate();
@@ -13,6 +14,7 @@ export function RegisterPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
+    const [termsAccepted, setTermsAccepted] = useState(false);
 
     const [error, setError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -36,10 +38,20 @@ export function RegisterPage() {
             setError("Les mots de passe ne correspondent pas.");
             return;
         }
+        if (!termsAccepted) {
+            setError("Veuillez accepter les conditions d'utilisation et la politique de confidentialité.");
+            return;
+        }
         setIsSubmitting(true);
 
         try {
-            await authService.register({ email, password });
+            // La version envoyée prouve quel texte a été accepté : l'API refuse une version périmée.
+            await authService.register({
+                email,
+                password,
+                terms_accepted: termsAccepted,
+                terms_version: TERMS_VERSION,
+            });
 
             // Le compte n'est utilisable qu'après la confirmation de l'adresse.
             navigate("/check-email", {
@@ -83,6 +95,27 @@ export function RegisterPage() {
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                     />
+
+                    {/* Les liens s'ouvrent dans un nouvel onglet : le formulaire reste rempli. */}
+                    <label className="flex items-start gap-2 text-left text-sm text-foreground">
+                        <input
+                            type="checkbox"
+                            className="mt-1 accent-primary"
+                            checked={termsAccepted}
+                            onChange={(event) => setTermsAccepted(event.target.checked)}
+                        />
+                        <span>
+                            J'accepte les{" "}
+                            <a href={TERMS_PATH} target="_blank" rel="noopener noreferrer" className="font-bold text-primary-ink underline">
+                                conditions d'utilisation
+                            </a>{" "}
+                            et la{" "}
+                            <a href={PRIVACY_PATH} target="_blank" rel="noopener noreferrer" className="font-bold text-primary-ink underline">
+                                politique de confidentialité
+                            </a>
+                            .
+                        </span>
+                    </label>
 
                     {error && (
                         <p className="text-sm text-danger" role="alert">

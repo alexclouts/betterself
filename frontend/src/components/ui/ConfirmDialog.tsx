@@ -49,7 +49,7 @@ export function ConfirmDialog({
       </h2>
       <p className="mt-2">{message}</p>
       <div className="mt-6 grid grid-cols-2 gap-2">
-        <Button type="button" variant="ghost" onClick={onConfirm} className="font-semibold text-danger">
+        <Button type="button" variant="ghost-danger" onClick={onConfirm} className="font-semibold">
           {confirmLabel}
         </Button>
         <Button type="button" onClick={onCancel} className="font-bold" autoFocus>

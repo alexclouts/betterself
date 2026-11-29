@@ -11,7 +11,7 @@ from betterself.models.password_reset_models import PasswordResetToken
 from betterself.models.user_models import User
 from betterself.routers.auth_router import CHECK_INBOX_MESSAGE
 from tests.api_helpers import AUTH_URL
-from tests.utils import TEST_USER_EMAIL, TEST_USER_PASSWORD, auth_headers, registered_user
+from tests.utils import TEST_USER_EMAIL, TEST_USER_PASSWORD, auth_headers, register_payload, registered_user
 
 """
 Tests du mot de passe oublié : demande du lien par courriel, puis choix d'un
@@ -152,7 +152,7 @@ def test_reset_password_expired_token(client: TestClient, email_sender, test_ses
 
 # Un jeton de vérification du courriel ne permet pas de changer le mot de passe.
 def test_reset_password_rejects_verification_token(client: TestClient, email_sender):
-    client.post(f"{AUTH_URL}/register", json={"email": TEST_USER_EMAIL, "password": TEST_USER_PASSWORD})
+    client.post(f"{AUTH_URL}/register", json=register_payload(TEST_USER_EMAIL, TEST_USER_PASSWORD))
     match = re.search(r"verify-email\?token=([\w-]+)", email_sender.sent[-1]["body"])
 
     assert reset(client, match.group(1)).status_code == 400
@@ -170,7 +170,7 @@ def test_reset_password_too_short(client: TestClient, email_sender, registered_u
 # Le lien prouve que la personne contrôle l'adresse : le compte devient vérifié,
 # et le mot de passe choisi par quelqu'un qui aurait inscrit l'adresse avant elle ne fonctionne plus.
 def test_reset_password_verifies_unverified_account(client: TestClient, email_sender, test_session):
-    client.post(f"{AUTH_URL}/register", json={"email": TEST_USER_EMAIL, "password": "intruderpass"})
+    client.post(f"{AUTH_URL}/register", json=register_payload(TEST_USER_EMAIL, "intruderpass"))
     assert login_status(client, "intruderpass") == 403
 
     forgot(client)

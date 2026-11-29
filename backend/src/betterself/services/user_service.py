@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime, timezone
 
 from betterself.core.security import hash_password
 from betterself.models.user_models import User
@@ -49,14 +50,24 @@ class UserService:
 
         # Le verrou évite que deux inscriptions simultanées de la même adresse
         # envoient chacune un courriel.
+        # Le schéma (UserCreate) a déjà refusé une inscription sans consentement
+        # ou avec une autre version des conditions.
+        accepted_at = datetime.now(timezone.utc)
+
         existing = self.user_repository.get_by_email_for_update(email)
         if existing is not None:
+            # Compte non vérifié : la dernière inscription remplace aussi le consentement,
+            # puisque c'est elle que la personne confirmera. Un compte vérifié ne change pas.
             if existing.email_verified_at is None:
                 existing.pwd_hash = pwd_hash
+                existing.terms_accepted_at = accepted_at
+                existing.terms_version = data.terms_version
             return existing, False
 
         user = User(
             email=email,
             pwd_hash=pwd_hash,
+            terms_accepted_at=accepted_at,
+            terms_version=data.terms_version,
         )
         return self.user_repository.add(user), True

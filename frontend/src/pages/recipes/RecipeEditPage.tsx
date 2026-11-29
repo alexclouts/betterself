@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { RecipeRead } from "../../api/generated/recipeRead";
@@ -7,6 +7,7 @@ import { IngredientSearch } from "../../components/recipes/IngredientSearch";
 import { RecipeComposition } from "../../components/recipes/RecipeComposition";
 import { RecipeNutritionCard } from "../../components/recipes/RecipeNutritionCard";
 import Button from "../../components/ui/Button";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { useIngredientFlow } from "../../hooks/useIngredientFlow";
 import { useRecipe } from "../../hooks/useRecipe";
 import { toNumber } from "../../lib/food";
@@ -78,10 +79,16 @@ function RecipeEditor({ recipe }: { recipe: RecipeRead }) {
     }
   }
 
+  // Ingrédient à retirer, en attente de confirmation dans le dialogue.
+  const [pendingRemoval, setPendingRemoval] = useState<(typeof ingredients)[number] | null>(null);
+
   function removeIngredient(ingredientId: string) {
-    const ingredient = ingredients.find((item) => item.id === ingredientId);
-    if (!ingredient || !window.confirm(`Retirer ${ingredient.food.name} de la recette ?`)) return;
-    removeMutation.mutate(ingredientId);
+    setPendingRemoval(ingredients.find((item) => item.id === ingredientId) ?? null);
+  }
+
+  function confirmRemoval() {
+    if (pendingRemoval) removeMutation.mutate(pendingRemoval.id);
+    setPendingRemoval(null);
   }
 
   // Ajoute un nouvel ingrédient ou modifie la quantité d'un ingrédient existant.
@@ -183,6 +190,16 @@ function RecipeEditor({ recipe }: { recipe: RecipeRead }) {
           </p>
         )}
       </div>
+
+      <ConfirmDialog
+        open={pendingRemoval !== null}
+        title="Retirer cet ingrédient ?"
+        message={pendingRemoval ? `${pendingRemoval.food.name} sera retiré de la recette.` : ""}
+        confirmLabel="Retirer"
+        cancelLabel="Annuler"
+        onConfirm={confirmRemoval}
+        onCancel={() => setPendingRemoval(null)}
+      />
     </main>
   );
 }

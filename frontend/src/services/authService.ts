@@ -16,6 +16,9 @@ export type LoginResponse = {
 export type RegisterPayload = {
   email: string;
   password: string;
+  // Case « J'accepte les conditions d'utilisation » et version acceptée (lib/terms.ts).
+  terms_accepted: boolean;
+  terms_version: string;
 };
 
 export type MessageResponse = {
