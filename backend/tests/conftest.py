@@ -6,6 +6,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from betterself.core.database import Base, create_db_engine, get_db
+from betterself.core.email import get_email_sender
 from betterself.models.catalog_models import CATALOG_SCHEMA, STAGING_SCHEMA, write_catalog
 from betterself.main import app
 from betterself.models.user_models import User
