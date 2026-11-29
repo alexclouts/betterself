@@ -55,7 +55,7 @@ Le navigateur par défaut que j'utilise sur mon téléphone est Google Chrome. E
 src="troubleshooting1.jpg"
 alt="Troubleshooting 1"
 caption=""
-width="800">}}
+width="300">}}
 
 C'est à ce moment que **Claude** m'a fait remarqué que mon test utilisait probablement le lecteur Android intégré au lieu de _ZXing_. Je me suis souvenu que c'était effectivement probable quand j'ai révisé le code du dernier _pull request_ :
 

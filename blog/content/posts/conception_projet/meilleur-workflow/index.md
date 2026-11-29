@@ -41,7 +41,7 @@ Lorsqu'une valeur associée au BMR change (poids, niveau d'activité physique, e
 src="screenshot1.png"
 alt="Screenshot1"
 caption=""
-width="500">}}
+width="800">}}
 
 Le résumé des changements apportés par ce _PR_ est également une belle découverte que j'ai fait. Pour des ajouts mineurs au projet, cette façon de faire pourra m'aider à sauver du temps plutôt que de revoir le commit en entier à chaque fois.
 
@@ -63,7 +63,7 @@ Les commandes que j'ai écrite sur mon tableau blanc m'aident également à avoi
 src="tableau_blanc.jpg"
 alt="Tableau blanc"
 caption=""
-width="500">}}
+width="800">}}
 
 ## Une autre décision importante
 
