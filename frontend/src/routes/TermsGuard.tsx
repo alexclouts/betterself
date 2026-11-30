@@ -3,9 +3,8 @@ import { Outlet, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
-import { formatLongDate } from "../lib/date";
 import { queryKeys } from "../lib/queryClient";
-import { PRIVACY_PATH, TERMS_EFFECTIVE_DATE, TERMS_PATH, TERMS_VERSION } from "../lib/terms";
+import { PRIVACY_PATH, TERMS_PATH } from "../lib/terms";
 import { authService } from "../services/authService";
 import { userService } from "../services/userService";
 
@@ -72,12 +71,8 @@ function TermsUpdatePrompt() {
     <main className="flex min-h-screen w-full items-center justify-center bg-background p-4">
       <Card className="w-full max-w-sm bg-surface p-6 text-left">
         <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-          <h1 className="mt-0">Nouvelles conditions</h1>
-          <p>
-            Les conditions d'utilisation et la politique de confidentialité ont changé
-            (version {TERMS_VERSION}, en vigueur le {formatLongDate(TERMS_EFFECTIVE_DATE)}).
-            Lisez-les, puis acceptez-les pour continuer à utiliser BetterSelf.
-          </p>
+          <h1 className="mt-0">Nos conditions ont changé</h1>
+          <p>Acceptez-les pour continuer à utiliser BetterSelf.</p>
 
           {/* Les liens s'ouvrent dans un nouvel onglet : la case reste cochée. */}
           <label className="flex items-start gap-2 text-sm text-foreground">
@@ -110,11 +105,6 @@ function TermsUpdatePrompt() {
             {isSubmitting ? "Enregistrement…" : "Continuer"}
           </Button>
 
-          <p className="text-sm">
-            Si vous refusez, vous pouvez vous déconnecter ou demander la suppression de votre
-            compte au responsable de la protection des renseignements personnels (voir la
-            politique de confidentialité).
-          </p>
           <button
             type="button"
             onClick={handleLogout}
