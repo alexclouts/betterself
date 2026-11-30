@@ -3260,18 +3260,6 @@
             ],
             "title": "External Reference Id"
           },
-          "created_by_user_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Created By User Id"
-          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -3302,7 +3290,6 @@
           "fat_g",
           "source",
           "external_reference_id",
-          "created_by_user_id",
           "created_at",
           "updated_at"
         ],

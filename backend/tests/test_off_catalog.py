@@ -184,7 +184,7 @@ def test_import_creates_food(client, off_catalog):
     assert food["brand"] == "Coaticook"
     assert food["source"] == "open_food_facts"
     assert food["external_reference_id"] == "0000000000055"
-    assert food["created_by_user_id"] is None
+    assert "created_by_user_id" not in food
     assert Decimal(food["reference_weight_g"]) == 100
     assert Decimal(food["calories_kcal"]) == Decimal("207.12")
     assert client.get(f"{FOODS_URL}/{food['id']}").status_code == 200
