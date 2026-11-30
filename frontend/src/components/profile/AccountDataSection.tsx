@@ -129,7 +129,7 @@ export function AccountDataSection() {
               <p className="text-sm text-danger" role="alert">{deleteError}</p>
             )}
             {/* Largeur du texte seulement, centré comme le lien « Supprimer mon compte ». */}
-            <Button type="submit" variant="danger" className="self-center px-8 font-bold" disabled={isDeleting}>
+            <Button type="submit" variant="danger" className="self-center px-16 font-bold mt-2" disabled={isDeleting}>
               {isDeleting ? "Suppression…" : "Supprimer"}
             </Button>
           </form>
