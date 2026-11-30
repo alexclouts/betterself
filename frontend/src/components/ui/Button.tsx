@@ -1,7 +1,7 @@
 import React from "react";
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement>;
 
-function Button({ className = "", children, variant = "primary", ...props }: ButtonProps & { variant?: "primary" | "secondary" | "danger" | "ghost" | "ghost-danger" | "soft-danger" }) {
+function Button({ className = "", children, variant = "primary", ...props }: ButtonProps & { variant?: "primary" | "secondary" | "danger" | "ghost" | "ghost-danger" }) {
   const variantClasses = {
     primary: "bg-primary text-white hover:bg-primary-dark",
     secondary: "bg-secondary text-white hover:bg-secondary-dark",
@@ -9,8 +9,6 @@ function Button({ className = "", children, variant = "primary", ...props }: But
     ghost: "bg-transparent text-primary-ink hover:bg-primary-dark/15",
     // Action destructive discrète (ex. confirmer une suppression).
     "ghost-danger": "bg-transparent text-danger hover:bg-danger/10",
-    // Action destructive posée sur une carte : teinte légère pour se détacher du fond.
-    "soft-danger": "bg-danger/10 text-danger hover:bg-danger/20",
   }[variant];
 
   return (

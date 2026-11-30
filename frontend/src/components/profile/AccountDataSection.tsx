@@ -81,7 +81,7 @@ export function AccountDataSection() {
 
       {/* Une seule carte : la mise en garde sur la suppression n'apparaît qu'à la demande. */}
       <Card className="mt-2 w-full bg-surface">
-        <p>Téléchargez une copie de tous les renseignements de votre compte (JSON).</p>
+        <p>Téléchargez une copie de tous les renseignements associés à votre compte.</p>
         {exportError && (
           <p className="mt-2 text-sm text-danger" role="alert">{exportError}</p>
         )}
@@ -96,14 +96,16 @@ export function AccountDataSection() {
         </Button>
 
         {!isDeleteOpen ? (
-          <Button
-            type="button"
-            variant="soft-danger"
-            className="mt-2 w-full font-bold"
-            onClick={() => setIsDeleteOpen(true)}
-          >
-            Supprimer mon compte
-          </Button>
+          // Lien discret, dans le style de « Mot de passe oublié ? » : une action rare.
+          <div className="mt-6 flex justify-center">
+            <button
+              type="button"
+              className="font-bold text-danger"
+              onClick={() => setIsDeleteOpen(true)}
+            >
+              Supprimer mon compte
+            </button>
+          </div>
         ) : (
           <form onSubmit={handleDeleteSubmit} className="mt-6 flex flex-col gap-3 border-t border-border pt-4" noValidate>
             <p>
@@ -133,7 +135,7 @@ export function AccountDataSection() {
               <p className="text-sm text-danger" role="alert">{deleteError}</p>
             )}
             <div className="grid grid-cols-2 gap-2">
-              <Button type="button" variant="secondary" onClick={closeDeleteForm} disabled={isDeleting}>
+              <Button type="button" variant="primary" onClick={closeDeleteForm} disabled={isDeleting}>
                 Annuler
               </Button>
               <Button type="submit" variant="danger" className="font-bold" disabled={isDeleting}>

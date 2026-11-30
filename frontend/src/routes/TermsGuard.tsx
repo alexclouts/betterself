@@ -72,7 +72,7 @@ function TermsUpdatePrompt() {
       <Card className="w-full max-w-sm bg-surface p-6 text-left">
         <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
           <h1 className="mt-0">Nos conditions ont changé</h1>
-          <p>Acceptez-les pour continuer à utiliser BetterSelf.</p>
+          <p>Des changements ont été apportés à nos conditions d'utilisation. Veuillez les accepter pour continuer à utiliser BetterSelf.</p>
 
           {/* Les liens s'ouvrent dans un nouvel onglet : la case reste cochée. */}
           <label className="flex items-start gap-2 text-sm text-foreground">
@@ -101,17 +101,9 @@ function TermsUpdatePrompt() {
             </p>
           )}
 
-          <Button type="submit" className="font-bold" disabled={isSubmitting}>
+          <Button type="submit" className="font-bold mt-4" disabled={isSubmitting}>
             {isSubmitting ? "Enregistrement…" : "Continuer"}
           </Button>
-
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="rounded-full py-2 font-bold text-secondary-ink hover:text-secondary-ink-hover"
-          >
-            Se déconnecter
-          </button>
         </form>
       </Card>
     </main>

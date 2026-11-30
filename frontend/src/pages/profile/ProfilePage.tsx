@@ -277,16 +277,15 @@ export function ProfilePage() {
 
           <GoalSection />
 
+                {/* La déconnexion reste disponible même si le profil ne peut pas être chargé,
+          mais pas pendant la modification : on termine ou annule d'abord. */}
+          {!form && (
+            <Button type="button" onClick={handleLogout} className="mt-4 w-full font-bold">
+              Se déconnecter
+            </Button>
+          )}
           <AccountDataSection />
         </>
-      )}
-
-      {/* La déconnexion reste disponible même si le profil ne peut pas être chargé,
-          mais pas pendant la modification : on termine ou annule d'abord. */}
-      {!form && (
-        <Button type="button" onClick={handleLogout} className="mt-8 w-full font-bold">
-          Se déconnecter
-        </Button>
       )}
     </main>
   );
