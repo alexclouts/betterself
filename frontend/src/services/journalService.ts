@@ -24,7 +24,8 @@ export const journalService = {
             });
         } catch (error) {
             throw new Error(
-                getErrorMessage(error, "Impossible de charger le journal.")
+                getErrorMessage(error, "Impossible de charger le journal."),
+                { cause: error },
             );
         }
     },
@@ -36,7 +37,8 @@ export const journalService = {
             return await getFoodConsumptionFoodConsumptionsConsumptionIdGet(consumptionId);
         } catch (error) {
             throw new Error(
-                getErrorMessage(error, "Impossible de charger cette entrée.")
+                getErrorMessage(error, "Impossible de charger cette entrée."),
+                { cause: error },
             );
         }
     },
@@ -64,7 +66,8 @@ export const journalService = {
             return await updateFoodConsumptionFoodConsumptionsConsumptionIdPatch(consumptionId, payload);
         } catch (error) {
             throw new Error(
-                getErrorMessage(error, "Impossible de modifier cette entrée.")
+                getErrorMessage(error, "Impossible de modifier cette entrée."),
+                { cause: error },
             );
         }
     },
@@ -76,7 +79,8 @@ export const journalService = {
             await deleteFoodConsumptionFoodConsumptionsConsumptionIdDelete(consumptionId);
         } catch (error) {
             throw new Error(
-                getErrorMessage(error, "Impossible de supprimer cette entrée.")
+                getErrorMessage(error, "Impossible de supprimer cette entrée."),
+                { cause: error },
             );
         }
     },
@@ -91,7 +95,8 @@ export const journalService = {
                 return null;
             }
             throw new Error(
-                getErrorMessage(error, "Impossible de charger votre cible nutritionnelle.")
+                getErrorMessage(error, "Impossible de charger votre cible nutritionnelle."),
+                { cause: error },
             );
         }
     },

@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
@@ -19,6 +17,7 @@ import type { ActivityLevel } from "../api/generated/activityLevel";
 
 import { useAuthStore } from "../stores/authStore";
 import { buildOnboardingCreate } from "../lib/onboarding";
+import { OnboardingContext } from "./useOnboarding";
 
 export type OnboardingStep =
   | "profile"
@@ -38,25 +37,6 @@ export type OnboardingFormState = {
     activityLevel: ActivityLevel | "";
 };
 
-type OnboardingContextValue = {
-    form: OnboardingFormState;
-    status: OnboardingStatusRead | null;
-    goalPreview: GoalPreviewRead | null;
-    currentStep: OnboardingStep;
-    isLoadingStatus: boolean;
-    isSubmitting: boolean;
-    error: string | null;
-
-    updateForm: (
-        patch: Partial<OnboardingFormState>,
-    ) => void;
-
-    setCurrentStep: (step: OnboardingStep) => void;
-    refreshStatus: () => Promise<OnboardingStatusRead>;
-    previewGoal: () => Promise<GoalPreviewRead>;
-    completeOnboarding: () => Promise<OnboardingStatusRead>;
-    resetOnboarding: () => void;
-};
 
 // État initial du formulaire d’onboarding.
 const initialForm: OnboardingFormState = {
@@ -74,9 +54,6 @@ const initialForm: OnboardingFormState = {
 // Étape initiale de l’onboarding.
 const initialStep: OnboardingStep = "profile";
 
-const OnboardingContext = createContext<OnboardingContextValue | null>(
-  null,
-);
 
 // Fournit le contexte pour l’onboarding, incluant l’état du formulaire, le statut, l’aperçu de l’objectif et les actions associées.
 export function OnboardingProvider({
@@ -95,8 +72,6 @@ export function OnboardingProvider({
     const [isLoadingStatus, setIsLoadingStatus] = useState(true);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
-
-    const accessToken = useAuthStore((state) => state.accessToken);
 
     const updateForm = useCallback(
         (patch: Partial<OnboardingFormState>) => {
@@ -193,12 +168,17 @@ export function OnboardingProvider({
 
     // À la déconnexion (ou si le token expire), on oublie le statut et le
     // formulaire de la session précédente pour ne pas les réutiliser au
-    // prochain utilisateur.
-    useEffect(() => {
-        if (accessToken === null) {
-            resetOnboarding();
-        }
-    }, [accessToken, resetOnboarding]);
+    // prochain utilisateur. Abonnement au store plutôt qu'un effet sur le jeton :
+    // la réinitialisation suit l'événement, sans rendu supplémentaire.
+    useEffect(
+        () =>
+            useAuthStore.subscribe((state, previous) => {
+                if (previous.accessToken !== null && state.accessToken === null) {
+                    resetOnboarding();
+                }
+            }),
+        [resetOnboarding],
+    );
 
     // Valeur du contexte à fournir aux composants enfants.
     const value = useMemo(
@@ -240,17 +220,4 @@ export function OnboardingProvider({
         {children}
         </OnboardingContext.Provider>
     );
-}
-
-// Hook personnalisé pour accéder au contexte de l’onboarding.
-export function useOnboarding() {
-    const context = useContext(OnboardingContext);
-
-    if (!context) {
-        throw new Error(
-        "useOnboarding doit être utilisé dans un OnboardingProvider.",
-        );
-    }
-
-    return context;
 }

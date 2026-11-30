@@ -19,7 +19,9 @@ class Settings(BaseSettings):
     # Jeton d'accès (JWT) : court, car il ne peut pas être révoqué avant son expiration.
     # Le jeton de rafraîchissement en obtient un nouveau sans redemander le mot de passe.
     access_token_expire_minutes: int = 15
-    allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    # Origines du frontend autorisées par CORS, séparées par des virgules.
+    # En production : l'adresse du frontend (ex. https://betterself.ca).
+    allowed_origins: str = "http://localhost:8080,http://127.0.0.1:8080"
 
     # Envoi des courriels. Les valeurs par défaut pointent vers Mailpit
     # (docker-compose.yml), qui intercepte les courriels en développement.

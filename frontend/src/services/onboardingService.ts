@@ -19,6 +19,7 @@ export const onboardingService = {
           error,
           "Impossible de récupérer l’état de l’onboarding.",
         ),
+        { cause: error },
       );
     }
   },
@@ -36,7 +37,8 @@ export const onboardingService = {
         getErrorMessage(
           error,
           "Impossible de calculer l’aperçu de votre objectif.",
-        )
+        ),
+        { cause: error },
       );
     }
   },
@@ -55,7 +57,8 @@ export const onboardingService = {
           getErrorMessage(  
               error,
               "Impossible de compléter l’onboarding.",
-          )
+          ),
+          { cause: error },
       );
     }
   }

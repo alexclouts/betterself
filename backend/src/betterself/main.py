@@ -1,5 +1,4 @@
 import logging
-import os
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -24,10 +23,13 @@ app = FastAPI(
     description="API for BetterSelf project"#
 )
 
-allowed_origins = os.getenv(
-    "ALLOWED_ORIGINS",
-    "http://localhost:8080,http://127.0.0.1:8080",
-).split(",")
+# Lu par Settings comme les autres paramètres (variable ALLOWED_ORIGINS ou .env).
+# Les espaces autour des virgules et les entrées vides sont ignorés.
+allowed_origins = [
+    origin.strip()
+    for origin in settings.allowed_origins.split(",")
+    if origin.strip()
+]
 
 
 app.add_middleware(
