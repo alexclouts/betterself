@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 
-import { useOnboarding } from "../context/OnboardingContext";
+import { useOnboarding } from "../context/useOnboarding";
 
 /*
 * Cette fonction protège les routes qui nécessitent que l'onboarding soit complété.

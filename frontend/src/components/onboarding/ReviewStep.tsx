@@ -1,4 +1,4 @@
-import { useOnboarding } from "../../context/OnboardingContext";
+import { useOnboarding } from "../../context/useOnboarding";
 import Button from "../../components/ui/Button";
 import Card from "../ui/Card";
 

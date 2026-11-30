@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 
-import { useOnboarding, type OnboardingStep } from "../../context/OnboardingContext";
+import type { OnboardingStep } from "../../context/OnboardingContext";
+import { useOnboarding } from "../../context/useOnboarding";
 
 import { ProfileStep } from "../../components/onboarding/ProfileStep";
 import { GoalStep } from "../../components/onboarding/GoalStep";

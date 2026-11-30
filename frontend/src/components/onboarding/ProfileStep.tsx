@@ -1,4 +1,4 @@
-import { useOnboarding } from "../../context/OnboardingContext";
+import { useOnboarding } from "../../context/useOnboarding";
 import Input from "../ui/Input";
 import Select from "../ui/Select";
 import Button from "../ui/Button";

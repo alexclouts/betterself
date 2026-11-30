@@ -109,8 +109,8 @@ export function FoodAddPage() {
     if (food) 
       return;
 
+    // isLoading vaut déjà true : l'aliment n'est jamais remis à null une fois chargé.
     let cancelled = false;
-    setIsLoading(true);
 
     async function load() {
       if (entryId) {
@@ -163,7 +163,7 @@ export function FoodAddPage() {
     return () => {
       cancelled = true;
     };
-  }, [id, entryId, food, navigate]);
+  }, [id, entryId, entryFromState, food, navigate]);
 
   // Validation de la quantité saisie, toujours ramenée en grammes.
   const foodUnits = food ? getFoodUnits(food) : [];

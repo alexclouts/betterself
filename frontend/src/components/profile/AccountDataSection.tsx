@@ -41,12 +41,6 @@ export function AccountDataSection() {
     }
   }
 
-  function closeDeleteForm() {
-    setIsDeleteOpen(false);
-    setPassword("");
-    setDeleteError(null);
-  }
-
   function handleDeleteSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!password) {
@@ -134,14 +128,10 @@ export function AccountDataSection() {
             {deleteError && (
               <p className="text-sm text-danger" role="alert">{deleteError}</p>
             )}
-            <div className="grid grid-cols-2 gap-2">
-              <Button type="button" variant="primary" onClick={closeDeleteForm} disabled={isDeleting}>
-                Annuler
-              </Button>
-              <Button type="submit" variant="danger" className="font-bold" disabled={isDeleting}>
-                {isDeleting ? "Suppression…" : "Supprimer"}
-              </Button>
-            </div>
+            {/* Largeur du texte seulement, centré comme le lien « Supprimer mon compte ». */}
+            <Button type="submit" variant="danger" className="self-center px-16 font-bold mt-2" disabled={isDeleting}>
+              {isDeleting ? "Suppression…" : "Supprimer"}
+            </Button>
           </form>
         )}
       </Card>

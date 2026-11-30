@@ -1,10 +1,10 @@
 // src/features/auth/LoginPage.tsx
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { authService, EmailNotVerifiedError } from "../../services/authService";
+import { authService, EmailNotVerifiedError, TooManyLoginAttemptsError } from "../../services/authService";
 import { ResendVerificationButton } from "../../components/auth/ResendVerificationButton";
 import { useAuthStore } from "../../stores/authStore";
-import { useOnboarding } from "../../context/OnboardingContext";
+import { useOnboarding } from "../../context/useOnboarding";
 import Card from "../../components/ui/Card";
 import Input from "../../components/ui/Input";
 import PasswordInput from "../../components/ui/PasswordInput";
@@ -56,6 +56,10 @@ export function LoginPage() {
         } catch (loginError) {
             if (loginError instanceof EmailNotVerifiedError) {
                 setUnverifiedEmail(email.trim());
+                setError(loginError.message);
+                return;
+            }
+            if (loginError instanceof TooManyLoginAttemptsError) {
                 setError(loginError.message);
                 return;
             }

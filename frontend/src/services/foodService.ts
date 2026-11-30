@@ -73,7 +73,8 @@ export const foodService = {
             getErrorMessage(
                 error,
                 "Impossible de créer cet aliment."
-            )
+            ),
+            { cause: error },
             );
         }
     },
@@ -88,7 +89,8 @@ export const foodService = {
             getErrorMessage(
                 error,
                 "Impossible de charger cet aliment."
-            )
+            ),
+            { cause: error },
             );
         }
     },
@@ -105,7 +107,8 @@ export const foodService = {
             getErrorMessage(
                 error,
                 "Impossible d’ajouter cet aliment au journal."
-            )
+            ),
+            { cause: error },
             );
         }
     }

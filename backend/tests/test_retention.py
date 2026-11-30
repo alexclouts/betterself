@@ -10,6 +10,7 @@ from betterself.models.refresh_token_models import RefreshToken
 from betterself.models.user_models import User
 from betterself.repos.email_verification_repo import EmailVerificationRepository
 from betterself.repos.password_reset_repo import PasswordResetRepository
+from betterself.repos.login_attempt_repo import LoginAttemptRepository
 from betterself.repos.refresh_token_repo import RefreshTokenRepository
 from betterself.repos.user_repo import UserRepository
 from betterself.services.retention_service import RetentionService
@@ -38,6 +39,7 @@ def retention(session) -> RetentionService:
         email_verification_repository=EmailVerificationRepository(session),
         password_reset_repository=PasswordResetRepository(session),
         refresh_token_repository=RefreshTokenRepository(session),
+        login_attempt_repository=LoginAttemptRepository(session),
     )
 
 

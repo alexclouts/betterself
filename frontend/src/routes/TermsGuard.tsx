@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
 import { queryKeys } from "../lib/queryClient";
 import { PRIVACY_PATH, TERMS_PATH } from "../lib/terms";
-import { authService } from "../services/authService";
 import { userService } from "../services/userService";
 
 /*
@@ -38,7 +37,6 @@ export function TermsGuard() {
 }
 
 function TermsUpdatePrompt() {
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [accepted, setAccepted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -60,11 +58,6 @@ function TermsUpdatePrompt() {
     } finally {
       setIsSubmitting(false);
     }
-  }
-
-  function handleLogout() {
-    authService.logout();
-    navigate("/login", { replace: true });
   }
 
   return (

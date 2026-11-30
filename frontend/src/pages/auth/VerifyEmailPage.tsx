@@ -5,7 +5,7 @@ import PasswordInput from "../../components/ui/PasswordInput";
 import Button from "../../components/ui/Button";
 import { authService, IncorrectPasswordError } from "../../services/authService";
 import { useAuthStore } from "../../stores/authStore";
-import { useOnboarding } from "../../context/OnboardingContext";
+import { useOnboarding } from "../../context/useOnboarding";
 
 const INVALID_LINK_MESSAGE = "Ce lien de vérification est invalide ou expiré.";
 

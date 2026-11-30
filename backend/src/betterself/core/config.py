@@ -19,7 +19,9 @@ class Settings(BaseSettings):
     # Jeton d'accès (JWT) : court, car il ne peut pas être révoqué avant son expiration.
     # Le jeton de rafraîchissement en obtient un nouveau sans redemander le mot de passe.
     access_token_expire_minutes: int = 15
-    allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    # Origines du frontend autorisées par CORS, séparées par des virgules.
+    # En production : l'adresse du frontend (ex. https://betterself.ca).
+    allowed_origins: str = "http://localhost:8080,http://127.0.0.1:8080"
 
     # Envoi des courriels. Les valeurs par défaut pointent vers Mailpit
     # (docker-compose.yml), qui intercepte les courriels en développement.
@@ -65,6 +67,16 @@ class Settings(BaseSettings):
     # « lax » suffit quand le frontend et l'API partagent le même domaine principal
     # (ex. betterself.ca et api.betterself.ca), et bloque l'envoi depuis d'autres sites.
     refresh_cookie_samesite: str = "lax"
+
+    # Limite des tentatives de connexion par adresse courriel
+    # (services/login_throttle_service.py) : ce nombre d'essais libres, puis une attente
+    # obligatoire avant chaque essai additionnel, qui double à chaque fois jusqu'au
+    # plafond. Le compteur repart à zéro après une connexion réussie ou après
+    # login_attempts_reset_minutes sans tentative.
+    login_max_attempts: int = 5
+    login_retry_delay_seconds: int = 30
+    login_retry_delay_max_seconds: int = 900
+    login_attempts_reset_minutes: int = 60
 
     # Durées de conservation (politique de confidentialité, « Où et combien de temps »),
     # appliquées par scripts/purge_expired_data.py :

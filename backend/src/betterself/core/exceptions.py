@@ -44,3 +44,10 @@ class InvalidRefreshToken(Exception):
     def __init__(self, message="Votre session a expiré. Veuillez vous reconnecter."):
         self.message = message
         super().__init__(self.message)
+
+# Trop de tentatives de connexion pour une adresse : attendre avant de réessayer.
+class TooManyLoginAttempts(Exception):
+    def __init__(self, retry_after_seconds: int):
+        self.retry_after_seconds = retry_after_seconds
+        self.message = "Trop de tentatives de connexion."
+        super().__init__(self.message)

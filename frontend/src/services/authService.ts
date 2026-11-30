@@ -28,6 +28,10 @@ export type MessageResponse = {
 // Le mot de passe est correct, mais l'adresse courriel n'est pas encore confirmée (403).
 export class EmailNotVerifiedError extends Error {}
 
+// Trop de tentatives de connexion pour cette adresse (429) : le message du serveur
+// indique combien de temps attendre.
+export class TooManyLoginAttemptsError extends Error {}
+
 // Le lien de vérification est valide, mais le mot de passe entré est incorrect (401).
 export class IncorrectPasswordError extends Error {}
 
@@ -120,6 +124,12 @@ export const authService = {
                 password: credentials.password
             });
         } catch (error) {
+            if (axios.isAxiosError(error) && error.response?.status === 429) {
+                throw new TooManyLoginAttemptsError(
+                    getErrorMessage(error, "Trop de tentatives de connexion. Réessayez plus tard."),
+                    { cause: error },
+                );
+            }
             if (axios.isAxiosError(error) && error.response?.status === 403) {
                 throw new EmailNotVerifiedError(
                     getErrorMessage(error, "Veuillez confirmer votre adresse courriel."),
