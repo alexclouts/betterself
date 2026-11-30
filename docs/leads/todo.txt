@@ -1,0 +1,6 @@
+Décisions à prendre
+1. Planification de la purge : une tâche quotidienne chez l'hébergeur suffit, et je peux l'inclure dans la branche de déploiement Railway.
+2. Aliments créés : ta politique promet qu'on peut corriger les aliments qu'on a créés, mais aucun écran ne le permet. Un écran « Mes aliments » serait possible, mais modifier un aliment partagé change le journal des autres utilisateurs. L'autre option est de reformuler la promesse.
+3. Suspension : veux-tu un script pour suspendre un compte qui envoie un courriel avec le motif ? La politique le promet, et pour l'instant ce serait à faire à la main.
+4. Conditions non acceptées : le blocage se fait seulement dans l'interface. Faut-il aussi que l'API refuse les requêtes d'un compte qui n'a pas accepté la nouvelle version ?
+5. Auteur visible : les aliments partagés montrent l'identifiant interne de leur créateur. Ce n'est ni un nom ni un courriel, mais ça permet de regrouper les aliments d'une même personne. Je recommande de le masquer.

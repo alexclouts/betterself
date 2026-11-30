@@ -14,6 +14,7 @@ import { notifySaveResult } from "../../lib/targetUpdate";
 import { authService } from "../../services/authService";
 import { userService } from "../../services/userService";
 import { GoalSection } from "../../components/goal/GoalSection";
+import { AccountDataSection } from "../../components/profile/AccountDataSection";
 import { PageHeader } from "../../components/navigation/PageHeader";
 import { RequiredMark } from "../../components/ui/RequiredMark";
 import { maxBirthYear } from "../../lib/terms";
@@ -276,19 +277,15 @@ export function ProfilePage() {
 
           <GoalSection />
 
-        </>
-      )}
-
-      {/* La déconnexion reste disponible même si le profil ne peut pas être chargé,
+                {/* La déconnexion reste disponible même si le profil ne peut pas être chargé,
           mais pas pendant la modification : on termine ou annule d'abord. */}
-      {!form && (
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="mt-8 w-full rounded-full py-2 font-bold text-secondary-ink hover:text-secondary-ink-hover"
-        >
-          Se déconnecter
-        </button>
+          {!form && (
+            <Button type="button" onClick={handleLogout} className="mt-4 w-full font-bold">
+              Se déconnecter
+            </Button>
+          )}
+          <AccountDataSection />
+        </>
       )}
     </main>
   );

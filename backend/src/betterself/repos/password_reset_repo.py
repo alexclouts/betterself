@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from betterself.models.password_reset_models import PasswordResetToken
@@ -50,3 +50,12 @@ class PasswordResetRepository:
             )
             .values(used_at=now)
         )
+
+
+    # Supprime les jetons expirés avant la date donnée (conservation limitée).
+    # Retourne le nombre de jetons supprimés.
+    def delete_expired_before(self, cutoff: datetime) -> int:
+        result = self.db.execute(
+            delete(PasswordResetToken).where(PasswordResetToken.expires_at < cutoff)
+        )
+        return result.rowcount

@@ -122,6 +122,14 @@ CHECK_INBOX_MESSAGE = (
 )
 
 
+# Message d'un compte suspendu : ne donne pas le motif, qui est communiqué
+# directement à la personne quand les circonstances le permettent.
+SUSPENDED_ACCOUNT_MESSAGE = (
+    "Ce compte est suspendu. Pour en savoir plus, écrivez au responsable de la "
+    "protection des renseignements personnels (voir la politique de confidentialité)."
+)
+
+
 # Enregistre les changements, puis programme l'envoi du courriel.
 # L'ordre compte : FastAPI exécute les tâches d'arrière-plan avant la fin de get_db,
 # donc avant son commit. Sans ce commit explicite, le courriel pourrait partir pour un
@@ -263,6 +271,15 @@ def login_user(
             detail="Veuillez confirmer votre adresse courriel avant de vous connecter.",
         )
 
+    # Compte suspendu ou fermé par l'exploitant (conditions d'utilisation, « Fin de
+    # l'utilisation »). Comme ci-dessus, le contrôle vient après celui du mot de passe.
+    # 423 et non 403 : le frontend associe 403 à une adresse non confirmée.
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_423_LOCKED,
+            detail=SUSPENDED_ACCOUNT_MESSAGE,
+        )
+
     # Jeton d'accès dans la réponse, jeton de rafraîchissement en cookie.
     return open_session(response, user, refresh_service)
 
@@ -331,7 +348,8 @@ def read_current_user(
         raise credentials_exception
 
     user = service.get_user_by_id(UUID(user_id))
-    if user is None:
+    # Compte supprimé ou suspendu (is_active faux) : la session ne continue pas.
+    if user is None or not user.is_active:
         raise credentials_exception
 
     # Jeton émis avant une réinitialisation du mot de passe : la session est fermée.

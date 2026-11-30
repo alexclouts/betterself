@@ -89,7 +89,8 @@ class FoodRead(BaseModel):
     fat_g: Decimal
     source: FoodSource
     external_reference_id: str | None
-    created_by_user_id: UUID | None
+    # L'auteur d'un aliment n'est pas exposé : les aliments sont partagés, et son
+    # identifiant permettrait de regrouper ceux d'une même personne.
     created_at: datetime
     updated_at: datetime
 

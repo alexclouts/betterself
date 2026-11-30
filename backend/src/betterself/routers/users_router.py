@@ -1,8 +1,14 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
-from betterself.schemas.user_schemas import UserRead
+from betterself.schemas.account_schemas import PersonalDataExport
+from betterself.schemas.user_schemas import AccountDeletionRequest, TermsAcceptance, UserRead
+from betterself.core.exceptions import IncorrectPassword
+from betterself.repos.personal_data_repo import PersonalDataRepository
+from betterself.repos.user_repo import UserRepository
+from betterself.routers.auth_router import clear_refresh_cookie
+from betterself.services.account_service import AccountService
 from betterself.services.onboarding_service import OnboardingService
 from betterself.core.database import get_db
 from betterself.core.exceptions import RecordNotFound
@@ -26,10 +32,70 @@ def get_onboarding_service(
     return OnboardingService(session)
 
     
+def get_account_service(
+    session: Session = Depends(get_db),
+) -> AccountService:
+    return AccountService(
+        user_repository=UserRepository(session),
+        personal_data_repository=PersonalDataRepository(session),
+    )
+
+
 # Endpoint pour récupérer les informations de l'utilisateur actuellement connecté
 @router.get("/me", response_model=UserRead)
 def read_current_user(current_user: User = Depends(get_current_user)) -> User:
     return current_user
+
+
+# Endpoint pour accepter la version en vigueur des conditions d'utilisation, quand
+# elles ont changé depuis l'inscription (terms_up_to_date est faux).
+@router.post("/me/terms", response_model=UserRead)
+def accept_current_terms(
+    data: TermsAcceptance,
+    current_user: User = Depends(get_current_user),
+    service: AccountService = Depends(get_account_service),
+) -> User:
+    return service.accept_terms(current_user, data)
+
+
+# Endpoint pour obtenir une copie de tous ses renseignements personnels, en JSON
+# (droits d'accès et de portabilité de la politique de confidentialité).
+@router.get("/me/export", response_model=PersonalDataExport)
+def export_personal_data(
+    response: Response,
+    current_user: User = Depends(get_current_user),
+    service: AccountService = Depends(get_account_service),
+) -> PersonalDataExport:
+    response.headers["Content-Disposition"] = 'attachment; filename="betterself-mes-donnees.json"'
+    # Renseignements sensibles : aucun cache (navigateur ou intermédiaire) ne doit les garder.
+    response.headers["Cache-Control"] = "no-store"
+    return service.export_data(current_user)
+
+
+# Endpoint pour supprimer son compte et toutes ses données (retrait du consentement).
+# Le mot de passe est exigé. Les sessions disparaissent avec le compte, et le cookie
+# de rafraîchissement de cet appareil est effacé.
+@router.delete(
+    "/me",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={403: {"description": "Mot de passe incorrect."}},
+)
+def delete_current_user(
+    data: AccountDeletionRequest,
+    current_user: User = Depends(get_current_user),
+    service: AccountService = Depends(get_account_service),
+):
+    try:
+        service.delete_account(current_user, data.password)
+    except IncorrectPassword as error:
+        # 403 et non 401 : le frontend traite un 401 comme une session expirée.
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=str(error),
+        )
+    response = Response(status_code=status.HTTP_204_NO_CONTENT)
+    clear_refresh_cookie(response)
+    return response
 
 
 def get_user_profile_repository(
