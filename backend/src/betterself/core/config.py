@@ -66,6 +66,16 @@ class Settings(BaseSettings):
     # (ex. betterself.ca et api.betterself.ca), et bloque l'envoi depuis d'autres sites.
     refresh_cookie_samesite: str = "lax"
 
+    # Limite des tentatives de connexion par adresse courriel
+    # (services/login_throttle_service.py) : ce nombre d'essais libres, puis une attente
+    # obligatoire avant chaque essai additionnel, qui double à chaque fois jusqu'au
+    # plafond. Le compteur repart à zéro après une connexion réussie ou après
+    # login_attempts_reset_minutes sans tentative.
+    login_max_attempts: int = 5
+    login_retry_delay_seconds: int = 30
+    login_retry_delay_max_seconds: int = 900
+    login_attempts_reset_minutes: int = 60
+
     # Durées de conservation (politique de confidentialité, « Où et combien de temps »),
     # appliquées par scripts/purge_expired_data.py :
     #   - compte jamais confirmé : supprimé ce nombre de jours après sa création;

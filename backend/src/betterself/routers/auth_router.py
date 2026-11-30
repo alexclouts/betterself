@@ -29,14 +29,17 @@ from betterself.core.exceptions import (
     InvalidPasswordResetToken,
     InvalidRefreshToken,
     InvalidVerificationToken,
+    TooManyLoginAttempts,
 )
 from betterself.core.email import Email, EmailSender, get_email_sender, send_email
 from betterself.repos.email_verification_repo import EmailVerificationRepository
 from betterself.repos.password_reset_repo import PasswordResetRepository
 from betterself.repos.refresh_token_repo import RefreshTokenRepository
+from betterself.repos.login_attempt_repo import LoginAttemptRepository
 from betterself.services.email_verification_service import EmailVerificationService
 from betterself.services.password_reset_service import PasswordResetService
 from betterself.services.refresh_token_service import RefreshTokenService
+from betterself.services.login_throttle_service import LoginThrottleService
 
 from jose import JWTError, jwt
 
@@ -81,6 +84,20 @@ def get_refresh_token_service(
         token_repository=RefreshTokenRepository(session),
         user_repository=UserRepository(session),
     )
+
+
+def get_login_throttle_service(
+    session: Session = Depends(get_db),
+) -> LoginThrottleService:
+    return LoginThrottleService(repository=LoginAttemptRepository(session))
+
+
+# Durée d'attente lisible : « 30 secondes », « 2 minutes ».
+def format_wait(seconds: int) -> str:
+    if seconds < 60:
+        return f"{seconds} seconde{'s' if seconds > 1 else ''}"
+    minutes = -(-seconds // 60)
+    return f"{minutes} minute{'s' if minutes > 1 else ''}"
 
 
 # Attributs du cookie du jeton de rafraîchissement. HttpOnly : le JavaScript de la page
@@ -249,9 +266,27 @@ def reset_password(
 def login_user(
     response: Response,
     form_data: OAuth2PasswordRequestForm=Depends(), 
+    session: Session = Depends(get_db),
     service: UserService = Depends(get_user_service),
     refresh_service: RefreshTokenService = Depends(get_refresh_token_service),
+    throttle: LoginThrottleService = Depends(get_login_throttle_service),
 ):
+    # Limite des essais : la tentative est comptée avant la vérification du mot de passe,
+    # puis enregistrée tout de suite. Le commit est nécessaire, car une erreur (401) annule
+    # la transaction de get_db; il libère aussi le verrou de la ligne avant le calcul bcrypt.
+    try:
+        throttle.register_attempt(form_data.username)
+    except TooManyLoginAttempts as error:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=(
+                "Trop de tentatives de connexion. "
+                f"Réessayez dans {format_wait(error.retry_after_seconds)}."
+            ),
+            headers={"Retry-After": str(error.retry_after_seconds)},
+        )
+    session.commit()
+
     # Récupère l'utilisateur par son email et vérifie le mot de passe
     user = service.get_user_by_email(form_data.username)
 
@@ -262,6 +297,11 @@ def login_user(
             detail="Les informations entrées sont invalides.",
             headers={"WWW-Authenticate": "Bearer"},
         )
+
+    # Le mot de passe est correct : le compteur de tentatives repart à zéro, même si la
+    # connexion est refusée plus bas (adresse non confirmée, compte suspendu).
+    throttle.reset(form_data.username)
+    session.commit()
 
     # Le mot de passe est correct, mais l'adresse n'est pas confirmée. Ce contrôle vient
     # après celui du mot de passe : il ne révèle rien à quelqu'un qui ne le connaît pas.
