@@ -146,8 +146,8 @@ export function TermsPage() {
 
                     <Subheading>Fin de l'utilisation</Subheading>
                     <p>
-                        Vous pouvez cesser d'utiliser BetterSelf et demander la suppression de votre
-                        compte en tout temps (voir « Vos droits » ci-dessous). Nous nous réservons le 
+                        Vous pouvez cesser d'utiliser BetterSelf et supprimer votre compte en tout
+                        temps (voir « Vos droits » ci-dessous). Nous nous réservons le 
                         droit de suspendre temporairement ou de fermer un compte BetterSelf dans les 
                         situations suivantes :
                     </p>
@@ -270,9 +270,10 @@ export function TermsPage() {
                         </li>
                         <li>
                             <strong>Jetons de sécurité :</strong> les liens de confirmation du
-                            courriel et de réinitialisation du mot de passe. Seule une empreinte
-                            (SHA-256) de ces jetons est conservée, avec leur date d'expiration et
-                            d'utilisation.
+                            courriel et de réinitialisation du mot de passe, ainsi que les jetons de
+                            session qui vous gardent connecté sur chaque appareil. Seule une
+                            empreinte (SHA-256) de ces jetons est conservée, avec leurs dates de
+                            création, d'expiration et d'utilisation.
                         </li>
                         <li>
                             <strong>Dates techniques :</strong> création du compte, confirmation du
@@ -322,8 +323,8 @@ export function TermsPage() {
                         En cochant la case à l'inscription, vous consentez à la collecte et à
                         l'utilisation de vos renseignements pour les fins ci-dessus. Le profil, les
                         pesées et le journal ne sont recueillis que si vous les entrez. Vous pouvez
-                        retirer votre consentement en tout temps en demandant la suppression de votre
-                        compte; le service ne peut pas fonctionner sans ces renseignements.
+                        retirer votre consentement en tout temps en supprimant votre compte; le
+                        service ne peut pas fonctionner sans ces renseignements.
                     </p>
 
                     <Subheading>Fournisseurs et autres tiers</Subheading>
@@ -353,10 +354,17 @@ export function TermsPage() {
 
                     <Subheading>Témoins et stockage dans le navigateur</Subheading>
                     <p>
-                        BetterSelf n'utilise pas de témoins (cookies). Après la connexion, un jeton
-                        de session est gardé dans le stockage local de votre navigateur pour que vous
-                        restiez connecté. Il expire après 30 minutes et il est effacé à la
-                        déconnexion. L'application peut aussi garder ses propres fichiers (pages,
+                        BetterSelf utilise un seul témoin (cookie), strictement nécessaire à la
+                        connexion. Il contient un jeton de session qui vous garde connecté. Ce témoin
+                        est inaccessible aux scripts de la page, n'est transmis qu'en connexion
+                        sécurisée (HTTPS) et n'est envoyé qu'à BetterSelf. Chaque utilisation le
+                        renouvelle : il expire après 60 jours sans utilisation, et il est effacé à la
+                        déconnexion. Aucun témoin de statistiques ou de publicité n'est utilisé.
+                    </p>
+                    <p>
+                        Un jeton d'accès de courte durée (15 minutes) est aussi gardé dans le
+                        stockage local de votre navigateur. Il est remplacé automatiquement tant que
+                        votre session est ouverte et effacé à la déconnexion. L'application peut aussi garder ses propres fichiers (pages,
                         images) en cache pour se charger plus vite, sans vos données.
                     </p>
 
@@ -381,7 +389,9 @@ export function TermsPage() {
                     <p> 
                         Lorsqu'un compte est supprimé, le profil, les objectifs, les cibles nutritionnelles, 
                         les pesées, le journal alimentaire, les recettes personnelles et les jetons associés 
-                        au compte sont supprimés des systèmes actifs. Les jetons d'authentification expirés 
+                        au compte sont supprimés immédiatement des systèmes actifs. Les aliments que vous
+                        avez créés restent dans la liste commune, puisque d'autres utilisateurs peuvent
+                        les avoir ajoutés à leur journal, mais tout lien avec vous est retiré. Les jetons d'authentification expirés 
                         sont supprimés automatiquement dans un délai maximal de 30 jours suivant leur expiration.
                     </p>
                     <p>
@@ -421,16 +431,21 @@ export function TermsPage() {
                     <List>
                         <li>
                             <strong>Accès et rectification :</strong> vous pouvez consulter et
-                            corriger votre profil, votre objectif, vos pesées, votre journal, vos
-                            recettes et les aliments que vous avez créés directement dans
-                            l'application. Vous pouvez aussi demander une copie de vos renseignements
-                            au responsable.
+                            corriger votre profil, votre objectif, vos pesées, votre journal et vos
+                            recettes directement dans l'application. Les aliments que vous avez créés
+                            ne peuvent pas encore être modifiés dans l'application, puisqu'ils
+                            peuvent figurer dans le journal d'autres utilisateurs; pour en faire
+                            corriger un, écrivez au responsable. Vous pouvez aussi demander une copie
+                            de vos renseignements au responsable.
                         </li>
                         <li>
                             <strong>Retrait du consentement et suppression :</strong> vous pouvez
-                            demander la suppression de votre compte et de vos renseignements. [À
-                            COMPLÉTER : comment faire la demande, en attendant le bouton « Supprimer
-                            le compte » du profil.]
+                            supprimer votre compte en tout temps à partir de votre profil, dans la
+                            section « Mes données », en confirmant avec votre mot de passe. La
+                            suppression est immédiate et définitive : vos sessions sont fermées et
+                            vos renseignements sont effacés comme décrit dans « Où et combien de
+                            temps ». Avant de supprimer votre compte, vous pouvez télécharger une
+                            copie de vos données.
                         </li>
                         <li>
                             <strong>Portabilité :</strong> vous pouvez demander une copie de vos 
