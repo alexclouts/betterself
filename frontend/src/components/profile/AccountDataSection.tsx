@@ -81,14 +81,14 @@ export function AccountDataSection() {
 
       {/* Une seule carte : la mise en garde sur la suppression n'apparaît qu'à la demande. */}
       <Card className="mt-2 w-full bg-surface">
-        <p>Téléchargez une copie de tous les renseignements associés à votre compte.</p>
+        <p className="text-sm text-foreground">Téléchargez une copie de tous les renseignements associés à votre compte.</p>
         {exportError && (
           <p className="mt-2 text-sm text-danger" role="alert">{exportError}</p>
         )}
         <Button
           type="button"
           variant="secondary"
-          className="mt-4 w-full font-bold"
+          className="mt-5 w-full font-bold"
           onClick={handleExport}
           disabled={isExporting}
         >
@@ -108,7 +108,7 @@ export function AccountDataSection() {
           </div>
         ) : (
           <form onSubmit={handleDeleteSubmit} className="mt-6 flex flex-col gap-3 border-t border-border pt-4" noValidate>
-            <p>
+            <p className="text-sm text-foreground">
               Supprimer votre compte efface définitivement votre profil, votre objectif, vos
               cibles, vos pesées, votre journal et vos recettes. Les aliments que vous avez
               créés restent dans la liste commune, sans lien avec vous.{" "}
@@ -117,7 +117,7 @@ export function AccountDataSection() {
                 En savoir plus
               </a>
             </p>
-            <p>
+            <p className="text-sm text-foreground">
               Cette action est irréversible. Pensez à télécharger vos données avant. Entrez
               votre mot de passe pour confirmer.
             </p>
