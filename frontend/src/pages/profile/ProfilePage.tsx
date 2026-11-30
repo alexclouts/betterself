@@ -284,13 +284,9 @@ export function ProfilePage() {
       {/* La déconnexion reste disponible même si le profil ne peut pas être chargé,
           mais pas pendant la modification : on termine ou annule d'abord. */}
       {!form && (
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="mt-8 w-full rounded-full py-2 font-bold text-secondary-ink hover:text-secondary-ink-hover"
-        >
+        <Button type="button" onClick={handleLogout} className="mt-8 w-full font-bold">
           Se déconnecter
-        </button>
+        </Button>
       )}
     </main>
   );
