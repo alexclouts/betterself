@@ -45,10 +45,13 @@ export default defineConfig(({ mode }) => ({
         short_name: "BetterSelf",
         description: "Suivi nutritionnel, objectifs et journal alimentaire.",
         lang: "fr-CA",
-        // Même gris que le fond clair de l'application (--bg). Le manifeste n'a pas de
-        // variante sombre : en mode sombre, les balises theme-color d'index.html prennent le relais.
-        theme_color: "#F6F6F6",
-        background_color: "#F6F6F6",
+        // Gris du fond sombre (--bg sombre), en mode clair comme en mode sombre : Chrome Android
+        // en colore la barre de navigation de l'app installée et l'écran de démarrage. Il ignore
+        // les couleurs par mode du manifeste (user_preferences.color_scheme_dark, essayé avec
+        // Chrome 159) et la balise theme-color pour cette barre. La barre d'état, elle, suit le
+        // mode grâce aux balises theme-color d'index.html.
+        theme_color: "#161616",
+        background_color: "#161616",
         display: "standalone",
         start_url: "/",
         scope: "/",
