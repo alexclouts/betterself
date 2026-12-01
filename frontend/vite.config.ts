@@ -45,7 +45,8 @@ export default defineConfig(({ mode }) => ({
         short_name: "BetterSelf",
         description: "Suivi nutritionnel, objectifs et journal alimentaire.",
         lang: "fr-CA",
-        // Même gris que le fond de l'application (--bg) : barre d'état et écran de démarrage.
+        // Même gris que le fond clair de l'application (--bg). Le manifeste n'a pas de
+        // variante sombre : en mode sombre, les balises theme-color d'index.html prennent le relais.
         theme_color: "#F6F6F6",
         background_color: "#F6F6F6",
         display: "standalone",
