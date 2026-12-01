@@ -10,7 +10,11 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="BetterSelf" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="theme-color" content="#F6F6F6" />
+    <!-- Barre d'état et barre de navigation du téléphone : même gris que le fond (--bg),
+         clair ou sombre selon le réglage du téléphone. Remplace theme_color du manifeste. -->
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#F6F6F6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)" />
   </head>
   <body>
     <div id="root"></div>
