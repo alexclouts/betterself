@@ -37,27 +37,25 @@ export default defineConfig(({ mode }) => ({
     tailwindcss(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.svg"],
+      includeAssets: ["favicon.png", "apple-touch-icon.png"],
       manifest: {
+        id: "/",
+        // name : écran de démarrage et liste des applications; short_name : sous l'icône.
         name: "BetterSelf",
         short_name: "BetterSelf",
-        description:
-          "Suivi nutritionnel, objectifs et journal alimentaire.",
-        theme_color: "#0f172a",
-        background_color: "#ffffff",
+        description: "Suivi nutritionnel, objectifs et journal alimentaire.",
+        lang: "fr-CA",
+        // Même gris que le fond de l'application (--bg) : barre d'état et écran de démarrage.
+        theme_color: "#F6F6F6",
+        background_color: "#F6F6F6",
         display: "standalone",
         start_url: "/",
+        scope: "/",
         icons: [
-          {
-            src: "/icons/icon-192.png",
-            sizes: "192x192",
-            type: "image/png",
-          },
-          {
-            src: "/icons/icon-512.png",
-            sizes: "512x512",
-            type: "image/png",
-          },
+          { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          // Android découpe l'icône (cercle, carré arrondi…) : logo réduit dans la zone sûre.
+          { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
       },
     }),

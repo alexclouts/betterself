@@ -9,6 +9,8 @@ import './index.css'
 import { OnboardingProvider } from "./context/OnboardingContext";
 import { queryClient } from "./lib/queryClient";
 import { router } from "./routes/AppRoutes";
+// Tôt, pour ne pas manquer l'offre d'installation du navigateur (beforeinstallprompt).
+import "./stores/installStore";
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
