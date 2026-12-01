@@ -2,6 +2,7 @@ from datetime import datetime, timedelta, timezone
 
 from betterself.core.config import settings
 from betterself.core.email import Email
+from betterself.core.email_template import Button, compose_email
 from betterself.core.exceptions import IncorrectPassword, InvalidVerificationToken
 from betterself.core.security import generate_email_token, hash_email_token, verify_password
 from betterself.models.email_verification_models import EmailVerificationToken
@@ -124,29 +125,39 @@ class EmailVerificationService:
 def build_verification_email(to: str, token: str) -> Email:
     link = f"{settings.frontend_url}/verify-email?token={token}"
     hours = settings.email_verification_expire_hours
-    body = (
-        "Bonjour,\n\n"
-        "Merci de vous être inscrit à BetterSelf. Pour activer votre compte, "
-        "ouvrez ce lien, puis entrez le mot de passe choisi à l'inscription :\n\n"
-        f"{link}\n\n"
-        f"Ce lien est valide pendant {hours} heures.\n\n"
-        "Si vous n'avez pas créé de compte, ignorez simplement ce courriel.\n\n"
-        "L'équipe BetterSelf"
+    return compose_email(
+        to,
+        "Confirmez votre adresse courriel",
+        heading="Bienvenue dans BetterSelf!",
+        paragraphs=[
+            "Merci de vous être inscrit. Il ne reste qu'une étape pour activer votre "
+            "compte : confirmez votre adresse, puis entrez le mot de passe choisi à "
+            "l'inscription.",
+        ],
+        button=Button("Confirmer mon adresse", link),
+        closing=[
+            f"Ce lien est valide pendant {hours} heures.",
+            "Si vous n'avez pas créé de compte, ignorez simplement ce courriel.",
+        ],
     )
-    return to, "Confirmez votre adresse courriel", body
 
 
 # Envoyé quand quelqu'un tente de s'inscrire avec une adresse qui a déjà un compte vérifié.
 # La réponse de l'API est identique à une inscription réussie : seul le propriétaire
 # de l'adresse apprend que le compte existe.
 def build_account_exists_email(to: str) -> Email:
-    body = (
-        "Bonjour,\n\n"
-        "Quelqu'un, peut-être vous, a tenté de créer un compte BetterSelf avec "
-        "cette adresse courriel. Un compte existe déjà avec cette adresse : "
-        "vous pouvez simplement vous connecter.\n\n"
-        f"{settings.frontend_url}/login\n\n"
-        "Si ce n'est pas vous, ignorez ce courriel : votre compte n'a pas été modifié.\n\n"
-        "L'équipe BetterSelf"
+    return compose_email(
+        to,
+        "Vous avez déjà un compte BetterSelf",
+        heading="Vous avez déjà un compte",
+        paragraphs=[
+            "Quelqu'un, peut-être vous, a tenté de créer un compte BetterSelf avec "
+            "cette adresse courriel. Un compte existe déjà avec cette adresse : "
+            "vous pouvez simplement vous connecter.",
+        ],
+        button=Button("Me connecter", f"{settings.frontend_url}/login"),
+        closing=[
+            "Mot de passe oublié? Utilisez le lien « Mot de passe oublié » de la page de connexion.",
+            "Si ce n'est pas vous, ignorez ce courriel : votre compte n'a pas été modifié.",
+        ],
     )
-    return to, "Vous avez déjà un compte BetterSelf", body

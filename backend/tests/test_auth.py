@@ -114,7 +114,7 @@ def test_register_preemptive_account_is_reclaimed(client: TestClient, test_sessi
 
 # Un échec d'envoi du courriel ne fait pas échouer l'inscription
 def test_register_survives_email_failure(client: TestClient, email_sender, monkeypatch):
-    def fail(to, subject, body):
+    def fail(to, subject, body, html=None):
         raise ConnectionRefusedError("SMTP indisponible")
 
     monkeypatch.setattr(email_sender, "send", fail)

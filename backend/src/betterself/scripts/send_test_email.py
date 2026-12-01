@@ -2,6 +2,7 @@ import sys
 
 from betterself.core.config import settings
 from betterself.core.email import get_email_sender
+from betterself.core.email_template import Button, compose_email
 
 """
 Envoie un courriel de test avec la configuration SMTP actuelle (.env ou variables
@@ -24,9 +25,13 @@ print(
 )
 print(f"Expéditeur : {settings.mail_from}")
 
-get_email_sender().send(
+# Même mise en page que les vrais courriels, pour en vérifier le rendu.
+email = compose_email(
     recipient,
     "Test d'envoi BetterSelf",
-    "Si vous lisez ce message, la configuration SMTP de BetterSelf fonctionne.",
+    heading="Test d'envoi",
+    paragraphs=["Si vous lisez ce message, la configuration SMTP de BetterSelf fonctionne."],
+    button=Button("Ouvrir BetterSelf", settings.frontend_url),
 )
+get_email_sender().send(email.to, email.subject, email.text, email.html)
 print(f"Courriel envoyé à {recipient}.")

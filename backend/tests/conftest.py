@@ -74,10 +74,10 @@ def test_session(test_engine):
 # les tests puissent lire leur contenu (par exemple le lien de vérification).
 class FakeEmailSender:
     def __init__(self):
-        self.sent: list[dict[str, str]] = []
+        self.sent: list[dict[str, str | None]] = []
 
-    def send(self, to: str, subject: str, body: str) -> None:
-        self.sent.append({"to": to, "subject": subject, "body": body})
+    def send(self, to: str, subject: str, body: str, html: str | None = None) -> None:
+        self.sent.append({"to": to, "subject": subject, "body": body, "html": html})
 
 
 @pytest.fixture
