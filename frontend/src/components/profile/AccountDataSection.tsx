@@ -73,7 +73,6 @@ export function AccountDataSection() {
     <section className="mt-8 text-left">
       <h2>Mes données</h2>
 
-      {/* Une seule carte : la mise en garde sur la suppression n'apparaît qu'à la demande. */}
       <Card className="mt-2 w-full bg-surface">
         <p className="text-sm text-foreground">Téléchargez une copie de tous les renseignements associés à votre compte.</p>
         {exportError && (
@@ -88,20 +87,23 @@ export function AccountDataSection() {
         >
           {isExporting ? "Préparation…" : "Télécharger mes données"}
         </Button>
+      </Card>
 
-        {!isDeleteOpen ? (
-          // Lien discret, dans le style de « Mot de passe oublié ? » : une action rare.
-          <div className="mt-6 flex justify-center">
-            <button
-              type="button"
-              className="font-bold text-danger"
-              onClick={() => setIsDeleteOpen(true)}
-            >
-              Supprimer mon compte
-            </button>
-          </div>
-        ) : (
-          <form onSubmit={handleDeleteSubmit} className="mt-6 flex flex-col gap-3 border-t border-border pt-4" noValidate>
+      {/* Hors de la carte, discret, dans le style de « Mot de passe oublié ? » : une action rare.
+          Une fois ouvert, le lien laisse sa place à la carte de suppression. */}
+      {!isDeleteOpen ? (
+        <div className="mt-6 flex justify-center">
+          <button
+            type="button"
+            className="font-bold text-danger"
+            onClick={() => setIsDeleteOpen(true)}
+          >
+            Supprimer mon compte
+          </button>
+        </div>
+      ) : (
+        <Card className="mt-4 w-full bg-surface">
+          <form onSubmit={handleDeleteSubmit} className="flex flex-col gap-3" noValidate>
             <p className="text-sm text-foreground">
               Supprimer votre compte efface définitivement votre profil, votre objectif, vos
               cibles, vos pesées, votre journal et vos recettes. Les aliments que vous avez
@@ -128,13 +130,13 @@ export function AccountDataSection() {
             {deleteError && (
               <p className="text-sm text-danger" role="alert">{deleteError}</p>
             )}
-            {/* Largeur du texte seulement, centré comme le lien « Supprimer mon compte ». */}
+            {/* Largeur du texte seulement, centré comme le bouton « Supprimer mon compte ». */}
             <Button type="submit" variant="danger" className="self-center px-16 font-bold mt-2" disabled={isDeleting}>
               {isDeleting ? "Suppression…" : "Supprimer"}
             </Button>
           </form>
-        )}
-      </Card>
+        </Card>
+      )}
 
       <ConfirmDialog
         open={confirmOpen}
