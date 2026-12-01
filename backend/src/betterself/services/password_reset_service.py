@@ -2,6 +2,7 @@ from datetime import datetime, timedelta, timezone
 
 from betterself.core.config import settings
 from betterself.core.email import Email
+from betterself.core.email_template import Button, compose_email
 from betterself.core.exceptions import InvalidPasswordResetToken
 from betterself.core.security import (
     generate_email_token,
@@ -95,14 +96,18 @@ class PasswordResetService:
 def build_password_reset_email(to: str, token: str) -> Email:
     link = f"{settings.frontend_url}/reset-password?token={token}"
     minutes = settings.password_reset_expire_minutes
-    body = (
-        "Bonjour,\n\n"
-        "Nous avons reçu une demande de réinitialisation du mot de passe de votre "
-        "compte BetterSelf. Pour choisir un nouveau mot de passe, ouvrez ce lien :\n\n"
-        f"{link}\n\n"
-        f"Ce lien est valide pendant {minutes} minutes et ne peut servir qu'une fois.\n\n"
-        "Si vous n'avez pas fait cette demande, ignorez ce courriel : "
-        "votre mot de passe ne changera pas.\n\n"
-        "L'équipe BetterSelf"
+    return compose_email(
+        to,
+        "Réinitialisez votre mot de passe",
+        heading="Nouveau mot de passe",
+        paragraphs=[
+            "Nous avons reçu une demande de réinitialisation du mot de passe de votre "
+            "compte BetterSelf. Choisissez un nouveau mot de passe avec ce lien :",
+        ],
+        button=Button("Choisir un nouveau mot de passe", link),
+        closing=[
+            f"Ce lien est valide pendant {minutes} minutes et ne peut servir qu'une fois.",
+            "Si vous n'avez pas fait cette demande, ignorez ce courriel : "
+            "votre mot de passe ne changera pas.",
+        ],
     )
-    return to, "Réinitialisez votre mot de passe", body

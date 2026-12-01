@@ -1,6 +1,7 @@
 import logging
 import smtplib
 import ssl
+from dataclasses import dataclass
 from email.message import EmailMessage
 from typing import Protocol
 
@@ -17,12 +18,17 @@ sans toucher aux services.
 
 logger = logging.getLogger(__name__)
 
-# Courriel prêt à être envoyé.
-Email = tuple[str, str, str]  # (destinataire, sujet, contenu)
+# Courriel prêt à être envoyé : texte brut, et HTML facultatif (voir email_template).
+@dataclass(frozen=True)
+class Email:
+    to: str
+    subject: str
+    text: str
+    html: str | None = None
 
 
 class EmailSender(Protocol):
-    def send(self, to: str, subject: str, body: str) -> None: ...
+    def send(self, to: str, subject: str, body: str, html: str | None = None) -> None: ...
 
 
 # Envoie les courriels par SMTP. En développement, le serveur est Mailpit.
@@ -57,7 +63,7 @@ class SmtpEmailSender:
         self.reply_to = reply_to
 
 
-    def send(self, to: str, subject: str, body: str) -> None:
+    def send(self, to: str, subject: str, body: str, html: str | None = None) -> None:
         message = EmailMessage()
         message["From"] = self.mail_from
         message["To"] = to
@@ -66,6 +72,9 @@ class SmtpEmailSender:
         if self.reply_to:
             message["Reply-To"] = self.reply_to
         message.set_content(body)
+        # multipart/alternative : le client affiche le HTML, ou le texte à défaut.
+        if html:
+            message.add_alternative(html, subtype="html")
 
         # Sans contexte explicite, smtplib chiffre sans vérifier le certificat du
         # serveur : le mot de passe SMTP pourrait alors être intercepté.
@@ -102,8 +111,7 @@ def get_email_sender() -> EmailSender:
 # Tâche d'arrière-plan : un échec d'envoi est journalisé sans faire échouer la requête.
 # L'utilisateur peut toujours redemander le lien.
 def send_email(sender: EmailSender, email: Email) -> None:
-    to, subject, body = email
     try:
-        sender.send(to, subject, body)
+        sender.send(email.to, email.subject, email.text, email.html)
     except Exception:
-        logger.exception("Échec de l'envoi du courriel « %s »", subject)
+        logger.exception("Échec de l'envoi du courriel « %s »", email.subject)

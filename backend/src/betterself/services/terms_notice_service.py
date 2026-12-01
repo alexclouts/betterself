@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 from betterself.core.config import settings
 from betterself.core.email import Email, EmailSender
+from betterself.core.email_template import Button, compose_email
 from betterself.core.terms import TERMS_VERSION
 from betterself.repos.user_repo import UserRepository
 
@@ -26,19 +27,22 @@ class NoticeResult:
 
 
 def build_terms_update_email(to: str, summary: str) -> Email:
-    body = (
-        "Bonjour,\n\n"
-        "Les conditions d'utilisation et la politique de confidentialité de BetterSelf "
-        f"ont été mises à jour (version {TERMS_VERSION}).\n\n"
-        "Résumé des changements :\n\n"
-        f"{summary.strip()}\n\n"
-        "Vous pouvez lire la nouvelle version ici :\n\n"
-        f"{settings.frontend_url}/conditions\n\n"
-        "À votre prochaine connexion, BetterSelf vous demandera de l'accepter avant "
-        "de continuer. Vous pouvez aussi supprimer votre compte depuis votre profil.\n\n"
-        "L'équipe BetterSelf"
+    return compose_email(
+        to,
+        "Mise à jour des conditions d'utilisation de BetterSelf",
+        heading="Nos conditions ont changé",
+        paragraphs=[
+            "Les conditions d'utilisation et la politique de confidentialité de BetterSelf "
+            f"ont été mises à jour (version {TERMS_VERSION}).",
+            "Résumé des changements :",
+            summary.strip(),
+        ],
+        button=Button("Lire la nouvelle version", f"{settings.frontend_url}/conditions"),
+        closing=[
+            "À votre prochaine connexion, BetterSelf vous demandera de l'accepter avant "
+            "de continuer. Vous pouvez aussi supprimer votre compte depuis votre profil.",
+        ],
     )
-    return to, "Mise à jour des conditions d'utilisation de BetterSelf", body
 
 
 class TermsNoticeService:
@@ -59,9 +63,9 @@ class TermsNoticeService:
             raise ValueError("Le résumé des changements est obligatoire.")
         sent = failed = 0
         for email in self.recipients():
-            to, subject, body = build_terms_update_email(email, summary)
+            notice = build_terms_update_email(email, summary)
             try:
-                self.email_sender.send(to, subject, body)
+                self.email_sender.send(notice.to, notice.subject, notice.text, notice.html)
                 sent += 1
             except Exception:
                 logger.exception("Échec de l'envoi d'un avis de modification des conditions")
