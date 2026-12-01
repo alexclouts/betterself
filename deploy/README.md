@@ -142,3 +142,16 @@ aws cloudformation update-stack --stack-name betterself --use-previous-template 
 ```
 
 En attendant, la console SSH du navigateur de Lightsail reste accessible.
+
+## Alertes sur les courriels (SES)
+
+La pile CloudFormation `betterself-ses` (`infra/alertes-ses.yaml`) envoie un courriel à `AlertEmail` quand le taux de rebonds atteint 4 % ou le taux de plaintes 0,08 %. Ces seuils sont un peu sous ceux où AWS met le compte en observation (environ 5 % et 0,1 %). Un second courriel arrive quand le taux redescend.
+
+```bash
+aws cloudformation deploy --stack-name betterself-ses --template-file infra/alertes-ses.yaml \
+  --parameter-overrides AlertEmail=info@cloutierdev.com --region ca-central-1 --profile betterself
+```
+
+À la création, l'adresse reçoit un courriel « AWS Notification - Subscription Confirmation » : il faut cliquer sur le lien, sinon aucune alerte n'est envoyée.
+
+En cas d'alerte : console SES → *Reputation metrics* pour les taux, et *Suppression list* pour les adresses rejetées.
