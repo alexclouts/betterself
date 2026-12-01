@@ -1,0 +1,18 @@
+# Contexte de construction des images de production (deploy/compose.prod.yml).
+# Rien de secret ni de lourd n'entre dans les images.
+**/.env
+**/.env.*
+!**/.env.example
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.venv
+.git
+.claude
+blog
+docs
+frontend/dist
+frontend/src/api/generated
+backend/reports
+backend/data
+backend/tests

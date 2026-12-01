@@ -1,0 +1,40 @@
+# Caddy obtient et renouvelle seul le certificat HTTPS (Let's Encrypt) pour ce domaine,
+# et redirige http:// vers https://.
+{$SITE_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "geolocation=(), microphone=(), camera=(self)"
+		-Server
+	}
+
+	# API : même adresse que le frontend, comme en mode « lan » (VITE_API_URL=/api).
+	handle_path /api/* {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		root * /srv
+
+		# Fichiers avec empreinte dans le nom : peuvent rester en cache longtemps.
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+
+		# Service worker et page d'accueil : toujours revalidés, pour que les mises à jour arrivent.
+		@nocache path / /index.html /sw.js /registerSW.js /manifest.webmanifest
+		header @nocache Cache-Control "no-cache"
+
+		# Application à page unique : les routes inconnues servent index.html.
+		try_files {path} /index.html
+		file_server
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

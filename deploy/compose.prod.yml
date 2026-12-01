@@ -1,0 +1,73 @@
+# Production sur le serveur Lightsail (voir deploy/README.md).
+# Lancement, depuis la racine du dépôt cloné sur le serveur :
+#   docker compose -f deploy/compose.prod.yml --env-file deploy/.env up -d --build
+# Les secrets sont dans deploy/.env (jamais commité), créé par deploy/init-env.sh.
+name: betterself
+
+services:
+  db:
+    image: postgres:17-trixie
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: betterself
+      POSTGRES_DB: betterself
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?manquant dans deploy/.env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Aucun port publié : seule l'API joint la base, par le réseau Docker.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U betterself -d betterself"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    shm_size: 128mb
+
+  api:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://betterself:${POSTGRES_PASSWORD}@db:5432/betterself
+      SECRET_KEY: ${SECRET_KEY:?manquant dans deploy/.env}
+      ALLOWED_ORIGINS: https://${SITE_DOMAIN}
+      FRONTEND_URL: https://${SITE_DOMAIN}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      SMTP_STARTTLS: "true"
+      SMTP_SSL: "false"
+      MAIL_FROM: ${MAIL_FROM}
+      MAIL_REPLY_TO: ${MAIL_REPLY_TO:-}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  web:
+    build:
+      context: ..
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?manquant dans deploy/.env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      # Certificats HTTPS : conservés entre les redémarrages (limites de Let's Encrypt).
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
