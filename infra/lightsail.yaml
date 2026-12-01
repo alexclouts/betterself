@@ -1,0 +1,99 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  BetterSelf V1 - serveur Lightsail a Montreal (ca-central-1) avec IP fixe.
+  Les donnees restent au Canada (Loi 25). PostgreSQL, l'API et Caddy tournent
+  sur ce serveur avec Docker Compose.
+
+Metadata:
+  AWSToolsMetrics:
+    AWSAgentToolkit: aws-cloudformation@3
+
+Parameters:
+  KeyPairName:
+    Type: String
+    Default: betterself-ssh
+    Description: Cle SSH importee dans Lightsail (ca-central-1) avant le deploiement.
+  SshAllowedCidr:
+    Type: String
+    Description: Adresse IPv4 autorisee en SSH, en notation CIDR (ex. 203.0.113.10/32).
+    AllowedPattern: ^(\d{1,3}\.){3}\d{1,3}/\d{1,2}$
+
+Resources:
+  Server:
+    Type: AWS::Lightsail::Instance
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: >-
+          Un seul petit serveur suffit pour moins de 100 utilisateurs. Le disque de
+          40 Go est persistant et contient la base PostgreSQL.
+        must:
+          - Rester en ca-central-1 (engagement de la politique de confidentialite).
+          - Garder l'instantane automatique quotidien (filet de securite de la base).
+    Properties:
+      InstanceName: !Sub ${AWS::StackName}-serveur
+      BlueprintId: ubuntu_24_04
+      BundleId: micro_3_0
+      KeyPairName: !Ref KeyPairName
+      AddOns:
+        - AddOnType: AutoSnapshot
+          Status: Enabled
+          AutoSnapshotAddOnRequest:
+            SnapshotTimeOfDay: "07:00"
+      Networking:
+        Ports:
+          # SSH : seulement depuis l'adresse de l'administrateur et la console Lightsail.
+          - Protocol: tcp
+            FromPort: 22
+            ToPort: 22
+            Cidrs:
+              - !Ref SshAllowedCidr
+            CidrListAliases:
+              - lightsail-connect
+          # Web public : Caddy redirige 80 vers 443.
+          - Protocol: tcp
+            FromPort: 80
+            ToPort: 80
+            Cidrs:
+              - 0.0.0.0/0
+            Ipv6Cidrs:
+              - "::/0"
+          - Protocol: tcp
+            FromPort: 443
+            ToPort: 443
+            Cidrs:
+              - 0.0.0.0/0
+            Ipv6Cidrs:
+              - "::/0"
+      # Premier demarrage : 2 Go d'espace d'echange, utile avec 1 Go de RAM.
+      UserData: |
+        #!/bin/bash
+        set -e
+        if [ ! -f /swapfile ]; then
+          fallocate -l 2G /swapfile
+          chmod 600 /swapfile
+          mkswap /swapfile
+          swapon /swapfile
+          echo '/swapfile none swap sw 0 0' >> /etc/fstab
+          echo 'vm.swappiness=10' > /etc/sysctl.d/99-swappiness.conf
+          sysctl -p /etc/sysctl.d/99-swappiness.conf
+        fi
+      Tags:
+        - Key: projet
+          Value: betterself
+
+  StaticIp:
+    Type: AWS::Lightsail::StaticIp
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Le nom de domaine pointe vers cette adresse; elle survit aux redemarrages.
+    Properties:
+      StaticIpName: !Sub ${AWS::StackName}-ip
+      AttachedTo: !Ref Server
+
+Outputs:
+  PublicIp:
+    Description: Adresse IP fixe du serveur (enregistrement DNS A).
+    Value: !GetAtt StaticIp.IpAddress
+  SshCommand:
+    Description: Connexion SSH.
+    Value: !Sub ssh ubuntu@${StaticIp.IpAddress}
