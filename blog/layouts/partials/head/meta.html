@@ -1,4 +1,5 @@
 {{ $favicon := resources.GetMatch .Site.Params.favicon }}
+{{ if eq $favicon.ResourceType "image" }}{{ $favicon = $favicon.Resize "64x64 png" }}{{ end }}
 
 <meta charset="UTF-8" />
 <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -11,7 +12,7 @@
 <link rel="canonical" href="{{ .Permalink }}" />
 <link rel="robots" href="{{ "robots.txt" | relURL }}" />
 
-<link rel="icon" type="image/x-icon" href="{{ $favicon.RelPermalink }}" />
+<link rel="icon" type="{{ $favicon.MediaType }}" href="{{ $favicon.RelPermalink }}" />
 
 {{ if .Site.Config.Services.GoogleAnalytics.ID }}
 <!-- Google Analytics -->
