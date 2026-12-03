@@ -42,4 +42,4 @@ L'utilisateur pourra finalement comparer sa consommation à ses objectifs, notam
 
 `BetterSelf` est également conçu comme un projet Open Source. Ce choix permet de rendre le code accessible, de documenter publiquement les décisions prises pendant le développement et de permettre éventuellement à d'autres personnes de contribuer au projet. Le développement sera donc documenté progressivement sur ce blog en ce qui concerne les choix d'architecture, les problèmes rencontrés et les décisions techniques prises au cours du projet.
 
-[Retour](https://alexclouts.github.io/betterself/posts/)
+[Retour]({{< relref "/posts" >}})

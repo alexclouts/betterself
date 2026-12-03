@@ -104,4 +104,4 @@ J'ai discuté de cette problématique avec Claude, qui m'a intégré cette modif
 
 La prochaine étape consiste à intégrer d'autres fonctionnalités, telle que l'ajout ou la modifications des informations personnelles et l'ajout d'une mesure de poids.
 
-[Retour](https://alexclouts.github.io/betterself/posts/)
+[Retour]({{< relref "/posts" >}})

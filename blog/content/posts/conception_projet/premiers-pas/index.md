@@ -21,7 +21,7 @@ width="500">}}
 
 Maintenant que l'architecture a été choisie, je veux savoir ce qui constitue le meilleur point de départ pour débuter la conception du projet. Je crois qu'il est facile de tomber dans le "piège" de s'attaquer tout de suite au frontend, comme il s'agit d'une façon concrète de voir ma progression de jour en jour. J'ai donc demandé à l'IA de m'aider à situer les premières étapes sur lesquelles je pourrai m'appuyer pour aller de l'avant.
 
-La prochaine section illustre une conversation condensée que j'ai eu avec _Perplexity_. Celle-ci m'offre l'option de convertir les idées échangées sous forme de fichier `Markdown`. Elle fait suite à l'implémentation de FastAPI et de la politique CORS, discuté dans la [dernière publication](https://alexclouts.github.io/betterself/posts/conception_projet/configuration-api/).
+La prochaine section illustre une conversation condensée que j'ai eu avec _Perplexity_. Celle-ci m'offre l'option de convertir les idées échangées sous forme de fichier `Markdown`. Elle fait suite à l'implémentation de FastAPI et de la politique CORS, discuté dans la [dernière publication]({{< relref "/posts/conception_projet/configuration-api" >}}).
 
 ## Conversation avec l'IA
 
@@ -124,4 +124,4 @@ Un défi que je rencontre régulièrement lorsque je travaille avec l'IA est qu'
 
 Dorénavant, je devrai prendre mon temps davantage pour compenser avec la rapidité de l'IA lors des prochanes étapes.
 
-[Retour](https://alexclouts.github.io/betterself/posts/)
+[Retour]({{< relref "/posts" >}})

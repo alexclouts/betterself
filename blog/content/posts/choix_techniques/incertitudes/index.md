@@ -49,4 +49,4 @@ Ces incertitudes seront répondues au fur et à mesure que les premières foncti
 
 Certaines décisions sont difficiles à prendre avant d'avoir développé les premières fonctionnalités. Les premiers prototypes devraient permettre de valider plusieurs hypothèses décrites ci-haut. Je prévois de revoir progressivement ces choix au fur et à mesure que j'aurai implémenté l'authentification, la recherche d'aliments, l'enregistrement des consommations et le tableau de bord au sein du système.
 
-[Retour](https://alexclouts.github.io/betterself/posts/)
+[Retour]({{< relref "/posts" >}})

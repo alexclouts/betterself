@@ -86,4 +86,4 @@ En bref, je vais commencer avec une authentification par courriel et mot de pass
 
 L’objectif est de garder une solution compréhensible et maintenable, tout en appliquant dès le départ les bases importantes de la sécurité.
 
-[Retour](https://alexclouts.github.io/betterself/posts/)
+[Retour]({{< relref "/posts" >}})

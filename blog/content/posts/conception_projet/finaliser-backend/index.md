@@ -302,4 +302,4 @@ Voilà pour cette partie du projet. Vous pouvez consulter la [Vidéo 4: Processu
 
 Les prochains articles s'attarderont à la suite du développement côté _frontend_. Nous aborderons la configuration de **Axios** comme service d'API et la synchronisation des endpoints entre le backend et le frontend avec OpenAPI grâce à des fichiers générés par Orval grâce au script `api:sync`.
 
-[Retour](https://alexclouts.github.io/betterself/posts/)
+[Retour]({{< relref "/posts" >}})

@@ -87,4 +87,4 @@ Il faut que je fasse attention à ne pas utiliser `allow_origins=["*"]` avec `al
 
 Après avoir apporté les modifications à mon projet, je reçois finalement un réponse `Backend: ok`.
 
-[Retour](https://alexclouts.github.io/betterself/posts/)
+[Retour]({{< relref "/posts" >}})

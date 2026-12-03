@@ -20,7 +20,7 @@ width="500">}}
 
 # Développer les tables SQLAlchemy
 
-Cet article porte sur les apprentissages et les défis que j'ai rencontré lors de la conception des tables de ma base de données. Au total, 9 tables ont été construites et chacune d'elle respecte la même architecture globale. Elle est décrite dans la dernière [publication](https://alexclouts.github.io/betterself/posts/conception_projet/principes-dry-kiss/).
+Cet article porte sur les apprentissages et les défis que j'ai rencontré lors de la conception des tables de ma base de données. Au total, 9 tables ont été construites et chacune d'elle respecte la même architecture globale. Elle est décrite dans la dernière [publication]({{< relref "/posts/conception_projet/principes-dry-kiss" >}}).
 
 J'aborderai ici **3 sujets** qui ont suscité une réflexion inattendue lors du développement. J'aborderai la façon de faire que j'ai adopté pour gérer les fonctions dupliquées entre plusieurs services, l'ajout de la librairie `jscpd` pour m'aider à détecter le code _copier/coller_ entre mes fichiers, ainsi que la découverte des relations (`relationship`) inter-modèles et mes considérations en matière de sécurité.
 
@@ -191,4 +191,4 @@ Cela garantit l’isolation des données, la suppression en cascade et la possib
 Plus le projet avance, plus je réalise qu'il n'existe pas **une seule manière cohérente** de développer une application.
 La plupart des questions que je me pose relève du _cas par cas_ qui dépendent de l'envergure du projet et de son développement futur. Je crois que l'implémentation actuelle est bien adapté à mes besoins pour le MVP.
 
-[Retour](https://alexclouts.github.io/betterself/posts/)
+[Retour]({{< relref "/posts" >}})
