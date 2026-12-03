@@ -2,7 +2,7 @@
 title: "Intégrer OpenFoodFacts"
 header: ""
 date: 2026-11-22T20:04:00.000Z
-description: "Comment j'ai surmonté les limites de l'API OpenFoodFacts et optimisation du processus pour rechercher des aliments."
+description: "Comment j'ai surmonté les limites de l'API OpenFoodFacts et optimisé le processus de recherche des aliments."
 tags:
   - IA
   - Frontend
