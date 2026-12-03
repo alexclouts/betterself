@@ -11,7 +11,7 @@ tags:
   - Cache
   - IA
 categories:
-  - Conception du projet
+  - Développement
 ---
 
 {{< img

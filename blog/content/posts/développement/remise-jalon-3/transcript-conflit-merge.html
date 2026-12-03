@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code transcript - conflit de merge (extrait)</title>
+    <style>
+:root { --bg-color: #f5f5f5; --card-bg: #ffffff; --user-bg: #e3f2fd; --user-border: #1976d2; --assistant-bg: #f5f5f5; --assistant-border: #9e9e9e; --thinking-bg: #fff8e1; --thinking-border: #ffc107; --thinking-text: #666; --tool-bg: #f3e5f5; --tool-border: #9c27b0; --tool-result-bg: #e8f5e9; --tool-error-bg: #ffebee; --text-color: #212121; --text-muted: #757575; --code-bg: #263238; --code-text: #aed581; }
+* { box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-color); color: var(--text-color); margin: 0; padding: 16px; line-height: 1.6; }
+.container { max-width: 800px; margin: 0 auto; }
+h1 { font-size: 1.5rem; margin-bottom: 24px; padding-bottom: 8px; border-bottom: 2px solid var(--user-border); }
+.header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 2px solid var(--user-border); padding-bottom: 8px; margin-bottom: 24px; }
+.header-row h1 { border-bottom: none; padding-bottom: 0; margin-bottom: 0; flex: 1; min-width: 200px; }
+.message { margin-bottom: 16px; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.message.user { background: var(--user-bg); border-left: 4px solid var(--user-border); }
+.message.assistant { background: var(--card-bg); border-left: 4px solid var(--assistant-border); }
+.message.tool-reply { background: #fff8e1; border-left: 4px solid #ff9800; }
+.tool-reply .role-label { color: #e65100; }
+.tool-reply .tool-result { background: transparent; padding: 0; margin: 0; }
+.tool-reply .tool-result .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, #fff8e1); }
+.message-header { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; background: rgba(0,0,0,0.03); font-size: 0.85rem; }
+.role-label { font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.user .role-label { color: var(--user-border); }
+time { color: var(--text-muted); font-size: 0.8rem; }
+.timestamp-link { color: inherit; text-decoration: none; }
+.timestamp-link:hover { text-decoration: underline; }
+.message:target { animation: highlight 2s ease-out; }
+@keyframes highlight { 0% { background-color: rgba(25, 118, 210, 0.2); } 100% { background-color: transparent; } }
+.message-content { padding: 16px; }
+.message-content p { margin: 0 0 12px 0; }
+.message-content p:last-child { margin-bottom: 0; }
+.thinking { background: var(--thinking-bg); border: 1px solid var(--thinking-border); border-radius: 8px; padding: 12px; margin: 12px 0; font-size: 0.9rem; color: var(--thinking-text); }
+.thinking-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: #f57c00; margin-bottom: 8px; }
+.thinking p { margin: 8px 0; }
+.assistant-text { margin: 8px 0; }
+.tool-use { background: var(--tool-bg); border: 1px solid var(--tool-border); border-radius: 8px; padding: 12px; margin: 12px 0; }
+.tool-header { font-weight: 600; color: var(--tool-border); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.tool-icon { font-size: 1.1rem; }
+.tool-description { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 8px; font-style: italic; }
+.tool-result { background: var(--tool-result-bg); border-radius: 8px; padding: 12px; margin: 12px 0; }
+.tool-result.tool-error { background: var(--tool-error-bg); }
+.file-tool { border-radius: 8px; padding: 12px; margin: 12px 0; }
+.write-tool { background: linear-gradient(135deg, #e3f2fd 0%, #e8f5e9 100%); border: 1px solid #4caf50; }
+.edit-tool { background: linear-gradient(135deg, #fff3e0 0%, #fce4ec 100%); border: 1px solid #ff9800; }
+.file-tool-header { font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; font-size: 0.95rem; }
+.write-header { color: #2e7d32; }
+.edit-header { color: #e65100; }
+.file-tool-icon { font-size: 1rem; }
+.file-tool-path { font-family: monospace; background: rgba(0,0,0,0.08); padding: 2px 8px; border-radius: 4px; }
+.file-tool-fullpath { font-family: monospace; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; word-break: break-all; }
+.file-content { margin: 0; }
+.edit-section { display: flex; margin: 4px 0; border-radius: 4px; overflow: hidden; }
+.edit-label { padding: 8px 12px; font-weight: bold; font-family: monospace; display: flex; align-items: flex-start; }
+.edit-old { background: #fce4ec; }
+.edit-old .edit-label { color: #b71c1c; background: #f8bbd9; }
+.edit-old .edit-content { color: #880e4f; }
+.edit-new { background: #e8f5e9; }
+.edit-new .edit-label { color: #1b5e20; background: #a5d6a7; }
+.edit-new .edit-content { color: #1b5e20; }
+.edit-content { margin: 0; flex: 1; background: transparent; font-size: 0.85rem; }
+.edit-replace-all { font-size: 0.75rem; font-weight: normal; color: var(--text-muted); }
+.write-tool .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, #e6f4ea); }
+.edit-tool .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, #fff0e5); }
+.todo-list { background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%); border: 1px solid #81c784; border-radius: 8px; padding: 12px; margin: 12px 0; }
+.todo-header { font-weight: 600; color: #2e7d32; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; font-size: 0.95rem; }
+.todo-items { list-style: none; margin: 0; padding: 0; }
+.todo-item { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 0.9rem; }
+.todo-item:last-child { border-bottom: none; }
+.todo-icon { flex-shrink: 0; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 50%; }
+.todo-completed .todo-icon { color: #2e7d32; background: rgba(46, 125, 50, 0.15); }
+.todo-completed .todo-content { color: #558b2f; text-decoration: line-through; }
+.todo-in-progress .todo-icon { color: #f57c00; background: rgba(245, 124, 0, 0.15); }
+.todo-in-progress .todo-content { color: #e65100; font-weight: 500; }
+.todo-pending .todo-icon { color: #757575; background: rgba(0,0,0,0.05); }
+.todo-pending .todo-content { color: #616161; }
+pre { background: var(--code-bg); color: var(--code-text); padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 0.85rem; line-height: 1.5; margin: 8px 0; white-space: pre-wrap; word-wrap: break-word; }
+pre.json { color: #e0e0e0; }
+code { background: rgba(0,0,0,0.08); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+pre code { background: none; padding: 0; }
+.user-content { margin: 0; }
+.truncatable { position: relative; }
+.truncatable.truncated .truncatable-content { max-height: 200px; overflow: hidden; }
+.truncatable.truncated::after { content: ''; position: absolute; bottom: 32px; left: 0; right: 0; height: 60px; background: linear-gradient(to bottom, transparent, var(--card-bg)); pointer-events: none; }
+.message.user .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, var(--user-bg)); }
+.message.tool-reply .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, #fff8e1); }
+.tool-use .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, var(--tool-bg)); }
+.tool-result .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, var(--tool-result-bg)); }
+.expand-btn { display: none; width: 100%; padding: 8px 16px; margin-top: 4px; background: rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.1); border-radius: 6px; cursor: pointer; font-size: 0.85rem; color: var(--text-muted); }
+.expand-btn:hover { background: rgba(0,0,0,0.1); }
+.truncatable.truncated .expand-btn, .truncatable.expanded .expand-btn { display: block; }
+.pagination { display: flex; justify-content: center; gap: 8px; margin: 24px 0; flex-wrap: wrap; }
+.pagination a, .pagination span { padding: 5px 10px; border-radius: 6px; text-decoration: none; font-size: 0.85rem; }
+.pagination a { background: var(--card-bg); color: var(--user-border); border: 1px solid var(--user-border); }
+.pagination a:hover { background: var(--user-bg); }
+.pagination .current { background: var(--user-border); color: white; }
+.pagination .disabled { color: var(--text-muted); border: 1px solid #ddd; }
+.pagination .index-link { background: var(--user-border); color: white; }
+details.continuation { margin-bottom: 16px; }
+details.continuation summary { cursor: pointer; padding: 12px 16px; background: var(--user-bg); border-left: 4px solid var(--user-border); border-radius: 12px; font-weight: 500; color: var(--text-muted); }
+details.continuation summary:hover { background: rgba(25, 118, 210, 0.15); }
+details.continuation[open] summary { border-radius: 12px 12px 0 0; margin-bottom: 0; }
+.index-item { margin-bottom: 16px; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); background: var(--user-bg); border-left: 4px solid var(--user-border); }
+.index-item a { display: block; text-decoration: none; color: inherit; }
+.index-item a:hover { background: rgba(25, 118, 210, 0.1); }
+.index-item-header { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; background: rgba(0,0,0,0.03); font-size: 0.85rem; }
+.index-item-number { font-weight: 600; color: var(--user-border); }
+.index-item-content { padding: 16px; }
+.index-item-stats { padding: 8px 16px 12px 32px; font-size: 0.85rem; color: var(--text-muted); border-top: 1px solid rgba(0,0,0,0.06); }
+.index-item-commit { margin-top: 6px; padding: 4px 8px; background: #fff3e0; border-radius: 4px; font-size: 0.85rem; color: #e65100; }
+.index-item-commit code { background: rgba(0,0,0,0.08); padding: 1px 4px; border-radius: 3px; font-size: 0.8rem; margin-right: 6px; }
+.commit-card { margin: 8px 0; padding: 10px 14px; background: #fff3e0; border-left: 4px solid #ff9800; border-radius: 6px; }
+.commit-card a { text-decoration: none; color: #5d4037; display: block; }
+.commit-card a:hover { color: #e65100; }
+.commit-card-hash { font-family: monospace; color: #e65100; font-weight: 600; margin-right: 8px; }
+.index-commit { margin-bottom: 12px; padding: 10px 16px; background: #fff3e0; border-left: 4px solid #ff9800; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+.index-commit a { display: block; text-decoration: none; color: inherit; }
+.index-commit a:hover { background: rgba(255, 152, 0, 0.1); margin: -10px -16px; padding: 10px 16px; border-radius: 8px; }
+.index-commit-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; margin-bottom: 4px; }
+.index-commit-hash { font-family: monospace; color: #e65100; font-weight: 600; }
+.index-commit-msg { color: #5d4037; }
+.index-item-long-text { margin-top: 8px; padding: 12px; background: var(--card-bg); border-radius: 8px; border-left: 3px solid var(--assistant-border); }
+.index-item-long-text .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, var(--card-bg)); }
+.index-item-long-text-content { color: var(--text-color); }
+#search-box { display: none; align-items: center; gap: 8px; }
+#search-box input { padding: 6px 12px; border: 1px solid var(--assistant-border); border-radius: 6px; font-size: 16px; width: 180px; }
+#search-box button, #modal-search-btn, #modal-close-btn { background: var(--user-border); color: white; border: none; border-radius: 6px; padding: 6px 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+#search-box button:hover, #modal-search-btn:hover { background: #1565c0; }
+#modal-close-btn { background: var(--text-muted); margin-left: 8px; }
+#modal-close-btn:hover { background: #616161; }
+#search-modal[open] { border: none; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,0.2); padding: 0; width: 90vw; max-width: 900px; height: 80vh; max-height: 80vh; display: flex; flex-direction: column; }
+#search-modal::backdrop { background: rgba(0,0,0,0.5); }
+.search-modal-header { display: flex; align-items: center; gap: 8px; padding: 16px; border-bottom: 1px solid var(--assistant-border); background: var(--bg-color); border-radius: 12px 12px 0 0; }
+.search-modal-header input { flex: 1; padding: 8px 12px; border: 1px solid var(--assistant-border); border-radius: 6px; font-size: 16px; }
+#search-status { padding: 8px 16px; font-size: 0.85rem; color: var(--text-muted); border-bottom: 1px solid rgba(0,0,0,0.06); }
+#search-results { flex: 1; overflow-y: auto; padding: 16px; }
+.search-result { margin-bottom: 16px; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.search-result a { display: block; text-decoration: none; color: inherit; }
+.search-result a:hover { background: rgba(25, 118, 210, 0.05); }
+.search-result-page { padding: 6px 12px; background: rgba(0,0,0,0.03); font-size: 0.8rem; color: var(--text-muted); border-bottom: 1px solid rgba(0,0,0,0.06); }
+.search-result-content { padding: 12px; }
+.search-result mark { background: #fff59d; padding: 1px 2px; border-radius: 2px; }
+@media (max-width: 600px) { body { padding: 8px; } .message, .index-item { border-radius: 8px; } .message-content, .index-item-content { padding: 12px; } pre { font-size: 0.8rem; padding: 8px; } #search-box input { width: 120px; } #search-modal[open] { width: 95vw; height: 90vh; } }
+</style>
+<style>
+body{font-size:13px;line-height:1.4}
+.container{max-width:860px;padding:8px}
+.message{margin-bottom:8px}
+.message-content{padding:8px 12px}
+.message-content p,.message-content ul{margin:4px 0}
+pre{padding:6px 10px;margin:4px 0}
+h1{font-size:1.3rem;margin:4px 0}
+h2{font-size:1.05rem;margin:14px 0 6px}
+li.surligne{background:#fff3b0;border-radius:3px}
+li.surligne::after{content:" ← inconvénient 4";font-weight:bold;color:#9a6700}
+</style>
+</head>
+<body>
+    <div class="container">
+<h1>Claude Code transcript — migration PostgreSQL, conflit de merge et CI (extrait)</h1>
+<p><em>Extrait de la session du 28-29 novembre 2026. La partie 1 montre la discussion qui a mené à la migration du catalogue; la partie 2, les problèmes qui ont suivi. Seuls les messages de l'utilisateur et les réponses finales de Claude sont conservés; les appels d'outils et les étapes intermédiaires ont été retirés.</em></p>
+<h2>Partie 1 — Migrer le catalogue Open Food Facts vers PostgreSQL</h2>
+<div class="message user" id="msg-2026-11-28T19-21-03-403Z"><div class="message-header"><span class="role-label">User</span><a href="#msg-2026-11-28T19-21-03-403Z" class="timestamp-link"><time datetime="2026-11-28T19:21:03.403Z" data-timestamp="2026-11-28T19:21:03.403Z">2026-11-28T19:21:03.403Z</time></a></div><div class="message-content">
+<div class="user-content"><p>Aide-moi à concevoir une ADR pour le choix de la base de données PostgreSQL. Une des décisions concerne aussi la comptabilité avec OpenFoodFacts.</p></div></div></div>
+<div class="message assistant" id="msg-2026-11-28T19-21-48-790Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-11-28T19-21-48-790Z" class="timestamp-link"><time datetime="2026-11-28T19:21:48.790Z" data-timestamp="2026-11-28T19:21:48.790Z">2026-11-28T19:21:48.790Z</time></a></div><div class="message-content">
+<div class="assistant-text"><p>Voici le plan pour <code>docs/adr/postgresql-database/index.md</code>. Ce dossier ne contient encore aucun fichier.</p>
+<p>Avant de le lire, un écart à régler. Ton article <code>openfoodfacts</code> dit que la migration vers PostgreSQL a été faite pour <strong>pg_trgm</strong> et <strong>COPY</strong>. Mais le code n'utilise ni l'un ni l'autre. Le catalogue OpenFoodFacts est un fichier <strong>SQLite séparé, en lecture seule</strong> (<code>off.sqlite</code>), construit avec DuckDB par <code>scripts/build_catalog.py</code> et lu par <code>repos/off_catalog_repo.py</code>. Un produit n'entre dans la table <code>foods</code> de PostgreSQL qu'au moment où il est importé, une seule fois grâce à l'index partiel <code>uq_foods_open_food_facts_reference</code>. L'ADR doit décrire ce qui est en place. Le plan ci-dessous en tient compte.</p>
+<hr />
+<h1>ADR: Choix d'une base de données PostgreSQL</h1>
+<h2>Contexte</h2>
+<ul>
+<li><strong>Données de l'application :</strong> comptes, profils, mesures, objectifs, aliments, recettes, consommations et jetons de vérification. Ces données sont relationnelles, avec beaucoup de clés étrangères et de contraintes métier.</li>
+<li><strong>Point de départ :</strong> SQLite pour le MVP. L'intégration d'OpenFoodFacts a avancé la migration.</li>
+<li><strong>Limite d'OpenFoodFacts :</strong> son API est limitée à 10 requêtes/min par adresse IP. Tous les utilisateurs partagent l'IP du serveur, donc on ne peut pas l'interroger en direct. La documentation recommande de télécharger l'export.</li>
+<li><strong>L'export est très volumineux.</strong> Il faut le filtrer (produits vendus au Canada, valeurs nutritives complètes et plausibles) puis le mettre à jour régulièrement, à terme par un cronjob sur le Raspberry Pi.</li>
+<li><strong>Sous-question :</strong> où vivent les données OpenFoodFacts par rapport aux données des utilisateurs ?</li>
+</ul>
+<h2>Options considérées</h2>
+<p><strong>Base principale</strong>
+- SQLite (le choix initial)
+- PostgreSQL
+- MySQL / MariaDB
+- MongoDB (NoSQL)</p>
+<p><strong>Catalogue OpenFoodFacts</strong>
+- Appel direct à l'API OpenFoodFacts
+- Import complet du catalogue dans PostgreSQL
+- <strong>Catalogue local en lecture seule (<code>off.sqlite</code>), avec import dans PostgreSQL au besoin</strong></p>
+<h2>Décision</h2>
+<ol>
+<li><strong>PostgreSQL 17</strong> est la base principale, en développement, en test et en production. On y accède par SQLAlchemy et <code>psycopg</code>, les migrations passent par Alembic, et Docker Compose fournit la base en local.</li>
+<li><strong>Le catalogue OpenFoodFacts reste à part.</strong> DuckDB filtre l'export CSV et produit un fichier SQLite ouvert en lecture seule (<code>mode=ro</code>). Quand un utilisateur choisit un produit, celui-ci est copié dans <code>foods</code> avec <code>source = 'open_food_facts'</code> et son code dans <code>external_reference_id</code>.</li>
+</ol>
+<h2>Avantages</h2>
+<ol>
+<li><strong>Intégrité des données.</strong> Les contraintes <code>CHECK</code>, les clés étrangères avec <code>ON DELETE CASCADE</code> et les types <code>ENUM</code> et <code>UUID</code> natifs sont tous vérifiés par le moteur.</li>
+<li><strong>Index partiels.</strong> On peut garantir un seul objectif actif par utilisateur (<code>valid_until IS NULL</code>) et un seul import par produit OpenFoodFacts. SQLite en offre aussi, mais avec moins de garanties sur les types et les longueurs.</li>
+<li><strong>Accès concurrent.</strong> PostgreSQL gère plusieurs utilisateurs à la fois, avec verrouillage de lignes (<code>SELECT … FOR UPDATE</code> dans <code>resend</code>). SQLite verrouille toute la base pendant une écriture.</li>
+<li><strong>Tests fidèles.</strong> La base <code>betterself_test</code> utilise le même moteur qu'en production, avec une transaction annulée à la fin de chaque test (<code>conftest.py</code>).</li>
+<li><strong>Catalogue découplé.</strong> Le fichier peut être remplacé à chaud, sans redémarrer l'application, puisqu'il est rouvert à chaque requête. Un mauvais export ne remplace pas l'ancien (<code>MIN_PRODUCTS</code>), et le catalogue ne gonfle ni les sauvegardes ni les migrations de la base principale.</li>
+<li><strong>Aucune dépendance à l'API externe.</strong> Ni limite de requêtes ni panne d'OpenFoodFacts ne touchent la recherche, qui peut se faire au fil de la frappe.</li>
+<li><strong>Historique stable.</strong> Un aliment importé est figé dans <code>foods</code>. Une correction ultérieure d'OpenFoodFacts ne modifie donc pas les consommations passées.</li>
+<li><strong>Écosystème.</strong> PostgreSQL est open source, très répandu et disponible chez la plupart des hébergeurs. Il offre une marge d'évolution (pg_trgm, recherche plein texte, JSONB) si le besoin apparaît.</li>
+</ol>
+<h2>Inconvénients</h2>
+<ol>
+<li><strong>Infrastructure.</strong> Il faut un serveur, Docker en local, un service PostgreSQL dans la CI et des sauvegardes. SQLite n'était qu'un fichier.</li>
+<li><strong>Migration.</strong> L'historique Alembic de SQLite a été remplacé par un nouveau schéma initial.</li>
+<li><strong>Deux technologies de stockage.</strong> PostgreSQL et SQLite (plus DuckDB pour la construction) donnent deux chemins de code et deux modes de panne, d'où <code>CatalogUnavailable</code>.</li>
+<li><strong>Recherche répartie sur deux bases.</strong> Il faut fusionner les résultats de <code>foods</code> et du catalogue, et éviter les doublons (<code>imported_codes</code>). Le classement se fait en Python (<code>name_rank</code>) plutôt qu'en SQL.</li>
+<li><strong>Accents.</strong> La normalisation des accents est faite à la main avec <code>translate</code> (<code>folded_column</code>), plutôt qu'avec l'extension <code>unaccent</code>.</li>
+<li><strong>Fraîcheur du catalogue.</strong> Les données ne sont pas plus récentes que le dernier export, et le cronjob reste à mettre en place.</li>
+</ol>
+<h2>Alternatives rejetées</h2>
+<ul>
+<li><strong>SQLite comme base principale :</strong> concurrence limitée, typage permissif, et des écarts de comportement avec la production.</li>
+<li><strong>MySQL / MariaDB :</strong> pas d'index partiels, et moins de types riches et de contraintes. Rien ne justifiait de l'adopter plutôt que PostgreSQL.</li>
+<li><strong>MongoDB :</strong> le modèle est fortement relationnel (utilisateur → consommations → aliments → recettes). Un schéma flexible n'apporte rien ici et affaiblit l'intégrité.</li>
+<li><strong>API OpenFoodFacts en direct :</strong> la limite de 10 requêtes/min par IP, partagée par tous les utilisateurs, rend la recherche au fil de la frappe impossible, et la documentation la déconseille explicitement.</li>
+<li><strong>Catalogue complet dans PostgreSQL</strong> (l'idée initiale avec COPY et pg_trgm) : une base principale très lourde, des imports massifs à chaque mise à jour, et des données que la plupart des utilisateurs ne consulteront jamais. Le fichier séparé est plus simple à reconstruire et à remplacer.</li>
+</ul>
+<h2>Conclusion</h2>
+<p>PostgreSQL assure l'intégrité et la concurrence des données des utilisateurs, avec le même moteur partout. OpenFoodFacts est traité comme une source de référence externe, en lecture seule, et ses produits ne sont copiés dans PostgreSQL qu'au moment où on les utilise. Les deux restent compatibles, sans que le volume du catalogue pèse sur la base principale. pg_trgm reste une piste future si la recherche dans <code>foods</code> devient trop lente.</p>
+<hr />
+<p>Il faudra trancher sur pg_trgm et COPY : soit tu corriges l'article de blog, soit tu présentes l'idée dans l'ADR comme une option envisagée puis abandonnée, comme je l'ai fait ci-dessus. Je peux aussi rédiger la version complète dans le fichier.</p></div></div></div>
+<div class="message user" id="msg-2026-11-28T19-53-03-862Z"><div class="message-header"><span class="role-label">User</span><a href="#msg-2026-11-28T19-53-03-862Z" class="timestamp-link"><time datetime="2026-11-28T19:53:03.862Z" data-timestamp="2026-11-28T19:53:03.862Z">2026-11-28T19:53:03.862Z</time></a></div><div class="message-content">
+<div class="user-content"><p>Ok, mais pourquoi le changement de SQLite vers PostgreSQL était-il nécessaire?</p></div></div></div>
+<div class="message assistant" id="msg-2026-11-28T19-53-27-795Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-11-28T19-53-27-795Z" class="timestamp-link"><time datetime="2026-11-28T19:53:27.795Z" data-timestamp="2026-11-28T19:53:27.795Z">2026-11-28T19:53:27.795Z</time></a></div><div class="message-content">
+<div class="assistant-text"><p>En toute honnêteté : vu la façon dont le code a fini par être écrit, la migration n'était <strong>pas nécessaire pour OpenFoodFacts</strong>. Elle se défend par contre pour d'autres raisons.</p>
+<h2>La raison d'origine ne tient plus</h2>
+<p>Ton article dit que la migration a été avancée parce que <strong>COPY</strong> et <strong>pg_trgm</strong> devaient servir à importer le catalogue dans la base principale et à y faire la recherche. Ce plan a été abandonné. Le catalogue est maintenant un fichier SQLite à part, et la recherche se classe en Python (<code>name_rank</code>). Ce qui a déclenché la migration n'existe donc plus dans le code.</p>
+<h2>Les raisons qui tiennent encore</h2>
+<ol>
+<li><strong>Application multi-utilisateurs en production.</strong> SQLite n'accepte qu'une seule écriture à la fois pour toute la base. PostgreSQL gère des écritures simultanées et verrouille ligne par ligne. Sois prudent avec cet argument : au volume de BetterSelf, SQLite en mode WAL suffirait probablement. C'est surtout de la marge pour l'avenir.</li>
+<li><strong>Les dates avec fuseau horaire.</strong> SQLite n'a pas de vrai type date : il stocke du texte et rend des dates sans fuseau. Des comparaisons comme <code>record.expires_at &lt;= now</code> dans <code>email_verification_service.py</code>, où <code>now</code> a un fuseau, lèveraient alors une erreur <code>TypeError</code>. Il faudrait les contourner partout.</li>
+<li><strong>Des contraintes réellement appliquées.</strong> SQLite ignore les longueurs comme <code>String(64)</code> et <code>String(255)</code>, et il est permissif sur les types. PostgreSQL les vérifie. Les vrais types <code>ENUM</code> et <code>UUID</code> passent aussi par le moteur plutôt que par l'application.</li>
+<li><strong>Le verrou <code>FOR UPDATE</code>.</strong> <code>resend</code> utilise <code>get_by_email_for_update</code> pour empêcher deux renvois simultanés. Avec SQLite, SQLAlchemy retire simplement ce <code>FOR UPDATE</code>, sans erreur, et la protection repose alors sur le verrou global de la base.</li>
+<li><strong>Des tests fidèles à la production.</strong> C'est l'argument donné dans <code>conftest.py</code>. Si la production tourne sous PostgreSQL, les tests doivent tourner sous PostgreSQL.</li>
+<li><strong>L'hébergement.</strong> Un serveur PostgreSQL géré est la norme. SQLite demande un disque persistant et une seule instance du backend.</li>
+</ol>
+<p>Attention : une partie du code dépend aujourd'hui de PostgreSQL, par exemple <code>func.translate</code> dans <code>folded_column</code>, qui n'existe pas sous SQLite. C'est une conséquence de la migration, pas une justification. Ne l'utilise pas comme argument.</p>
+<h2>Pour l'ADR</h2>
+<p>Un ADR doit rapporter le raisonnement réel. Je te suggère de l'écrire en trois temps dans le Contexte :</p>
+<ul>
+<li><strong>Prévu dès le départ :</strong> tu comptais déjà passer à PostgreSQL avant la mise en production.</li>
+<li><strong>Avancé par OpenFoodFacts :</strong> le plan initial était d'importer le catalogue avec COPY et pg_trgm.</li>
+<li><strong>Le plan a changé :</strong> le catalogue est devenu un fichier séparé, et la décision est maintenue pour les raisons 1 à 5.</li>
+</ul>
+<p>Dans la section « Alternatives rejetées », ajoute « Rester sous SQLite » de façon honnête : c'était viable pour le MVP, mais les raisons 2 à 5 auraient demandé des contournements.</p></div></div></div>
+<div class="message user" id="msg-2026-11-28T20-32-42-370Z"><div class="message-header"><span class="role-label">User</span><a href="#msg-2026-11-28T20-32-42-370Z" class="timestamp-link"><time datetime="2026-11-28T20:32:42.370Z" data-timestamp="2026-11-28T20:32:42.370Z">2026-11-28T20:32:42.370Z</time></a></div><div class="message-content">
+<div class="user-content"><p>L'inconvénient 4 ne pourrait pas être réglé en adaptant les données de OFF avec PostgreSQL plutôt que SQLite?</p></div></div></div>
+<div class="message assistant" id="msg-2026-11-28T20-33-21-474Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-11-28T20-33-21-474Z" class="timestamp-link"><time datetime="2026-11-28T20:33:21.474Z" data-timestamp="2026-11-28T20:33:21.474Z">2026-11-28T20:33:21.474Z</time></a></div><div class="message-content">
+<div class="assistant-text"><p>Oui, en grande partie. Et le catalogue est petit : environ <strong>21 Mo</strong> une fois filtré sur le Canada (j'ai trouvé un <code>off.sqlite</code> de cette taille dans un ancien scratchpad). Le volume n'est donc pas un obstacle à le mettre dans PostgreSQL.</p>
+<h2>Ce qui serait réglé</h2>
+<p>Dans une table <code>off_products</code> de PostgreSQL, à côté de <code>foods</code> :</p>
+<ul>
+<li><strong>Une seule requête</strong> remplacerait les deux recherches faites aujourd'hui dans <code>food_search_service.py</code>, celle du catalogue et celle de <code>search_with_history</code>. Le code réunirait ensuite les deux tables avec un <code>UNION</code>.</li>
+<li><strong>Les doublons</strong> seraient écartés en SQL avec un <code>NOT EXISTS (… foods.external_reference_id = p.code)</code>, plutôt qu'en Python avec <code>imported_codes</code>.</li>
+<li><strong>Tout le classement serait en SQL</strong>, avec <code>ORDER BY</code> et <code>LIMIT</code> sur l'ensemble des résultats. Aujourd'hui, le tri final se fait en Python, après avoir récupéré <code>limit</code> résultats de chaque côté.</li>
+<li><strong>Un seul mode de panne.</strong> <code>CatalogUnavailable</code> disparaîtrait, comme le cas « catalogue absent ».</li>
+<li><strong>Une technologie de moins</strong> en production. SQLite ne servirait plus, mais DuckDB resterait utile pour construire le catalogue.</li>
+</ul>
+<p>Ça règlerait aussi l'inconvénient 3, et en partie le 5, puisque <code>unaccent</code> deviendrait utilisable partout.</p>
+<h2>Ce qu'il faudrait refaire</h2>
+<ol>
+<li><strong>Recherche plein texte.</strong> La table <code>products_fts</code> de SQLite (FTS5), avec ses préfixes <code>"mot"*</code>, serait remplacée par un <code>tsvector</code> avec un index GIN et des requêtes <code>to_tsquery('mot:*')</code>, ou par pg_trgm. <code>name_rank</code> est aujourd'hui une fonction Python enregistrée dans SQLite. Il faudrait la réécrire en SQL ou la remplacer par <code>ts_rank</code> ou <code>similarity</code>, ce qui changerait un peu l'ordre des résultats.</li>
+<li><strong>Mise à jour atomique du catalogue.</strong> Le script chargerait les données avec <code>COPY</code> dans une table temporaire <code>off_products_new</code>, puis ferait les deux <code>RENAME</code> dans une même transaction. C'est l'équivalent du remplacement du fichier <code>.tmp</code> actuel. C'est une technique standard, sans difficulté particulière.</li>
+<li><strong>Accès du Raspberry Pi.</strong> Aujourd'hui, le Pi pourrait simplement copier un fichier. Avec PostgreSQL, il lui faudrait une connexion réseau à la base de production et un rôle dédié, limité en écriture à <code>off_products</code>. Ça fait une surface d'attaque de plus à configurer.</li>
+<li><strong>Sauvegardes et migrations.</strong> Il faudrait exclure la table des sauvegardes (<code>pg_dump --exclude-table</code>), ou la placer dans un schéma <code>catalog</code> séparé. Elle devrait aussi rester hors des migrations Alembic, ou y être déclarée sans y mettre de données.</li>
+</ol>
+<h2>Pour l'ADR</h2>
+<p>Tu as deux façons honnêtes de le présenter :</p>
+<ul>
+<li><strong>Garder SQLite et assumer l'inconvénient 4.</strong> Les avantages sont un catalogue autonome, facile à reconstruire et à remplacer, et un Pi qui n'a pas besoin d'accéder à la base de production. Dans ce cas, ajoute « Catalogue dans PostgreSQL » aux alternatives, en notant que c'est une évolution possible.</li>
+<li><strong>Migrer le catalogue vers PostgreSQL.</strong> Ça redonne tout son sens à la migration : c'était exactement ta motivation d'origine (COPY, pg_trgm). La question de ton message précédent se règle d'elle-même, puisque PostgreSQL devient nécessaire pour OpenFoodFacts.</li>
+</ul>
+<p>Je pencherais pour la deuxième option. Le code de recherche serait plus simple, l'architecture plus cohérente avec ton article, et ce qu'il faut refaire (FTS et mise à jour atomique) est un chantier connu. Le seul vrai coût est l'accès du Pi à la base, à prévoir avec le cronjob. Si tu choisis cette voie, ce serait une branche à part, par exemple <code>feature/catalogue-postgresql</code>.</p></div></div></div>
+<div class="message user" id="msg-2026-11-28T20-36-49-068Z"><div class="message-header"><span class="role-label">User</span><a href="#msg-2026-11-28T20-36-49-068Z" class="timestamp-link"><time datetime="2026-11-28T20:36:49.068Z" data-timestamp="2026-11-28T20:36:49.068Z">2026-11-28T20:36:49.068Z</time></a></div><div class="message-content">
+<div class="user-content"><p>Ok, migrons le catalogue vers PostgreSQL</p></div></div></div>
+<div class="message assistant" id="msg-2026-11-28T20-50-38-035Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-11-28T20-50-38-035Z" class="timestamp-link"><time datetime="2026-11-28T20:50:38.035Z" data-timestamp="2026-11-28T20:50:38.035Z">2026-11-28T20:50:38.035Z</time></a></div><div class="message-content">
+<div class="assistant-text"><p>Le catalogue OpenFoodFacts est maintenant dans PostgreSQL, et la recherche passe par <strong>une seule requête SQL</strong> sur les aliments et le catalogue. Les 415 tests passent. J'ai aussi comparé l'ancienne et la nouvelle recherche sur un vrai catalogue de 112 657 produits : les 20 premiers résultats sont identiques sur les 14 requêtes testées. Le chargement prend 1,1 s et une recherche entre 6 et 35 ms.</p>
+<p>Je n'ai rien commité. Le travail est sur la nouvelle branche <code>feature/catalogue-postgresql</code>, partie de <code>main</code>.</p>
+<h2>Ce qui a changé</h2>
+<ul>
+<li><strong>Le catalogue :</strong> il vit dans un schéma PostgreSQL <code>catalog</code>, défini dans le nouveau fichier <code>models/catalog_models.py</code>. Il n'est pas géré par Alembic puisqu'il est reconstruit en entier à chaque mise à jour. Le script le construit dans un schéma temporaire, puis remplace l'ancien dans la même transaction : l'application ne voit jamais un catalogue à moitié chargé.</li>
+<li><strong>La recherche (<code>FoodRepository.search</code>) :</strong></li>
+<li>les doublons sont écartés en SQL, avec <code>NOT EXISTS</code> ;</li>
+<li>tout le classement est fait par PostgreSQL : historique en tête, puis pertinence, popularité et longueur du nom ;</li>
+<li>le service ne fait plus que construire les résultats ;</li>
+<li>la recherche par préfixe utilise <code>tsvector</code> avec un index GIN, à la place de FTS5.</li>
+<li><strong>Le script <code>build_catalog.py</code> :</strong> il charge les produits avec <code>COPY</code> dans la base de <code>DATABASE_URL</code>. Il retire les caractères NUL, que le vrai export contient et que PostgreSQL refuse, ainsi que les produits sans code-barres ou en double.</li>
+<li><strong>Ce qui a disparu :</strong> SQLite, le réglage <code>OFF_CATALOG_PATH</code> et la fonction Python <code>name_rank</code>.</li>
+<li><strong>Les tests :</strong> le catalogue de test est construit dans la transaction de chaque test, avec la même fonction que le script. Deux tests vérifient le remplacement du catalogue.</li>
+<li><strong>Le README :</strong> j'ai ajouté une section qui explique comment construire le catalogue.</li>
+</ul>
+<h2>Ce que tu dois savoir</h2>
+<ol>
+<li><strong>Ta base de développement n'a pas encore de catalogue.</strong> Il faut lancer <code>build_catalog</code> avec ton disque USB branché. D'ici là, la recherche se limite aux aliments déjà dans <code>foods</code>. La ligne <code>OFF_CATALOG_PATH</code> de ton <code>.env</code> est maintenant ignorée, tu peux l'enlever.</li>
+<li><strong>Fusion avec <code>feature/validation-courriel</code> :</strong> attends-toi à un petit conflit dans <code>tests/conftest.py</code>. Le fichier <code>.env.example</code> de cette branche mentionne aussi <code>OFF_CATALOG_PATH</code>, il faudra retirer cette ligne.</li>
+<li><strong>Le Raspberry Pi :</strong> comme le schéma est recréé à chaque mise à jour, le rôle de l'application doit recevoir ses droits de lecture après chaque construction. J'ai documenté la marche à suivre dans le README, mais je ne l'ai pas automatisée.</li>
+<li><strong>Pour ton ADR :</strong></li>
+<li>PostgreSQL est maintenant vraiment nécessaire pour OpenFoodFacts : <code>COPY</code>, <code>tsvector</code> avec un index GIN, et l'échange de schéma dans une transaction.</li>
+<li>Les inconvénients 3 (deux technologies de stockage) et 4 (recherche répartie sur deux bases) disparaissent.</li>
+<li>L'inconvénient 5 reste en partie : les accents des aliments de la base sont encore gérés avec <code>translate</code>.</li>
+</ol>
+<p>Veux-tu que je commite les fichiers de cette migration, sans tes modifications du blog, du frontend et des ADR ?</p></div></div></div>
+<h2>Partie 2 — Erreur Alembic, conflit de merge et CI</h2>
+<div class="message user" id="msg-2026-11-29T01-21-27-662Z"><div class="message-header"><span class="role-label">User</span><a href="#msg-2026-11-29T01-21-27-662Z" class="timestamp-link"><time datetime="2026-11-29T01:21:27.662Z" data-timestamp="2026-11-29T01:21:27.662Z">2026-11-29T01:21:27.662Z</time></a></div><div class="message-content">
+<div class="user-content"><p>
+Voici l'erreur que j'ai rencontrée en voulant exécuter la migration de Alembic :
+    <pasted_content id="70f2">
+ uv run alembic revision --autogenerate -m "openfoodfacts table migration"
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+ERROR [alembic.util.messaging] Can't locate revision identified by 'b4d8e2f6a913'
+  FAILED: Can't locate revision identified by 'b4d8e2f6a913'
+</pasted_content id="70f2"></p></div></div></div>
+<div class="message assistant" id="msg-2026-11-29T01-21-47-556Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-11-29T01-21-47-556Z" class="timestamp-link"><time datetime="2026-11-29T01:21:47.556Z" data-timestamp="2026-11-29T01:21:47.556Z">2026-11-29T01:21:47.556Z</time></a></div><div class="message-content">
+<div class="assistant-text"><p>Il n'y a rien à régler dans Alembic.</p>
+<p><strong>Pourquoi l'erreur.</strong> Ta base de développement est à la révision <code>b4d8e2f6a913</code> (<code>add_account_notice_sent_at</code>). Cette migration vient de la validation du courriel et se trouve dans <code>main</code> depuis le merge de la PR #44. Or <code>feature/catalogue-postgresql</code> a été créée avant ce merge, à partir de <code>97a58e4</code>. Le fichier de migration n'existe donc pas sur cette branche, et Alembic ne retrouve pas la révision enregistrée dans <code>alembic_version</code>.</p>
+<p><strong>Cette migration n'est pas nécessaire.</strong> Le catalogue Open Food Facts n'est volontairement pas géré par Alembic. Il vit dans le schéma <code>catalog</code>, avec son propre <code>MetaData</code> et non <code>Base.metadata</code>. C'est <code>build_catalog</code> qui le crée et le remplace en entier à chaque mise à jour. L'autogénération sortirait au mieux une révision vide. Pour construire le catalogue :</p>
+<pre><code>uv run python -m betterself.scripts.build_catalog &lt;dossier&gt;
+</code></pre>
+<p>Ce que j'ai écrit dans le README contient la commande exacte.</p>
+<p><strong>Pour faire disparaître l'erreur sur cette branche</strong>, intègre <code>main</code> :</p>
+<pre><code>git merge origin/main
+</code></pre>
+<p>Tu récupères ainsi la migration <code>b4d8e2f6a913</code>, et la PR #45 sera à jour par la même occasion. Je peux faire le merge et relancer les tests si tu veux.</p>
+<p>Si tu avais déjà lancé la commande, vérifie qu'aucun fichier de révision vide n'est apparu dans <code>backend/alembic/versions/</code>. Comme elle a échoué avant de générer quoi que ce soit, il ne devrait pas y en avoir.</p></div></div></div>
+<div class="message user" id="msg-2026-11-29T02-03-03-191Z"><div class="message-header"><span class="role-label">User</span><a href="#msg-2026-11-29T02-03-03-191Z" class="timestamp-link"><time datetime="2026-11-29T02:03:03.191Z" data-timestamp="2026-11-29T02:03:03.191Z">2026-11-29T02:03:03.191Z</time></a></div><div class="message-content">
+<div class="user-content"><p>Il y avait un conflit lors du merge. J'ai apporté un changement à un import et maintenant les tests ne passent plus dans le CI. Pourquoi?</p></div></div></div>
+<div class="message assistant" id="msg-2026-11-29T02-06-01-020Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-11-29T02-06-01-020Z" class="timestamp-link"><time datetime="2026-11-29T02:06:01.020Z" data-timestamp="2026-11-29T02:06:01.020Z">2026-11-29T02:06:01.020Z</time></a></div><div class="message-content">
+<div class="assistant-text"><p>Les tests passent à nouveau : 441 sur 441, avec ceux de la validation du courriel. La correction n'est ni commitée ni poussée.</p>
+<p><strong>Cause.</strong> Tu as fait le merge de <code>main</code> sur GitHub. Le conflit se trouvait dans <code>backend/tests/conftest.py</code>, sur deux imports :</p>
+<ul>
+<li>la branche ajoutait <code>from betterself.models.catalog_models import ...</code> ;</li>
+<li><code>main</code> ajoutait <code>from betterself.core.email import get_email_sender</code>.</li>
+</ul>
+<p>En résolvant le conflit, tu as gardé le premier et supprimé le second. Les deux sont nécessaires. Sans le second, les fixtures plantent avec <code>NameError: name 'get_email_sender' is not defined</code>, et c'est pour ça que le CI de la PR #45 échoue.</p>
+<p><strong>Correction.</strong> J'ai mis ta branche locale à jour avec le merge de GitHub (sans conflit), puis j'ai remis l'import manquant dans <code>conftest.py</code>.</p>
+<p><strong>Effets de bord du merge :</strong>
+- Ta branche contient maintenant la migration <code>b4d8e2f6a913</code>, et <code>alembic current</code> indique bien la version la plus récente. L'erreur Alembic du message précédent est donc réglée aussi.
+- Tes modifications non commitées (blogue, ADR, <code>WeightEstimateWarning.tsx</code>) sont toujours dans ton dossier de travail. Elles sont déjà commitées sur <code>docs/adr-et-blog</code>.</p>
+<p>Veux-tu que je commite et pousse la correction de <code>conftest.py</code> sur <code>feature/catalogue-postgresql</code> ? Le CI de la PR #45 devrait alors repasser.</p></div></div></div>
+<div class="message user" id="msg-2026-11-29T02-27-13-422Z"><div class="message-header"><span class="role-label">User</span><a href="#msg-2026-11-29T02-27-13-422Z" class="timestamp-link"><time datetime="2026-11-29T02:27:13.422Z" data-timestamp="2026-11-29T02:27:13.422Z">2026-11-29T02:27:13.422Z</time></a></div><div class="message-content">
+<div class="user-content"><p>Ça passe. À présent, je n'ai plus accès aux données d'OFF du tout quand je fais une recherche dans l'app.</p></div></div></div>
+<div class="message assistant" id="msg-2026-11-29T02-28-19-995Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-11-29T02-28-19-995Z" class="timestamp-link"><time datetime="2026-11-29T02:28:19.995Z" data-timestamp="2026-11-29T02:28:19.995Z">2026-11-29T02:28:19.995Z</time></a></div><div class="message-content">
+<div class="assistant-text"><p>Les produits Open Food Facts reviennent dans la recherche. Le catalogue n'avait jamais été construit dans ta base de développement : avant la migration il venait d'un fichier SQLite, et maintenant il doit être chargé dans PostgreSQL. Sans lui, la recherche ne voit que les aliments déjà dans la base, ce qui est le comportement prévu.</p>
+<p>J'ai lancé le chargement depuis ton export sur la clé USB :</p>
+<pre><code>uv run --group catalog python -m betterself.scripts.build_catalog &quot;/run/media/alex/USB Externe/openfoodfacts&quot;
+</code></pre>
+<ul>
+<li><strong>Résultat :</strong> 112 657 produits chargés en environ 30 secondes.</li>
+<li><strong>Vérification :</strong> une recherche « nutella » renvoie bien des produits du catalogue.</li>
+<li><strong>Unités :</strong> j'ai aussi lancé <code>refresh_food_units</code> ; tes 49 aliments déjà importés étaient à jour.</li>
+</ul>
+<p>Pas besoin de redémarrer l'application, la recherche utilise le catalogue dès maintenant.</p>
+<p>Il faudra relancer ce même script :
+- sur toute autre base (production, autre machine) ;
+- et à chaque nouvel export Open Food Facts.</p>
+<p>La procédure est dans le README, à la section « Catalogue Open Food Facts ».</p></div></div></div>
+</div>
+</body>
+</html>

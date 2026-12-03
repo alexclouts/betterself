@@ -2,15 +2,15 @@
 title: "Intégrer le Barcode Reader"
 header: ""
 date: 2026-11-27T21:12:00.000Z
-description: "Les enjeux liés à la mise en place et aux tests du lecteur de code-barres, et gestion des unités de mesures personnalisées aux aliments."
+description: "Les enjeux liés à la mise en place et aux tests du lecteur de code-barres et la gestion des unités de mesures personnalisées aux aliments."
 tags:
   - IA
-  - Code-barres
+  - Barcode
   - Mesures
   - Aliments
   -
 categories:
-  - Fondations
+  - Développement
 ---
 
 {{< img
@@ -23,7 +23,7 @@ width="500">}}
 
 L'article de cette semaine discute de la mise en place du lecteur de code-barres. Je présente les défis liés à la réalisation des tests sur un appareil mobile dans un environnement local. De plus, j'analyserai les limites de l'utilisation d'une base de données publique pour la gestion des données, surtout en ce qui concerne les unités de mesure non normalisés.
 
-Vous pouvez également consulté la [Vidéo 6: Lecteur de code barres et la fin qui approche](https://youtu.be/n5oUSrrmOo4) où je vous fait une courte démonstration du projet en cours.
+Vous pouvez également consulté la [Vidéo 6: Lecteur de code barres](https://youtu.be/n5oUSrrmOo4) où je vous fait une courte démonstration du projet en cours.
 
 ## Les tests
 

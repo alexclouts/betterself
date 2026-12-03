@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code transcript - bug des résultats mélangés (extrait)</title>
+    <style>
+:root { --bg-color: #f5f5f5; --card-bg: #ffffff; --user-bg: #e3f2fd; --user-border: #1976d2; --assistant-bg: #f5f5f5; --assistant-border: #9e9e9e; --thinking-bg: #fff8e1; --thinking-border: #ffc107; --thinking-text: #666; --tool-bg: #f3e5f5; --tool-border: #9c27b0; --tool-result-bg: #e8f5e9; --tool-error-bg: #ffebee; --text-color: #212121; --text-muted: #757575; --code-bg: #263238; --code-text: #aed581; }
+* { box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-color); color: var(--text-color); margin: 0; padding: 16px; line-height: 1.6; }
+.container { max-width: 800px; margin: 0 auto; }
+h1 { font-size: 1.5rem; margin-bottom: 24px; padding-bottom: 8px; border-bottom: 2px solid var(--user-border); }
+.header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 2px solid var(--user-border); padding-bottom: 8px; margin-bottom: 24px; }
+.header-row h1 { border-bottom: none; padding-bottom: 0; margin-bottom: 0; flex: 1; min-width: 200px; }
+.message { margin-bottom: 16px; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.message.user { background: var(--user-bg); border-left: 4px solid var(--user-border); }
+.message.assistant { background: var(--card-bg); border-left: 4px solid var(--assistant-border); }
+.message.tool-reply { background: #fff8e1; border-left: 4px solid #ff9800; }
+.tool-reply .role-label { color: #e65100; }
+.tool-reply .tool-result { background: transparent; padding: 0; margin: 0; }
+.tool-reply .tool-result .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, #fff8e1); }
+.message-header { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; background: rgba(0,0,0,0.03); font-size: 0.85rem; }
+.role-label { font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.user .role-label { color: var(--user-border); }
+time { color: var(--text-muted); font-size: 0.8rem; }
+.timestamp-link { color: inherit; text-decoration: none; }
+.timestamp-link:hover { text-decoration: underline; }
+.message:target { animation: highlight 2s ease-out; }
+@keyframes highlight { 0% { background-color: rgba(25, 118, 210, 0.2); } 100% { background-color: transparent; } }
+.message-content { padding: 16px; }
+.message-content p { margin: 0 0 12px 0; }
+.message-content p:last-child { margin-bottom: 0; }
+.thinking { background: var(--thinking-bg); border: 1px solid var(--thinking-border); border-radius: 8px; padding: 12px; margin: 12px 0; font-size: 0.9rem; color: var(--thinking-text); }
+.thinking-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: #f57c00; margin-bottom: 8px; }
+.thinking p { margin: 8px 0; }
+.assistant-text { margin: 8px 0; }
+.tool-use { background: var(--tool-bg); border: 1px solid var(--tool-border); border-radius: 8px; padding: 12px; margin: 12px 0; }
+.tool-header { font-weight: 600; color: var(--tool-border); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.tool-icon { font-size: 1.1rem; }
+.tool-description { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 8px; font-style: italic; }
+.tool-result { background: var(--tool-result-bg); border-radius: 8px; padding: 12px; margin: 12px 0; }
+.tool-result.tool-error { background: var(--tool-error-bg); }
+.file-tool { border-radius: 8px; padding: 12px; margin: 12px 0; }
+.write-tool { background: linear-gradient(135deg, #e3f2fd 0%, #e8f5e9 100%); border: 1px solid #4caf50; }
+.edit-tool { background: linear-gradient(135deg, #fff3e0 0%, #fce4ec 100%); border: 1px solid #ff9800; }
+.file-tool-header { font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; font-size: 0.95rem; }
+.write-header { color: #2e7d32; }
+.edit-header { color: #e65100; }
+.file-tool-icon { font-size: 1rem; }
+.file-tool-path { font-family: monospace; background: rgba(0,0,0,0.08); padding: 2px 8px; border-radius: 4px; }
+.file-tool-fullpath { font-family: monospace; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; word-break: break-all; }
+.file-content { margin: 0; }
+.edit-section { display: flex; margin: 4px 0; border-radius: 4px; overflow: hidden; }
+.edit-label { padding: 8px 12px; font-weight: bold; font-family: monospace; display: flex; align-items: flex-start; }
+.edit-old { background: #fce4ec; }
+.edit-old .edit-label { color: #b71c1c; background: #f8bbd9; }
+.edit-old .edit-content { color: #880e4f; }
+.edit-new { background: #e8f5e9; }
+.edit-new .edit-label { color: #1b5e20; background: #a5d6a7; }
+.edit-new .edit-content { color: #1b5e20; }
+.edit-content { margin: 0; flex: 1; background: transparent; font-size: 0.85rem; }
+.edit-replace-all { font-size: 0.75rem; font-weight: normal; color: var(--text-muted); }
+.write-tool .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, #e6f4ea); }
+.edit-tool .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, #fff0e5); }
+.todo-list { background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%); border: 1px solid #81c784; border-radius: 8px; padding: 12px; margin: 12px 0; }
+.todo-header { font-weight: 600; color: #2e7d32; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; font-size: 0.95rem; }
+.todo-items { list-style: none; margin: 0; padding: 0; }
+.todo-item { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 0.9rem; }
+.todo-item:last-child { border-bottom: none; }
+.todo-icon { flex-shrink: 0; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 50%; }
+.todo-completed .todo-icon { color: #2e7d32; background: rgba(46, 125, 50, 0.15); }
+.todo-completed .todo-content { color: #558b2f; text-decoration: line-through; }
+.todo-in-progress .todo-icon { color: #f57c00; background: rgba(245, 124, 0, 0.15); }
+.todo-in-progress .todo-content { color: #e65100; font-weight: 500; }
+.todo-pending .todo-icon { color: #757575; background: rgba(0,0,0,0.05); }
+.todo-pending .todo-content { color: #616161; }
+pre { background: var(--code-bg); color: var(--code-text); padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 0.85rem; line-height: 1.5; margin: 8px 0; white-space: pre-wrap; word-wrap: break-word; }
+pre.json { color: #e0e0e0; }
+code { background: rgba(0,0,0,0.08); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+pre code { background: none; padding: 0; }
+.user-content { margin: 0; }
+.truncatable { position: relative; }
+.truncatable.truncated .truncatable-content { max-height: 200px; overflow: hidden; }
+.truncatable.truncated::after { content: ''; position: absolute; bottom: 32px; left: 0; right: 0; height: 60px; background: linear-gradient(to bottom, transparent, var(--card-bg)); pointer-events: none; }
+.message.user .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, var(--user-bg)); }
+.message.tool-reply .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, #fff8e1); }
+.tool-use .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, var(--tool-bg)); }
+.tool-result .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, var(--tool-result-bg)); }
+.expand-btn { display: none; width: 100%; padding: 8px 16px; margin-top: 4px; background: rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.1); border-radius: 6px; cursor: pointer; font-size: 0.85rem; color: var(--text-muted); }
+.expand-btn:hover { background: rgba(0,0,0,0.1); }
+.truncatable.truncated .expand-btn, .truncatable.expanded .expand-btn { display: block; }
+.pagination { display: flex; justify-content: center; gap: 8px; margin: 24px 0; flex-wrap: wrap; }
+.pagination a, .pagination span { padding: 5px 10px; border-radius: 6px; text-decoration: none; font-size: 0.85rem; }
+.pagination a { background: var(--card-bg); color: var(--user-border); border: 1px solid var(--user-border); }
+.pagination a:hover { background: var(--user-bg); }
+.pagination .current { background: var(--user-border); color: white; }
+.pagination .disabled { color: var(--text-muted); border: 1px solid #ddd; }
+.pagination .index-link { background: var(--user-border); color: white; }
+details.continuation { margin-bottom: 16px; }
+details.continuation summary { cursor: pointer; padding: 12px 16px; background: var(--user-bg); border-left: 4px solid var(--user-border); border-radius: 12px; font-weight: 500; color: var(--text-muted); }
+details.continuation summary:hover { background: rgba(25, 118, 210, 0.15); }
+details.continuation[open] summary { border-radius: 12px 12px 0 0; margin-bottom: 0; }
+.index-item { margin-bottom: 16px; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); background: var(--user-bg); border-left: 4px solid var(--user-border); }
+.index-item a { display: block; text-decoration: none; color: inherit; }
+.index-item a:hover { background: rgba(25, 118, 210, 0.1); }
+.index-item-header { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; background: rgba(0,0,0,0.03); font-size: 0.85rem; }
+.index-item-number { font-weight: 600; color: var(--user-border); }
+.index-item-content { padding: 16px; }
+.index-item-stats { padding: 8px 16px 12px 32px; font-size: 0.85rem; color: var(--text-muted); border-top: 1px solid rgba(0,0,0,0.06); }
+.index-item-commit { margin-top: 6px; padding: 4px 8px; background: #fff3e0; border-radius: 4px; font-size: 0.85rem; color: #e65100; }
+.index-item-commit code { background: rgba(0,0,0,0.08); padding: 1px 4px; border-radius: 3px; font-size: 0.8rem; margin-right: 6px; }
+.commit-card { margin: 8px 0; padding: 10px 14px; background: #fff3e0; border-left: 4px solid #ff9800; border-radius: 6px; }
+.commit-card a { text-decoration: none; color: #5d4037; display: block; }
+.commit-card a:hover { color: #e65100; }
+.commit-card-hash { font-family: monospace; color: #e65100; font-weight: 600; margin-right: 8px; }
+.index-commit { margin-bottom: 12px; padding: 10px 16px; background: #fff3e0; border-left: 4px solid #ff9800; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+.index-commit a { display: block; text-decoration: none; color: inherit; }
+.index-commit a:hover { background: rgba(255, 152, 0, 0.1); margin: -10px -16px; padding: 10px 16px; border-radius: 8px; }
+.index-commit-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; margin-bottom: 4px; }
+.index-commit-hash { font-family: monospace; color: #e65100; font-weight: 600; }
+.index-commit-msg { color: #5d4037; }
+.index-item-long-text { margin-top: 8px; padding: 12px; background: var(--card-bg); border-radius: 8px; border-left: 3px solid var(--assistant-border); }
+.index-item-long-text .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, var(--card-bg)); }
+.index-item-long-text-content { color: var(--text-color); }
+#search-box { display: none; align-items: center; gap: 8px; }
+#search-box input { padding: 6px 12px; border: 1px solid var(--assistant-border); border-radius: 6px; font-size: 16px; width: 180px; }
+#search-box button, #modal-search-btn, #modal-close-btn { background: var(--user-border); color: white; border: none; border-radius: 6px; padding: 6px 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+#search-box button:hover, #modal-search-btn:hover { background: #1565c0; }
+#modal-close-btn { background: var(--text-muted); margin-left: 8px; }
+#modal-close-btn:hover { background: #616161; }
+#search-modal[open] { border: none; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,0.2); padding: 0; width: 90vw; max-width: 900px; height: 80vh; max-height: 80vh; display: flex; flex-direction: column; }
+#search-modal::backdrop { background: rgba(0,0,0,0.5); }
+.search-modal-header { display: flex; align-items: center; gap: 8px; padding: 16px; border-bottom: 1px solid var(--assistant-border); background: var(--bg-color); border-radius: 12px 12px 0 0; }
+.search-modal-header input { flex: 1; padding: 8px 12px; border: 1px solid var(--assistant-border); border-radius: 6px; font-size: 16px; }
+#search-status { padding: 8px 16px; font-size: 0.85rem; color: var(--text-muted); border-bottom: 1px solid rgba(0,0,0,0.06); }
+#search-results { flex: 1; overflow-y: auto; padding: 16px; }
+.search-result { margin-bottom: 16px; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.search-result a { display: block; text-decoration: none; color: inherit; }
+.search-result a:hover { background: rgba(25, 118, 210, 0.05); }
+.search-result-page { padding: 6px 12px; background: rgba(0,0,0,0.03); font-size: 0.8rem; color: var(--text-muted); border-bottom: 1px solid rgba(0,0,0,0.06); }
+.search-result-content { padding: 12px; }
+.search-result mark { background: #fff59d; padding: 1px 2px; border-radius: 2px; }
+@media (max-width: 600px) { body { padding: 8px; } .message, .index-item { border-radius: 8px; } .message-content, .index-item-content { padding: 12px; } pre { font-size: 0.8rem; padding: 8px; } #search-box input { width: 120px; } #search-modal[open] { width: 95vw; height: 90vh; } }
+</style>
+<style>
+body{font-size:13px;line-height:1.4}
+.container{max-width:860px;padding:8px}
+.message{margin-bottom:8px}
+.message-content{padding:8px 12px}
+.message-content p,.message-content ul{margin:4px 0}
+pre{padding:6px 10px;margin:4px 0}
+h1{font-size:1.3rem;margin:4px 0}
+.container > h2{font-size:1.15rem;margin:18px 0 6px;border-bottom:2px solid #1976d2;padding-bottom:2px}
+.message-content h2{font-size:0.95rem;margin:8px 0 4px}
+.truncatable{max-height:none!important}
+.surligne{background:#fff3b0;border-radius:3px;padding:2px 4px}
+</style>
+</head>
+<body>
+    <div class="container">
+<h1>Claude Code transcript — le bug des résultats mélangés (extrait)</h1>
+<p><em>Extrait de la session du 15-16 novembre 2026. Seuls les messages de l'utilisateur et les réponses finales de Claude sont conservés, sauf la lecture de <code>FoodSearchPage.tsx</code>, qui montre le code d'origine. Les autres appels d'outils et les étapes intermédiaires ont été retirés.</em></p>
+<h2>1. La proposition — TanStack Query comme option</h2>
+<div class="message user" id="msg-2026-11-16T04-12-08-496Z"><div class="message-header"><span class="role-label">User</span><a href="#msg-2026-11-16T04-12-08-496Z" class="timestamp-link"><time datetime="2026-11-16T04:12:08.496Z" data-timestamp="2026-11-16T04:12:08.496Z">2026-11-16T04:12:08.496Z</time></a></div><div class="message-content">
+<div class="user-content"><p>Dis moi en davantage sur l'usage de useJournalDay dans mon code. À quoi sert-elle?</p></div></div></div>
+<div class="message assistant" id="msg-2026-11-16T04-12-23-518Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-11-16T04-12-23-518Z" class="timestamp-link"><time datetime="2026-11-16T04:12:23.518Z" data-timestamp="2026-11-16T04:12:23.518Z">2026-11-16T04:12:23.518Z</time></a></div><div class="message-content">
+<div class="assistant-text"><p><code>useJournalDay</code> est un hook personnalisé (<code>src/hooks/useJournalDay.ts</code>). Il regroupe en un seul endroit tout ce qu'il faut pour afficher une journée du journal : les entrées, la cible nutritionnelle et les totaux.</p>
+<h2>Pourquoi il existe</h2>
+<p>Avant, <code>FoodJournalPage</code> faisait elle-même ces chargements avec ses propres <code>useState</code> et <code>useEffect</code>. Quand tu as demandé la carte de résumé sur l'accueil, <code>HomePage</code> avait besoin des mêmes données. Plutôt que de copier ce code, je l'ai sorti dans un hook que les deux pages appellent :</p>
+<pre><code class="language-tsx">// HomePage : toujours aujourd'hui
+const { totals, target, isLoading, error } = useJournalDay(todayKey());
+
+// FoodJournalPage : la journée choisie dans l'URL (?date=...)
+const { entries, setEntries, totals, target, isLoading, error, setError } = useJournalDay(dayKey);
+</code></pre>
+<h2>Ce qu'il fait</h2>
+<p>On lui donne une journée locale (<code>"YYYY-MM-DD"</code>). Il s'occupe de trois choses :</p>
+<ol>
+<li><strong>Les entrées de la journée.</strong> Il appelle <code>journalService.getEntriesForDay(dayKey)</code>, qui convertit la journée locale en bornes UTC pour l'API. Ce chargement se refait chaque fois que <code>dayKey</code> change, par exemple avec les flèches ‹ › du journal.</li>
+<li><strong>La cible active.</strong> Il appelle <code>journalService.getCurrentTarget()</code> une seule fois, puisqu'elle ne dépend pas de la journée. S'il n'y a pas de cible (404) ou que l'appel échoue, <code>target</code> vaut <code>null</code> et la carte n'affiche que les totaux consommés.</li>
+<li><strong>Les totaux.</strong> <code>useMemo(() =&gt; sumNutrients(entries))</code> additionne calories, protéines, glucides et lipides. Le calcul se fait côté client parce que la route <code>/food-consumptions/summary</code> du backend découpe les journées en UTC. Elle donnerait de mauvais totaux en soirée au Québec.</li>
+</ol>
+<h2>Ce qu'il retourne</h2>
+<table>
+<thead>
+<tr>
+<th>Valeur</th>
+<th>Utilisée par</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>entries</code></td>
+<td>Journal</td>
+<td>Liste des aliments, regroupés ensuite par repas</td>
+</tr>
+<tr>
+<td><code>setEntries</code></td>
+<td>Journal</td>
+<td>Retirer une entrée localement après une suppression, sans tout recharger</td>
+</tr>
+<tr>
+<td><code>totals</code></td>
+<td>Les deux</td>
+<td>Alimente <code>DailySummaryCard</code></td>
+</tr>
+<tr>
+<td><code>target</code></td>
+<td>Les deux</td>
+<td>Cible de calories et de macros pour les barres de progression</td>
+</tr>
+<tr>
+<td><code>isLoading</code></td>
+<td>Les deux</td>
+<td>Message « Chargement… »</td>
+</tr>
+<tr>
+<td><code>error</code> / <code>setError</code></td>
+<td>Les deux / Journal</td>
+<td>Afficher une erreur, ou en définir une lors d'une suppression ratée</td>
+</tr>
+</tbody>
+</table>
+<h2>Détail technique : le drapeau <code>cancelled</code></h2>
+<p>Chaque <code>useEffect</code> déclare <code>let cancelled = false</code> et le passe à <code>true</code> dans sa fonction de nettoyage. Ça évite un bug classique : si tu changes vite de journée, une réponse lente de l'ancienne journée pourrait arriver après celle de la nouvelle et écraser les bonnes données. Le drapeau fait ignorer toute réponse qui arrive après le nettoyage.</p>
+<h2>Limites à connaître</h2>
+<ul>
+<li><strong>Pas de mise à jour automatique entre pages.</strong> Les données sont chargées au montage. Comme <code>HomePage</code> et <code>FoodJournalPage</code> se remontent à chaque visite, elles sont à jour quand tu reviens d'un ajout ou d'une modification. Par contre, un ajout fait dans un autre onglet n'apparaîtra pas sans changer de page.</li>
+<li><strong><code>isLoading</code> ne suit que les entrées</strong>, pas la cible. La carte peut donc s'afficher un bref instant sans cible, puis se compléter.</li>
+<li><strong>Une erreur de cible est ignorée sans message.</strong> C'est voulu pour ne pas bloquer l'affichage, mais l'utilisateur ne saura pas que la cible n'a pas pu être chargée.</li>
+</ul>
+<p class="surligne">Si l'application grossit (plusieurs pages qui modifient le journal), passer à une bibliothèque de cache comme TanStack Query réglerait la première limite : les données seraient invalidées et rafraîchies automatiquement après chaque ajout, modification ou suppression.</p></div></div></div>
+<div class="message user" id="msg-2026-11-16T13-48-22-660Z"><div class="message-header"><span class="role-label">User</span><a href="#msg-2026-11-16T13-48-22-660Z" class="timestamp-link"><time datetime="2026-11-16T13:48:22.660Z" data-timestamp="2026-11-16T13:48:22.660Z">2026-11-16T13:48:22.660Z</time></a></div><div class="message-content">
+<div class="user-content"><p>Qu'est-ce que TanStack query?</p></div></div></div>
+<div class="message assistant" id="msg-2026-11-16T13-48-35-827Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-11-16T13-48-35-827Z" class="timestamp-link"><time datetime="2026-11-16T13:48:35.827Z" data-timestamp="2026-11-16T13:48:35.827Z">2026-11-16T13:48:35.827Z</time></a></div><div class="message-content">
+<div class="assistant-text"><p>TanStack Query (anciennement React Query) est une bibliothèque qui gère les <strong>données venant du serveur</strong> dans une application React : le chargement, la mise en cache, le rafraîchissement et la synchronisation après une modification.</p>
+<h2>Le problème qu'elle règle</h2>
+<p>Dans ton code, chaque chargement suit le même schéma, écrit à la main :</p>
+<pre><code class="language-tsx">const [data, setData] = useState(...);
+const [isLoading, setIsLoading] = useState(true);
+const [error, setError] = useState(null);
+
+useEffect(() =&gt; {
+  let cancelled = false;
+  service.get().then(...).catch(...).finally(...);
+  return () =&gt; { cancelled = true; };
+}, [dayKey]);
+</code></pre>
+<p>Ça fonctionne, mais ça laisse des manques :
+- <strong>Pas de cache.</strong> En passant de l'accueil au journal, la même journée est rechargée de zéro.
+- <strong>Pas d'invalidation.</strong> Après un ajout, rien ne prévient les autres écrans que leurs données sont périmées.
+- <strong>Code répété.</strong> Chaque page réécrit loading, erreur et annulation.</p>
+<h2>Le même chargement avec TanStack Query</h2>
+<pre><code class="language-tsx">const { data: entries = [], isLoading, error } = useQuery({
+  queryKey: [&quot;journal&quot;, dayKey],          // identifiant unique dans le cache
+  queryFn: () =&gt; journalService.getEntriesForDay(dayKey),
+});
+</code></pre>
+<p>Avec ces quelques lignes, tu obtiens :
+- le cache : revenir sur une journée déjà vue l'affiche instantanément, puis la rafraîchit en arrière-plan ;
+- la gestion des réponses tardives et des requêtes en double ;
+- les états <code>isLoading</code>, <code>error</code> et <code>isFetching</code> ;
+- un rafraîchissement automatique quand tu reviens sur l'onglet du navigateur ;
+- de nouvelles tentatives en cas d'erreur réseau.</p>
+<h2>Les modifications (mutations)</h2>
+<p>Pour ajouter, modifier ou supprimer, on utilise <code>useMutation</code>, puis on signale ce qui est périmé :</p>
+<pre><code class="language-tsx">const queryClient = useQueryClient();
+
+const deleteMutation = useMutation({
+  mutationFn: (id: string) =&gt; journalService.deleteEntry(id),
+  onSuccess: () =&gt; {
+    // Toutes les données du journal seront rechargées là où elles sont affichées.
+    queryClient.invalidateQueries({ queryKey: [&quot;journal&quot;] });
+  },
+});
+</code></pre>
+<p>Le <code>setEntries(current =&gt; current.filter(...))</code> du journal deviendrait inutile. L'accueil, le journal et toute autre page qui affiche la journée se mettraient à jour d'eux-mêmes.</p>
+<h2>Ce que ça changerait pour toi</h2>
+<ol>
+<li><strong>Installation et configuration.</strong> <code>npm install @tanstack/react-query</code>, puis un <code>&lt;QueryClientProvider&gt;</code> autour de l'application dans <code>main.tsx</code>.</li>
+<li><strong><code>useJournalDay</code>.</strong> Il deviendrait deux <code>useQuery</code> (entrées et cible) plus le <code>useMemo</code> des totaux, et ferait environ 15 lignes au lieu de 60.</li>
+<li><strong>orval.</strong> Il sait générer directement des hooks TanStack Query (<code>client: "react-query"</code> dans <code>orval.config</code>), par exemple un <code>useListFoodConsumptionsFoodConsumptionsGet(...)</code> prêt à l'emploi. Tu pourrais toutefois garder tes services, qui ajoutent les messages d'erreur en français et la conversion des dates. C'est l'option la plus simple.</li>
+</ol>
+<h2>Est-ce que ça vaut la peine maintenant ?</h2>
+<p>Ton application a encore peu d'écrans, et la solution actuelle fonctionne. TanStack Query devient vraiment rentable quand plusieurs pages affichent ou modifient les mêmes données. C'est en train d'arriver avec le journal, l'accueil, l'ajout et la modification d'entrées, et ce le sera davantage avec le poids, les recettes, etc.</p>
+<p>Je peux faire la migration de façon progressive, en commençant par <code>useJournalDay</code> et les actions du journal, sans toucher au reste.</p></div></div></div>
+<h2>2. Contexte — la configuration de TanStack Query</h2>
+<div class="message user" id="msg-2026-11-16T14-45-34-019Z"><div class="message-header"><span class="role-label">User</span><a href="#msg-2026-11-16T14-45-34-019Z" class="timestamp-link"><time datetime="2026-11-16T14:45:34.019Z" data-timestamp="2026-11-16T14:45:34.019Z">2026-11-16T14:45:34.019Z</time></a></div><div class="message-content">
+<div class="user-content"><p>Configure TanStack Query</p></div></div></div><div class="message assistant" id="msg-2026-11-16T14-46-47-268Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-11-16T14-46-47-268Z" class="timestamp-link"><time datetime="2026-11-16T14:46:47.268Z" data-timestamp="2026-11-16T14:46:47.268Z">2026-11-16T14:46:47.268Z</time></a></div><div class="message-content">
+<div class="assistant-text"><p>TanStack Query est configuré, et la journée du journal passe maintenant par son cache. <code>tsc</code>, <code>vite build</code> et ESLint ne signalent aucune erreur sur les fichiers touchés, mais je n'ai pas testé dans le navigateur. Le paquet <code>@tanstack/react-query</code> était déjà dans <code>package.json</code> et installé.</p>
+<p><strong>Configuration</strong>
+- <strong><code>src/lib/queryClient.ts</code></strong> (nouveau) : le client partagé et les clés de cache.
+  - Les données restent fraîches 30 s, donc passer de l'accueil au journal ne relance pas les requêtes.
+  - Une seule nouvelle tentative en cas d'échec.
+  - <code>queryKeys</code> regroupe les clés : <code>["journal", "day", dayKey]</code> pour une journée, <code>["journal"]</code> pour invalider tout le journal d'un coup, et <code>["nutrition-goal", "current-target"]</code> pour la cible.
+- <strong><code>src/main.tsx</code></strong> : <code>&lt;QueryClientProvider&gt;</code> enveloppe toute l'application.
+- <strong><code>stores/authStore.ts</code></strong> : le cache est vidé à la connexion, à la déconnexion et sur un 401. Sans ça, un autre utilisateur sur le même appareil pourrait voir brièvement les données du précédent.</p>
+<p><strong>Migration</strong>
+- <strong><code>useJournalDay</code></strong> utilise maintenant deux <code>useQuery</code>, un pour les entrées et un pour la cible. Il passe d'environ 70 à 40 lignes et n'a plus besoin du drapeau <code>cancelled</code>. J'ai gardé ton commentaire d'introduction en l'adaptant. Il ne retourne plus <code>setEntries</code> ni <code>setError</code>.
+- <strong><code>FoodJournalPage</code></strong> : la suppression utilise <code>useMutation</code>.
+  - L'entrée disparaît tout de suite de la journée affichée.
+  - Ensuite, tout le journal est invalidé, ce qui inclut le résumé de l'accueil et les autres journées.
+  - Le <code>useState</code> de <code>deletingId</code> a été retiré : l'information vient maintenant de la mutation.
+- <strong><code>FoodAddPage</code></strong> : après un ajout ou une modification, le journal est invalidé avant le retour à la page du journal.</p>
+<p><strong>Ce que ça change à l'usage</strong>
+- Revenir sur une journée déjà vue l'affiche tout de suite, puis la met à jour en arrière-plan.
+- Revenir sur l'onglet du navigateur recharge les données si elles ont plus de 30 s.
+- Le résumé de l'accueil et le journal restent synchronisés après chaque ajout, modification ou suppression.</p>
+<p><strong>À savoir</strong>
+- Les autres chargements (recherche d'aliments, onboarding, chargement de l'aliment dans <code>FoodAddPage</code>) fonctionnent encore avec <code>useEffect</code>. Je peux les migrer un à un si tu veux.
+- Il reste un <code>console.log(entry)</code> dans <code>handleOpen</code> de <code>FoodJournalPage</code>, probablement un test de ta part, que je n'ai pas retiré.</p></div></div></div><h2>3. La question — et la découverte du bug</h2>
+<div class="message user" id="msg-2026-11-16T14-58-14-188Z"><div class="message-header"><span class="role-label">User</span><a href="#msg-2026-11-16T14-58-14-188Z" class="timestamp-link"><time datetime="2026-11-16T14:58:14.188Z" data-timestamp="2026-11-16T14:58:14.188Z">2026-11-16T14:58:14.188Z</time></a></div><div class="message-content">
+<div class="user-content"><p>Quelle est l'avantage de migrer la recherche d'aliment vers TanStack Query?</p></div></div></div><div class="message assistant" id="msg-2026-11-16T14-58-16-527Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-11-16T14-58-16-527Z" class="timestamp-link"><time datetime="2026-11-16T14:58:16.527Z" data-timestamp="2026-11-16T14:58:16.527Z">2026-11-16T14:58:16.527Z</time></a></div><div class="message-content">
+<div class="tool-use bash-tool" data-tool-id="toolu_01EZauFjQX2j4drz7Gvo16La">
+<div class="tool-header"><span class="tool-icon">$</span> Bash</div>
+<div class="tool-description">Read FoodSearchPage search logic</div><div class="truncatable"><div class="truncatable-content"><pre class="bash-command">sed -n 1,80p src/pages/journal/FoodSearchPage.tsx</pre></div><button class="expand-btn">Show more</button></div>
+</div></div></div><div class="message tool-reply" id="msg-2026-11-16T14-58-17-383Z"><div class="message-header"><span class="role-label">Tool reply</span><a href="#msg-2026-11-16T14-58-17-383Z" class="timestamp-link"><time datetime="2026-11-16T14:58:17.383Z" data-timestamp="2026-11-16T14:58:17.383Z">2026-11-16T14:58:17.383Z</time></a></div><div class="message-content"><div class="tool-result"><div class="truncatable"><div class="truncatable-content"><pre>// […] imports et début du composant
+
+  const [query, setQuery] = useState(&quot;&quot;);
+  const [foods, setFoods] = useState&lt;FoodRead[]&gt;([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState&lt;string | null&gt;(null);
+
+  useEffect(() =&gt; {
+    if (query.trim().length &lt; 2) {
+      setFoods([]);
+      return;
+    }
+
+    const timeoutId = setTimeout(async () =&gt; {
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const results = await foodService.searchFoods(query);
+        setFoods(results);
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : &quot;Impossible de rechercher les aliments.&quot;
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    }, 300);
+
+    return () =&gt; clearTimeout(timeoutId);
+  }, [query]);
+
+// […] rendu JSX</pre></div><button class="expand-btn">Show more</button></div></div></div></div><div class="message assistant" id="msg-2026-11-16T14-58-32-199Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-11-16T14-58-32-199Z" class="timestamp-link"><time datetime="2026-11-16T14:58:32.199Z" data-timestamp="2026-11-16T14:58:32.199Z">2026-11-16T14:58:32.199Z</time></a></div><div class="message-content">
+<div class="assistant-text"><p>Le principal avantage serait de corriger un vrai bug dans le code actuel. Le cache est un plus.</p>
+<h2>1. Un bug de résultats mélangés</h2>
+<p>Le <code>clearTimeout</code> annule bien la recherche tant qu'on tape. Mais une fois une requête partie, rien n'empêche sa réponse d'arriver après une recherche plus récente :</p>
+<ol>
+<li>Tu tapes « pom » et tu fais une pause : la requête « pom » part.</li>
+<li>Tu continues avec « pomme » : la requête « pomme » part.</li>
+<li>Si « pom » répond en dernier (réseau lent, recherche plus large), <code>setFoods</code> affiche les résultats de « pom » alors que le champ contient « pomme ».</li>
+</ol>
+<p>Avec TanStack Query, chaque terme a sa propre entrée de cache (<code>["foods", "search", "pomme"]</code>). La page affiche toujours les résultats du terme en cours, quel que soit l'ordre d'arrivée des réponses. TanStack Query fournit aussi un <code>signal</code> qui peut annuler la requête devenue inutile.</p>
+<h2>2. Le cache des recherches</h2>
+<ul>
+<li><strong>Effacer des lettres.</strong> Revenir de « pommes » à « pomme » affiche les résultats déjà connus, sans appel réseau.</li>
+<li><strong>Pas de clignotement.</strong> Avec <code>placeholderData: keepPreviousData</code>, les anciens résultats restent visibles pendant le chargement des nouveaux, au lieu d'une liste vide.</li>
+<li><strong>Le retour depuis la page d'un aliment.</strong> Aujourd'hui, <code>query</code> est un <code>useState</code>, donc quand tu choisis un aliment puis fais « ← Retour », le champ revient vide et la recherche est perdue. Le cache seul ne règle pas ça. Il faut aussi conserver le terme, par exemple dans l'URL (<code>/journal/add?q=pomme</code>). Combinés, on retrouve le terme et les résultats instantanément.</li>
+</ul>
+<h2>3. Le cache de l'aliment créé</h2>
+<p>Après la création d'un aliment, on pourrait invalider les recherches pour qu'il apparaisse tout de suite dans les résultats.</p>
+<h2>4. Un code plus simple</h2>
+<p>Les trois <code>useState</code> (<code>foods</code>, <code>isLoading</code>, <code>error</code>) et le <code>useEffect</code> disparaissent. Ça règle au passage l'erreur ESLint <code>set-state-in-effect</code> qu'il y a actuellement sur cette page :</p>
+<pre><code class="language-tsx">const debouncedQuery = useDebouncedValue(query.trim(), 300);
+
+const { data: foods = [], isFetching, error } = useQuery({
+  queryKey: [&quot;foods&quot;, &quot;search&quot;, debouncedQuery],
+  queryFn: () =&gt; foodService.searchFoods(debouncedQuery),
+  enabled: debouncedQuery.length &gt;= 2,   // pas de recherche sous 2 caractères
+  placeholderData: keepPreviousData,
+  staleTime: 5 * 60_000,                 // le catalogue d'aliments change peu
+});
+</code></pre>
+<h2>Ce que ça ne règle pas seul</h2>
+<p>Le délai de 300 ms ne fait pas partie de TanStack Query. Il faudrait un petit hook <code>useDebouncedValue</code> d'une dizaine de lignes, réutilisable ailleurs.</p>
+<h2>Ma recommandation</h2>
+<p>Ça vaut la peine, surtout pour le bug des résultats mélangés. Je ferais la migration en même temps que la conservation du terme dans l'URL, pour que le retour depuis la page d'un aliment garde la recherche. Veux-tu que je m'en occupe ?</p></div></div></div><h2>4. La correction</h2>
+<div class="message user" id="msg-2026-11-16T15-28-51-352Z"><div class="message-header"><span class="role-label">User</span><a href="#msg-2026-11-16T15-28-51-352Z" class="timestamp-link"><time datetime="2026-11-16T15:28:51.352Z" data-timestamp="2026-11-16T15:28:51.352Z">2026-11-16T15:28:51.352Z</time></a></div><div class="message-content">
+<div class="user-content"><p>Oui, migre la recherche avec le terme dans l'URL</p></div></div></div><div class="message assistant" id="msg-2026-11-16T15-29-40-543Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-11-16T15-29-40-543Z" class="timestamp-link"><time datetime="2026-11-16T15:29:40.543Z" data-timestamp="2026-11-16T15:29:40.543Z">2026-11-16T15:29:40.543Z</time></a></div><div class="message-content">
+<div class="assistant-text"><p>La recherche passe maintenant par TanStack Query et le terme est conservé dans l'URL (<code>/journal/add?q=pomme</code>). <code>tsc</code> et <code>vite build</code> ne signalent aucune erreur, mais je n'ai pas testé dans le navigateur.</p>
+<p><strong><code>FoodSearchPage.tsx</code></strong>
+- <strong>Terme dans l'URL.</strong> Le champ se remplit depuis <code>?q=</code> à l'ouverture de la page. L'URL est mise à jour une fois la saisie terminée, sans créer d'entrée dans l'historique. Le repas et la journée transmis par le journal sont conservés. Au « ← Retour » depuis la page d'un aliment, la recherche et ses résultats reviennent immédiatement.
+- <strong>Bug des résultats mélangés corrigé.</strong> Chaque terme a sa propre entrée de cache. Une réponse en retard ne peut donc plus remplacer celle du terme en cours. Une requête devenue inutile est aussi annulée.
+- <strong>Moins d'attente et de clignotement.</strong> Les anciens résultats restent visibles pendant le chargement des nouveaux. Revenir à un terme déjà cherché ne refait pas d'appel pendant 5 minutes.
+- <strong>« Aucun aliment trouvé »</strong> n'apparaît que quand la réponse du terme en cours est arrivée.
+- <strong>Code simplifié.</strong> Le <code>useEffect</code> avec <code>setTimeout</code> et les trois <code>useState</code> ont disparu, ce qui règle l'erreur ESLint <code>set-state-in-effect</code> sur cette page.</p>
+<p><strong>Autres fichiers</strong>
+- <strong><code>hooks/useDebouncedValue.ts</code></strong> (nouveau) : donne le délai de 300 ms. Il est réutilisable ailleurs.
+- <strong><code>lib/queryClient.ts</code></strong> : ajout des clés <code>foods.all</code> et <code>foods.search(term)</code>.
+- <strong><code>services/foodService.ts</code></strong> : <code>searchFoods</code> accepte un <code>signal</code> en troisième paramètre, pour annuler la requête.
+- <strong><code>FoodCreatePage.tsx</code></strong> : après la création d'un aliment, les recherches sont invalidées pour qu'il y apparaisse tout de suite.</p>
+<p><strong>Erreurs ESLint dans les services</strong>
+ESLint signale <code>preserve-caught-error</code> dans <code>foodService.ts</code>. Le motif <code>throw new Error(getErrorMessage(error, ...))</code> ne garde pas l'erreur d'origine. C'est le même motif que dans les autres services, y compris les deux méthodes que j'ai ajoutées à <code>journalService</code>. La correction consiste à ajouter <code>{ cause: error }</code> à chaque <code>throw new Error(...)</code>. Veux-tu que je l'applique à tous les services ?</p></div></div></div>
+</div>
+</body>
+</html>

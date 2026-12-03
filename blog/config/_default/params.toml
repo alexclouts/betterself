@@ -8,7 +8,7 @@ description = "Hello"
 avatar = "img/logo.png"
 
 #favicon
-favicon = "icons/favicon.ico"
+favicon = "img/logo.png"
 
 # disqus is a comment system. see https://disqus.com
 disqusShortname = ""
