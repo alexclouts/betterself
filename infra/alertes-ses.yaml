@@ -1,0 +1,93 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  BetterSelf - alertes par courriel quand le taux de rebonds ou de plaintes d'Amazon SES
+  (ca-central-1) approche des seuils ou AWS met le compte en observation (environ 5 %
+  de rebonds, 0,1 % de plaintes). Cout : 0 $ (2 alarmes, dans les 10 gratuites).
+
+Metadata:
+  AWSToolsMetrics:
+    AWSAgentToolkit: aws-cloudformation@3
+
+Parameters:
+  AlertEmail:
+    Type: String
+    Description: Adresse qui recoit les alertes. Elle doit confirmer l'abonnement (lien recu par courriel).
+    AllowedPattern: ^[^@\s]+@[^@\s]+\.[^@\s]+$
+
+Resources:
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: >-
+          Relaie les alarmes CloudWatch par courriel. Pas de chiffrement KMS : la cle geree
+          aws/sns refuse les publications de CloudWatch, et les alertes ne contiennent
+          aucune donnee personnelle (seulement un taux).
+        must:
+          - Ne jamais publier de donnees d'utilisateurs dans ce sujet.
+    Properties:
+      TopicName: !Sub ${AWS::StackName}-alertes
+      DisplayName: BetterSelf alertes
+      Subscription:
+        - Protocol: email
+          Endpoint: !Ref AlertEmail
+      Tags:
+        - Key: projet
+          Value: betterself
+
+  BounceRateAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: >-
+          AWS met le compte en observation vers 5 % de rebonds et peut suspendre l'envoi
+          vers 10 %. L'alerte a 4 % laisse le temps de reagir. La metrique est un ratio
+          (0,04 = 4 %) calcule par SES sur l'ensemble du compte.
+        must:
+          - Rester sous le seuil d'observation d'AWS (0,05).
+    Properties:
+      AlarmName: !Sub ${AWS::StackName}-taux-rebonds
+      AlarmDescription: Taux de rebonds SES au-dessus de 4 %. Verifier les adresses rejetees dans la console SES.
+      Namespace: AWS/SES
+      MetricName: Reputation.BounceRate
+      Statistic: Maximum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 0.04
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      # Sans envoi, SES ne publie rien : pas d'alerte pour autant.
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+
+  ComplaintRateAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: >-
+          AWS met le compte en observation vers 0,1 % de plaintes et peut suspendre l'envoi
+          vers 0,5 %. L'alerte a 0,08 % laisse le temps de reagir.
+        must:
+          - Rester sous le seuil d'observation d'AWS (0,001).
+    Properties:
+      AlarmName: !Sub ${AWS::StackName}-taux-plaintes
+      AlarmDescription: Taux de plaintes SES au-dessus de 0,08 %. Verifier les plaintes dans la console SES.
+      Namespace: AWS/SES
+      MetricName: Reputation.ComplaintRate
+      Statistic: Maximum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: 0.0008
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertTopic
+      OKActions:
+        - !Ref AlertTopic
+
+Outputs:
+  AlertTopicArn:
+    Description: Sujet SNS des alertes SES.
+    Value: !Ref AlertTopic
