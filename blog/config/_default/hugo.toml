@@ -27,3 +27,17 @@ paginate = 5
     noHl = false
     style = 'dracula'
     tabWidth = 4
+
+# Les transcripts HTML joints aux articles sont servis tels quels, à côté de
+# l'article, plutôt que d'être traités par Hugo comme des pages de contenu.
+[[module.mounts]]
+  source = "content"
+  target = "content"
+  files = ["! **/transcript-*.html"]
+[[module.mounts]]
+  source = "content"
+  target = "static"
+  files = ["**/transcript-*.html"]
+[[module.mounts]]
+  source = "static"
+  target = "static"
