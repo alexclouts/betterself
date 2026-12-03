@@ -85,4 +85,4 @@ Avant le déploiement final, je devrai notamment évaluer:
 - les possibilités de migration;
 - la complexité générale de l'architecture.
 
-[Retour](https://alexclouts.github.io/betterself/posts/)
+[Retour]({{< relref "/posts" >}})

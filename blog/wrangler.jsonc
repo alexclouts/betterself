@@ -1,0 +1,18 @@
+// Worker Cloudflare qui sert le blogue sous https://alexcloutier.com/legourmet/
+// Le site est compilé par Hugo dans dist/legourmet/ (voir .github/workflows/cloudflare.yml),
+// puisque les fichiers statiques sont servis selon le chemin complet de la requête.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "legourmet",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "alexcloutier.com/legourmet", "zone_name": "alexcloutier.com" },
+    { "pattern": "alexcloutier.com/legourmet/*", "zone_name": "alexcloutier.com" }
+  ],
+  "workers_dev": false
+}

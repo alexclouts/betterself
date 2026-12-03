@@ -71,4 +71,4 @@ L'application devrait suivre une architecture séparant clairement le frontend, 
 
 Cette séparation permettra au frontend de rester indépendant de la technologie utilisée pour stocker les données. Elle devrait également faciliter l'évolution de l'application. Par exemple, une migration de SQLite vers PostgreSQL ne devrait pas nécessiter de réécrire l'interface React.
 
-[Retour](https://alexclouts.github.io/betterself/posts/)
+[Retour]({{< relref "/posts" >}})

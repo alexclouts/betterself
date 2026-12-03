@@ -28,7 +28,7 @@ L'authentification comprend la connexion de l'utilisateur à l'application. Cett
 
 ### Sauvegarde du hash
 
-Comme je l'ai expliqué dans une [publication](https://alexclouts.github.io/betterself/posts/choix_techniques/methode-authentification/) portant sur l'authentification la semaine dernière, c'est important de **ne pas sauvegarder le mot de passe en _plain text_ dans la base de données**. C'est ici que le hash entre en jeu. On va plutôt utiliser des algorithmes pour encrypter le mot de passe, tels que **Argon2id et bcrypt**.
+Comme je l'ai expliqué dans une [publication]({{< relref "/posts/choix_techniques/methode-authentification" >}}) portant sur l'authentification la semaine dernière, c'est important de **ne pas sauvegarder le mot de passe en _plain text_ dans la base de données**. C'est ici que le hash entre en jeu. On va plutôt utiliser des algorithmes pour encrypter le mot de passe, tels que **Argon2id et bcrypt**.
 
 ## Autres informations du profile
 
@@ -56,7 +56,7 @@ Dans une version 2.0, je pourrais configurer la fonction de joindre une photo as
 
 ## Les objectifs
 
-Comme mentionné dans la [présentation](https://alexclouts.github.io/betterself/posts/inspirations/ "La première impression") du projet, l'utilisateur commence le processus de On Boarding en se fixant des objectifs en matière de nutrition. Ces objectifs doivent être sauvegardés à quelque part avec un format structuré.
+Comme mentionné dans la [présentation]({{< relref "/posts/inspirations" >}} "La première impression") du projet, l'utilisateur commence le processus de On Boarding en se fixant des objectifs en matière de nutrition. Ces objectifs doivent être sauvegardés à quelque part avec un format structuré.
 
 ### Type d'objectif
 
@@ -164,4 +164,4 @@ Les repas de la journée sont directement imbriquées dans l'entrée de la table
 
 Cette dernière est facultative selon l'IA, mais elle est particulièreme pratique si je désire afficher rapidement des statistiques en lien avec l'historique de consommation de l'utilisateur. Il s'agirait d'une table `daily_nutrition_summaries`, qui regroupe les résumés quotidien de l'apport calorique et nutritionnelle consommé.
 
-[Retour](https://alexclouts.github.io/betterself/posts/)
+[Retour]({{< relref "/posts" >}})

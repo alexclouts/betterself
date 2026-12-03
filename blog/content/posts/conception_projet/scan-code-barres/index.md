@@ -163,4 +163,4 @@ Après quelques itérations au sein de la branche `feature/unites-aliments`, la 
 
 En ce qui concerne les services offerts par l'application, je considère que la V1 est officiellement terminée. Il reste uniquement à mettre en place un mécanisme pour confirmer l'adresse courriel associé au compte de l'utilisateur et générer une politique de confidentialité afin de l'informer de la manière dont nous collecterons ses données personnelles. Ensuite, il sera question de gérer l'hébergement de l'application pour la remise finale.
 
-[Retour](https://alexclouts.github.io/betterself/posts/)
+[Retour]({{< relref "/posts" >}})

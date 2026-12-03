@@ -52,4 +52,4 @@ Une base de données `NoSQL`, comme `MongoDB`, pourrait stocker les informations
 
 PostgreSQL est une autre possibilité parmi les bases SQL. Je ne l’écarte pas, mais son utilisation dès le début du projet nécessite la configuration et l’hébergement d’un serveur de base de données, ce qui augmente rapidement la complexité du projet. Je préfère commencer avec SQLite pour développer et tester les premières fonctionnalités de l'application et réévaluer ce choix avant le déploiement. Je devrai également vérifier que l’hébergement choisi offre un stockage persistant pour conserver l'historique des utilisateurs d'une session à l'autre.
 
-[Retour](https://alexclouts.github.io/betterself/posts/)
+[Retour]({{< relref "/posts" >}})

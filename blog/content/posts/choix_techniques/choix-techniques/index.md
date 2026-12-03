@@ -66,4 +66,4 @@ Cette séparation permet de centraliser la logique métier et les règles de val
 
 FastAPI utilisera **Pydantic** pour définir et valider les données échangées avec l'API. Cet outil sera particulièrement utile puisque plusieurs types de données devront être transmis entre le frontend et le backend. Par exemple, quand un utilisateur enregistre une consommation, le backend devra vérifier que les informations reçues correspondent bien au format attendu. La validation côté serveur constitue également une protection importante: le frontend ne doit pas être considéré comme une source de données fiable simplement parce qu'il contrôle les champs présentés à l'utilisateur.
 
-[Retour](https://alexclouts.github.io/betterself/posts/)
+[Retour]({{< relref "/posts" >}})

@@ -99,4 +99,4 @@ Compte tenu de sa simplicité d'utilisation, je vais préférer `polyfill barcod
 
 Dans le prochain article, je poursuivrai le développement du lecteur de codebarre et nous aurons un premier aperçu de l'application sur mobile grâce au _port forwarding_ via USB.
 
-[Retour](https://alexclouts.github.io/betterself/posts/)
+[Retour]({{< relref "/posts" >}})

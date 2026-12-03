@@ -13,6 +13,8 @@ blog/public
 blog/node_modules
 blog/resources/_gen/
 blog/ExampleSite
+blog/dist
+blog/.wrangler
 blog/content/posts/.ignore
 
 
