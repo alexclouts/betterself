@@ -5,7 +5,8 @@ type SegmentedControlProps<T extends string> = {
   value: T;
   onChange: (value: T) => void;
   // Couleur de l'option choisie (secondaire par défaut, pour tous les boutons à bascule).
-  color?: "primary" | "secondary";
+  // « neutral » : rail gris, option choisie en pilule claire, texte couleur du texte.
+  color?: "primary" | "secondary" | "neutral";
   className?: string;
 };
 
@@ -18,13 +19,21 @@ export function SegmentedControl<T extends string>({
   color = "secondary",
   className = "",
 }: SegmentedControlProps<T>) {
-  const selectedClass = color === "secondary" ? "bg-secondary text-white" : "bg-primary text-white";
+  const isNeutral = color === "neutral";
+  const selectedClass = {
+    primary: "bg-primary text-white",
+    secondary: "bg-secondary text-white",
+    neutral: "bg-[var(--segment-selected)] shadow-sm",
+  }[color];
+  const unselectedClass = isNeutral ? "" : "text-muted hover:text-foreground";
 
   return (
     <div
       role="group"
       aria-label={label}
-      className={`inline-flex rounded-full border border-border p-0.5 text-sm ${className}`}
+      className={`inline-flex rounded-full border border-border p-0.5 text-sm ${
+        isNeutral ? "bg-[var(--segment-track)] text-[var(--text)]" : ""
+      } ${className}`}
     >
       {options.map((option) => (
         <button
@@ -33,7 +42,7 @@ export function SegmentedControl<T extends string>({
           onClick={() => onChange(option.value)}
           aria-pressed={value === option.value}
           className={`rounded-full px-3 py-0.5 ${
-            value === option.value ? selectedClass : "text-muted hover:text-foreground"
+            value === option.value ? selectedClass : unselectedClass
           }`}
         >
           {option.label}
