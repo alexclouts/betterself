@@ -2,7 +2,22 @@ import { useOnboarding } from "../../context/useOnboarding";
 import Input from "../ui/Input";
 import Select from "../ui/Select";
 import Button from "../ui/Button";
+import { HeightInput } from "../ui/HeightInput";
+import { SegmentedControl } from "../ui/SegmentedControl";
 import { MIN_AGE, maxBirthYear } from "../../lib/terms";
+import {
+  HEIGHT_UNIT_OPTIONS,
+  WEIGHT_UNIT_OPTIONS,
+  convertHeightFields,
+  convertWeightText,
+  heightFieldsToCm,
+  type HeightUnit,
+  type WeightUnit,
+} from "../../lib/measurementUnits";
+
+// Mêmes bornes que le backend (OnboardingCreate).
+const MIN_HEIGHT_CM = 100;
+const MAX_HEIGHT_CM = 250;
 
 type ProfileStepProps = {
   onNext: () => void;
@@ -19,13 +34,36 @@ export function ProfileStep({
   const birthYearTooRecent =
     /^\d{4}$/.test(form.birthYear) && Number(form.birthYear) > maxBirthYear();
 
+  // Taille saisie, ramenée en cm (NaN tant qu'elle est incomplète).
+  const heightCm = heightFieldsToCm(form.heightUnit, form);
+  const heightEntered = form.heightUnit === "cm" ? form.heightCm.trim() !== "" : form.heightFeet.trim() !== "";
+  const heightInvalid =
+    heightEntered && !(heightCm >= MIN_HEIGHT_CM && heightCm <= MAX_HEIGHT_CM);
+
   const isFormValid =
     form.firstName.trim().length > 0 &&
     form.birthYear !== "" &&
     !birthYearTooRecent &&
     form.sex !== "" &&
-    form.heightCm !== "" &&
+    heightEntered &&
+    !heightInvalid &&
     form.activityLevel !== "";
+
+  // Changer d'unité convertit les valeurs déjà saisies plutôt que de les effacer.
+  function changeWeightUnit(weightUnit: WeightUnit) {
+    updateForm({
+      weightUnit,
+      currentWeight: convertWeightText(form.currentWeight, form.weightUnit, weightUnit),
+      targetWeight: convertWeightText(form.targetWeight, form.weightUnit, weightUnit),
+    });
+  }
+
+  function changeHeightUnit(heightUnit: HeightUnit) {
+    updateForm({
+      ...convertHeightFields(form, form.heightUnit, heightUnit),
+      heightUnit,
+    });
+  }
 
   function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -46,10 +84,46 @@ export function ProfileStep({
         Vos informations
       </h2>
 
+      <fieldset className="mt-10 space-y-2">
+        <legend className="mb-1 block">
+          Unités de mesure
+        </legend>
+
+        <div className="flex items-center justify-between gap-3">
+          <span>Poids</span>
+          <SegmentedControl
+            label="Unité de poids"
+            options={WEIGHT_UNIT_OPTIONS}
+            value={form.weightUnit}
+            onChange={changeWeightUnit}
+            color="neutral"
+            stretch
+            className="w-36"
+          />
+        </div>
+
+        <div className="flex items-center justify-between gap-3">
+          <span>Taille</span>
+          <SegmentedControl
+            label="Unité de taille"
+            options={HEIGHT_UNIT_OPTIONS}
+            value={form.heightUnit}
+            onChange={changeHeightUnit}
+            color="neutral"
+            stretch
+            className="w-36"
+          />
+        </div>
+
+        <p className="text-sm text-muted">
+          Modifiable plus tard dans votre profil.
+        </p>
+      </fieldset>
+
       <div>
         <label
           htmlFor="firstName"
-          className="mb-1 mt-10 block"
+          className="mb-1 block"
         >
           Prénom
         </label>
@@ -140,23 +214,24 @@ export function ProfileStep({
           htmlFor="heightCm"
           className="mb-1 block"
         >
-          Taille (cm)
+          Taille ({form.heightUnit === "cm" ? "cm" : "pieds et pouces"})
         </label>
 
-        <Input
+        <HeightInput
           id="heightCm"
-          name="heightCm"
-          type="number"
-          min={100}
-          max={250}
-          value={form.heightCm}
-          onChange={(e) =>
-            updateForm({
-              heightCm: e.target.value,
-            })
-          }
-          required
+          unit={form.heightUnit}
+          value={form}
+          onChange={updateForm}
+          invalid={heightInvalid}
+          describedBy={heightInvalid ? "height-error" : undefined}
         />
+        {heightInvalid && (
+          <p id="height-error" className="mt-1 text-sm text-danger" role="alert">
+            {form.heightUnit === "cm"
+              ? `Entre ${MIN_HEIGHT_CM} et ${MAX_HEIGHT_CM} cm.`
+              : "Entre 3 pi 4 po et 8 pi 2 po (pouces de 0 à 11)."}
+          </p>
+        )}
       </div>
 
       <div>

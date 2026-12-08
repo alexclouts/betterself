@@ -14,6 +14,7 @@ import type { GoalType } from "../api/generated/goalType";
 import type { GoalPace } from "../api/generated/goalPace";
 import type { Sex } from "../api/generated/sex";
 import type { ActivityLevel } from "../api/generated/activityLevel";
+import { HeightUnit, WeightUnit } from "../lib/measurementUnits";
 
 import { useAuthStore } from "../stores/authStore";
 import { buildOnboardingCreate } from "../lib/onboarding";
@@ -24,16 +25,21 @@ export type OnboardingStep =
   | "goal"
   | "review";
 
-// État du formulaire d’onboarding.
+// État du formulaire d’onboarding. Poids et taille sont saisis dans les unités
+// choisies (weightUnit, heightUnit) et convertis en kg et en cm à l’envoi.
 export type OnboardingFormState = {
     goalType: GoalType | "";
     pace: GoalPace | "";
     firstName: string;
     birthYear: string;
     sex: Sex | "";
+    weightUnit: WeightUnit;
+    heightUnit: HeightUnit;
     heightCm: string;
-    currentWeightKg: string;
-    targetWeightKg: string;
+    heightFeet: string;
+    heightInches: string;
+    currentWeight: string;
+    targetWeight: string;
     activityLevel: ActivityLevel | "";
 };
 
@@ -45,9 +51,13 @@ const initialForm: OnboardingFormState = {
   firstName: "",
   birthYear: "",
   sex: "",
+  weightUnit: WeightUnit.kg,
+  heightUnit: HeightUnit.cm,
   heightCm: "",
-  currentWeightKg: "",
-  targetWeightKg: "",
+  heightFeet: "",
+  heightInches: "",
+  currentWeight: "",
+  targetWeight: "",
   activityLevel: "",
 };
 

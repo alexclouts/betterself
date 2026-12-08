@@ -56,6 +56,11 @@ class UserProfileRepository:
         profile.sex = data.sex
         profile.height_cm = data.height_cm
         profile.activity_level = data.activity_level
+        # Unités : absentes de la requête, on garde la préférence actuelle.
+        if data.weight_unit is not None:
+            profile.weight_unit = data.weight_unit.value
+        if data.height_unit is not None:
+            profile.height_unit = data.height_unit.value
 
         self.db.flush()
         return profile

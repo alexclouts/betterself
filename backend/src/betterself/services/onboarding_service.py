@@ -123,6 +123,8 @@ class OnboardingService:
                 sex=data.sex,
                 height_cm=data.height_cm,
                 activity_level=data.activity_level,
+                weight_unit=data.weight_unit,
+                height_unit=data.height_unit,
             ),
         )
 
