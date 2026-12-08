@@ -2,7 +2,7 @@
 title: "Amélioration du workflow"
 header: ""
 date: 2026-11-25T13:20:44.000Z
-description: "J'augmente l'efficacité du workflow, tout en ajoutant les fonctions de mesures de poids."
+description: "J'explique comment j'ai améliorer l'efficacité du workflow et je documente l'ajout des fonctions de mesures de poids."
 tags:
   - IA
   - Frontend
