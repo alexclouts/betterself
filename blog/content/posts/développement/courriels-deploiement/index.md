@@ -2,7 +2,7 @@
 title: "Envoi de courriels et déploiement"
 header: ""
 date: 2026-12-08T13:52:00.000Z
-description: ""
+description: "La confirmation du courriel et le mot de passe oublié avec Mailpit et Amazon SES, le choix d'un hébergement conforme à la Loi 25 et la mise en production de la V1 sur AWS."
 tags:
   - Architecture
   - Hébergement
