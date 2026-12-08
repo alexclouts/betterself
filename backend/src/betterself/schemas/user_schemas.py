@@ -57,6 +57,7 @@ class UserRead(BaseModel):
     # l'application lui demande alors de les accepter avant de continuer.
     terms_up_to_date: bool
 
+
 # Jeton d'accès pour l'authentification
 class Token(BaseModel):
     access_token: str

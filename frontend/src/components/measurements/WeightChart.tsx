@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react";
 import type { MeasurementRead } from "../../api/generated/measurementRead";
 import { useElementWidth } from "../../hooks/useElementWidth";
+import { useUnitPreferences } from "../../hooks/useUnitPreferences";
 import { WeightGrid } from "../charts/WeightGrid";
 import { dayNumber, formatKg, nearestIndex, weightAxis } from "../../lib/chart";
 import { formatLongDate, formatShortDate } from "../../lib/date";
+import { WEIGHT_UNIT_SYMBOLS, fromKilograms } from "../../lib/measurementUnits";
 
 /*
  * Courbe du poids au fil du temps, en SVG (aucune dépendance).
@@ -11,6 +13,7 @@ import { formatLongDate, formatShortDate } from "../../lib/date";
  *   entre deux mesures se voit comme tel.
  * - Survol (ou flèches du clavier) : ligne verticale + infobulle sur la mesure la plus proche.
  * - Les données restent lisibles sans le graphique via le tableau « Voir les données ».
+ * - Poids, axe et écarts sont dans l'unité préférée (kg ou lb) ; l'API reste en kg.
  */
 
 const HEIGHT = 200;
@@ -20,11 +23,12 @@ const MAX_MARKERS = 40;
 // La ligne utilise --primary-dark : --primary n'atteint pas un contraste de 3:1 sur fond blanc.
 const LINE_COLOR = "var(--primary-dark)";
 
+// weight : poids dans l'unité affichée.
 type Point = { key: string; weight: number; day: number };
 
-function formatDelta(value: number): string {
+function formatDelta(value: number, symbol: string): string {
   const sign = value > 0 ? "+" : value < 0 ? "−" : "±";
-  return `${sign}${formatKg(Math.abs(value))} kg`;
+  return `${sign}${formatKg(Math.abs(value))} ${symbol}`;
 }
 
 type WeightChartProps = {
@@ -36,14 +40,16 @@ type WeightChartProps = {
 export function WeightChart({ measurements, showData = true }: WeightChartProps) {
   const [containerRef, width] = useElementWidth<HTMLDivElement>();
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const { weightUnit } = useUnitPreferences();
+  const symbol = WEIGHT_UNIT_SYMBOLS[weightUnit];
 
   const points = useMemo<Point[]>(
     () =>
       measurements.flatMap((m) => {
         const day = dayNumber(m.date);
-        return day !== null ? [{ key: m.date, weight: m.weight_kg, day }] : [];
+        return day !== null ? [{ key: m.date, weight: fromKilograms(m.weight_kg, weightUnit), day }] : [];
       }),
-    [measurements],
+    [measurements, weightUnit],
   );
 
   if (points.length === 0) {
@@ -87,8 +93,8 @@ export function WeightChart({ measurements, showData = true }: WeightChartProps)
   }
 
   const summary = points.length > 1
-      ? `Poids du ${formatLongDate(first.key)} au ${formatLongDate(last.key)} : de ${formatKg(first.weight)} kg à ${formatKg(last.weight)} kg.`
-      : `Une mesure : ${formatKg(first.weight)} kg le ${formatLongDate(first.key)}.`;
+      ? `Poids du ${formatLongDate(first.key)} au ${formatLongDate(last.key)} : de ${formatKg(first.weight)} ${symbol} à ${formatKg(last.weight)} ${symbol}.`
+      : `Une mesure : ${formatKg(first.weight)} ${symbol} le ${formatLongDate(first.key)}.`;
 
   // L'infobulle bascule à gauche du point dans la moitié droite du graphique.
   const tooltipOnLeft = active ? x(active.day) > width / 2 : false;
@@ -97,7 +103,7 @@ export function WeightChart({ measurements, showData = true }: WeightChartProps)
     <div className="text-left">
       {points.length > 1 && (
         <p className="text-sm">
-          <span className="font-semibold text-foreground">{formatDelta(last.weight - first.weight)}</span>{" "}
+          <span className="font-semibold text-foreground">{formatDelta(last.weight - first.weight, symbol)}</span>{" "}
           depuis le {formatLongDate(first.key)}
         </p>
       )}
@@ -158,7 +164,7 @@ export function WeightChart({ measurements, showData = true }: WeightChartProps)
                 fontWeight={600}
                 fill="var(--foreground)"
               >
-                {formatKg(last.weight)} kg
+                {formatKg(last.weight)} {symbol}
               </text>
             )}
 
@@ -196,9 +202,9 @@ export function WeightChart({ measurements, showData = true }: WeightChartProps)
             }
           >
             <div className="text-muted">{formatLongDate(active.key)}</div>
-            <div className="font-semibold text-foreground">{formatKg(active.weight)} kg</div>
+            <div className="font-semibold text-foreground">{formatKg(active.weight)} {symbol}</div>
             {previous && (
-              <div className="text-muted">{formatDelta(active.weight - previous.weight)} vs mesure précédente</div>
+              <div className="text-muted">{formatDelta(active.weight - previous.weight, symbol)} vs mesure précédente</div>
             )}
           </div>
         )}
@@ -218,7 +224,7 @@ export function WeightChart({ measurements, showData = true }: WeightChartProps)
               {[...points].reverse().map((p) => (
                 <tr key={p.key} className="border-t border-border/50">
                   <td className="py-1">{formatLongDate(p.key)}</td>
-                  <td className="py-1 text-right tabular-nums">{formatKg(p.weight)} kg</td>
+                  <td className="py-1 text-right tabular-nums">{formatKg(p.weight)} {symbol}</td>
                 </tr>
               ))}
             </tbody>

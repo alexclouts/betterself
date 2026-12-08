@@ -86,6 +86,24 @@ export function formatWeight(kg: number, unit: WeightUnit, maximumFractionDigits
   return `${value} ${WEIGHT_UNIT_SYMBOLS[unit]}`;
 }
 
+// Décimales affichées : deux en kg (précision de l'API), une en lb (saisie au dixième).
+export function weightDecimals(unit: WeightUnit): number {
+  return unit === WeightUnit.kg ? 2 : 1;
+}
+
+// Écart de poids : « +0,4 kg », « −1,2 lb », ou "" s'il est nul au dixième près.
+export function formatWeightDelta(deltaKg: number, unit: WeightUnit): string {
+  const rounded = round(fromKilograms(deltaKg, unit), 1);
+  if (rounded === 0) return "";
+  const sign = rounded > 0 ? "+" : "−";
+  return `${sign}${Math.abs(rounded).toLocaleString("fr-CA", { minimumFractionDigits: 1 })} ${WEIGHT_UNIT_SYMBOLS[unit]}`;
+}
+
+// Poids en kg prêt à mettre dans un champ de saisie (« 72,45 » ou « 159,7 »).
+export function weightToText(kg: number, unit: WeightUnit): string {
+  return String(round(fromKilograms(kg, unit), weightDecimals(unit))).replace(".", ",");
+}
+
 // Valeur saisie convertie d'une unité à l'autre (une décimale), ou laissée telle quelle si invalide.
 export function convertWeightText(value: string, from: WeightUnit, to: WeightUnit): string {
   const number = parseDecimal(value);

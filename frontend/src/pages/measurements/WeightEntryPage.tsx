@@ -6,7 +6,17 @@ import type { TargetUpdateRead } from "../../api/generated/targetUpdateRead";
 import Button from "../../components/ui/Button";
 import Input from "../../components/ui/Input";
 import { useMeasurements } from "../../hooks/useMeasurements";
+import { useUnitPreferences } from "../../hooks/useUnitPreferences";
 import { formatLongDate, parseDateKey, todayKey } from "../../lib/date";
+import {
+  WEIGHT_UNIT_SYMBOLS,
+  WeightUnit,
+  formatWeight,
+  parseDecimal,
+  toKilograms,
+  weightDecimals,
+  weightToText,
+} from "../../lib/measurementUnits";
 import { queryKeys } from "../../lib/queryClient";
 import { notifySaveResult } from "../../lib/targetUpdate";
 import { measurementService } from "../../services/measurementService";
@@ -18,19 +28,15 @@ const MIN_WEIGHT_KG = 30; // exclu
 const MAX_WEIGHT_KG = 500; // inclus
 const MIN_DATE = "2020-01-01";
 
-// Accepte la virgule comme séparateur décimal ; NaN si vide ou invalide.
-function parseDecimal(value: string): number {
-  if (value.trim() === "") return NaN;
-  return Number(value.replace(",", "."));
-}
-
-// Retourne le message d'erreur du poids saisi, ou null s'il est valide (ou vide).
-function validateWeight(raw: string): string | null {
+// Retourne le message d'erreur du poids saisi dans l'unité choisie, ou null s'il est valide (ou vide).
+// Les bornes sont vérifiées en kg, comme le backend, et annoncées dans l'unité choisie.
+function validateWeight(raw: string, unit: WeightUnit): string | null {
   if (raw.trim() === "") return null;
   const value = parseDecimal(raw);
   if (!Number.isFinite(value)) return "Valeur invalide.";
-  if (value <= MIN_WEIGHT_KG) return `Doit être supérieur à ${MIN_WEIGHT_KG} kg.`;
-  if (value > MAX_WEIGHT_KG) return `Maximum ${MAX_WEIGHT_KG} kg.`;
+  const kg = toKilograms(value, unit);
+  if (kg <= MIN_WEIGHT_KG) return `Doit être supérieur à ${formatWeight(MIN_WEIGHT_KG, unit)}.`;
+  if (kg > MAX_WEIGHT_KG) return `Maximum ${formatWeight(MAX_WEIGHT_KG, unit)}.`;
   return null;
 }
 
@@ -51,7 +57,11 @@ function validateDate(key: string): string | null {
 export function WeightEntryPage() {
   const navigate = useNavigate();
   const { measurementId } = useParams();
-  const { history, latest, isLoading, error } = useMeasurements();
+  const { history, latest, isLoading: isLoadingMeasurements, error } = useMeasurements();
+  // Le formulaire attend l'unité préférée : sa valeur initiale en dépend.
+  const { weightUnit, isLoading: isLoadingUnits } = useUnitPreferences();
+  const isLoading = isLoadingMeasurements || isLoadingUnits;
+  const formatMeasurement = (kg: number) => formatWeight(kg, weightUnit, weightDecimals(weightUnit));
 
   const isEditing = measurementId !== undefined;
   const editedMeasurement = isEditing
@@ -65,10 +75,10 @@ export function WeightEntryPage() {
       ? "Dernière mesure indisponible."
       : isEditing
         ? editedMeasurement
-          ? `Valeur enregistrée : ${editedMeasurement.weight_kg.toLocaleString("fr-CA")} kg le ${formatLongDate(editedMeasurement.date)}.`
+          ? `Valeur enregistrée : ${formatMeasurement(editedMeasurement.weight_kg)} le ${formatLongDate(editedMeasurement.date)}.`
           : null
         : latest
-          ? `Dernière mesure : ${latest.weight_kg.toLocaleString("fr-CA")} kg le ${formatLongDate(latest.date)}.`
+          ? `Dernière mesure : ${formatMeasurement(latest.weight_kg)} le ${formatLongDate(latest.date)}.`
           : "Aucune mesure enregistrée pour l’instant.";
 
   return (
@@ -79,11 +89,11 @@ export function WeightEntryPage() {
 
       {reference && <p className="text-sm">{reference}</p>}
 
-      {!isEditing ? (
-        <WeightForm />
+      {isLoadingUnits ? null : !isEditing ? (
+        <WeightForm unit={weightUnit} />
       ) : isLoading ? null : editedMeasurement ? (
         // key : réinitialise le formulaire si on passe d'une mesure à une autre.
-        <WeightForm key={editedMeasurement.id} measurement={editedMeasurement} />
+        <WeightForm key={editedMeasurement.id} measurement={editedMeasurement} unit={weightUnit} />
       ) : (
         <p className="mt-6 text-danger" role="alert">
           {error ?? "Cette mesure est introuvable."}
@@ -93,23 +103,31 @@ export function WeightEntryPage() {
   );
 }
 
-function WeightForm({ measurement }: { measurement?: MeasurementRead }) {
+// Exemple de saisie : environ 72,5 kg.
+const PLACEHOLDER: Record<WeightUnit, string> = {
+  [WeightUnit.kg]: "ex. 72,5",
+  [WeightUnit.lbs]: "ex. 160",
+};
+
+function WeightForm({ measurement, unit }: { measurement?: MeasurementRead; unit: WeightUnit }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const isEditing = measurement !== undefined;
 
   const [date, setDate] = useState(measurement?.date ?? todayKey());
-  const [weight, setWeight] = useState(
-    measurement ? String(measurement.weight_kg).replace(".", ",") : "",
-  );
+  // Poids saisi dans l'unité choisie ; en modification, la valeur enregistrée convertie.
+  const initialWeight = measurement ? weightToText(measurement.weight_kg, unit) : "";
+  const [weight, setWeight] = useState(initialWeight);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const weightError = validateWeight(weight);
+  const weightError = validateWeight(weight, unit);
+  // Champ intact : on garde le poids enregistré tel quel, sans l'arrondi de la conversion.
+  const weightUnchanged = measurement !== undefined && weight === initialWeight;
   const dateError = validateDate(date);
   // En modification, rien à enregistrer tant que les valeurs n'ont pas changé.
   const hasChanges =
-    !measurement || date !== measurement.date || parseDecimal(weight) !== measurement.weight_kg;
+    !measurement || date !== measurement.date || !weightUnchanged;
   const canSubmit =
     weight.trim() !== "" && !weightError && !dateError && hasChanges && !isSubmitting;
 
@@ -120,7 +138,10 @@ function WeightForm({ measurement }: { measurement?: MeasurementRead }) {
     setIsSubmitting(true);
     setError(null);
 
-    const payload = { date, weight_kg: parseDecimal(weight) };
+    const payload = {
+      date,
+      weight_kg: measurement && weightUnchanged ? measurement.weight_kg : toKilograms(parseDecimal(weight), unit),
+    };
 
     try {
       let targetUpdate: TargetUpdateRead | null | undefined;
@@ -175,11 +196,11 @@ function WeightForm({ measurement }: { measurement?: MeasurementRead }) {
       </label>
 
       <label className="block">
-        <span className="text-sm font-medium">Poids (kg) <RequiredMark /></span>
+        <span className="text-sm font-medium">Poids ({WEIGHT_UNIT_SYMBOLS[unit]}) <RequiredMark /></span>
         <Input
           type="text"
           inputMode="decimal"
-          placeholder="ex. 72,5"
+          placeholder={PLACEHOLDER[unit]}
           value={weight}
           onChange={(event) => setWeight(event.target.value)}
           className="mt-1"

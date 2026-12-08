@@ -8,24 +8,14 @@ import Card from "../../components/ui/Card";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { useCurrentGoal } from "../../hooks/useCurrentGoal";
 import { useMeasurements } from "../../hooks/useMeasurements";
+import { useUnitPreferences } from "../../hooks/useUnitPreferences";
 import { formatLongDate } from "../../lib/date";
+import { formatWeight, formatWeightDelta, weightDecimals } from "../../lib/measurementUnits";
 import { queryKeys } from "../../lib/queryClient";
 import { notifySaveResult } from "../../lib/targetUpdate";
 import { weightTrend, type WeightTrend } from "../../lib/weightTrend";
 import { measurementService } from "../../services/measurementService";
 import { useToastStore } from "../../stores/toastStore";
-
-function formatWeight(value: number): string {
-  return `${value.toLocaleString("fr-CA", { maximumFractionDigits: 2 })} kg`;
-}
-
-// Écart avec la mesure précédente : « +0,4 kg », « −1,2 kg » ou « = » si identique.
-function formatDelta(delta: number): string {
-  const rounded = Math.round(delta * 10) / 10;
-  if (rounded === 0) return "";
-  const sign = rounded > 0 ? "+" : "−";
-  return `${sign}${Math.abs(rounded).toLocaleString("fr-CA", { minimumFractionDigits: 1 })} kg`;
-}
 
 // Vert si le poids se rapproche de l'objectif, rouge s'il s'en éloigne.
 const TREND_CLASSES: Record<WeightTrend, string> = {
@@ -52,6 +42,11 @@ export function MeasurementsPage() {
   const { measurements, history, isLoading, error: loadError } = useMeasurements();
   // Sans objectif (ou en cas d'erreur), les variations restent en gris.
   const { goal } = useCurrentGoal();
+  // Poids et écarts affichés dans l'unité préférée (les mesures restent en kg).
+  const { weightUnit } = useUnitPreferences();
+  const formatMeasurement = (kg: number) => formatWeight(kg, weightUnit, weightDecimals(weightUnit));
+  // Écart avec la mesure précédente : « +0,4 kg », « −1,2 lb », ou rien si identique.
+  const formatDelta = (deltaKg: number) => formatWeightDelta(deltaKg, weightUnit);
 
   const deleteMutation = useMutation({
     mutationFn: (measurementId: number) => measurementService.deleteMeasurement(measurementId),
@@ -140,7 +135,7 @@ export function MeasurementsPage() {
               // La liste va de la plus récente à la plus ancienne : la précédente est la suivante.
               const previous = history[index + 1];
               const trend = previous ? weightTrend(previous.weight_kg, measurement.weight_kg, goal) : "neutral";
-              const label = `${formatWeight(measurement.weight_kg)} le ${formatLongDate(measurement.date)}`;
+              const label = `${formatMeasurement(measurement.weight_kg)} le ${formatLongDate(measurement.date)}`;
 
               return (
                 <li key={measurement.id} className="flex items-center gap-3 py-3">
@@ -160,7 +155,7 @@ export function MeasurementsPage() {
                       {index === 0 && <span className="text-sm text-muted">Poids actuel</span>}
                     </span>
                     <span className="shrink-0 text-right">
-                      <strong className="block text-foreground">{formatWeight(measurement.weight_kg)}</strong>
+                      <strong className="block text-foreground">{formatMeasurement(measurement.weight_kg)}</strong>
                       {previous && (
                         <span className={`text-sm ${TREND_CLASSES[trend]}`}>
                           {formatDelta(measurement.weight_kg - previous.weight_kg)}
@@ -188,7 +183,7 @@ export function MeasurementsPage() {
       <ConfirmDialog
         open={pendingDelete !== null}
         title="Supprimer cette mesure ?"
-        message={pendingDelete ? `La mesure de ${formatWeight(pendingDelete.weight_kg)} du ${formatLongDate(pendingDelete.date)} sera supprimée.` : ""}
+        message={pendingDelete ? `La mesure de ${formatMeasurement(pendingDelete.weight_kg)} du ${formatLongDate(pendingDelete.date)} sera supprimée.` : ""}
         confirmLabel="Supprimer"
         cancelLabel="Annuler"
         onConfirm={confirmDelete}
