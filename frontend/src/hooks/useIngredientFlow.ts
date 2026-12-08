@@ -4,7 +4,8 @@ import type { PickedFood } from "../lib/recipe";
 
 /*
  * Écran affiché sur une page de recette : la recette elle-même, la recherche
- * d'un ingrédient, ou la fiche d'un ingrédient (nouveau, ou existant via `key`).
+ * d'un ingrédient, le scan de son code-barres, ou la fiche d'un ingrédient
+ * (nouveau, ou existant via `key`).
  *
  * Les écrans restent dans la même page pour ne pas perdre le brouillon d'une
  * nouvelle recette, mais chacun est une entrée de l'historique (location.state) :
@@ -13,6 +14,7 @@ import type { PickedFood } from "../lib/recipe";
 export type IngredientView =
   | { kind: "recipe" }
   | { kind: "search" }
+  | { kind: "scan" }
   | { kind: "entry"; food: PickedFood; quantityG: number; key?: string };
 
 // Écran enregistré dans l'historique, avec sa profondeur depuis l'écran de la recette.
@@ -26,7 +28,7 @@ function readStoredView(state: unknown): StoredView | null {
   const stored = (state as Record<string, unknown>)[STATE_KEY];
   if (!stored || typeof stored !== "object") return null;
   const { kind, depth } = stored as Partial<StoredView>;
-  if ((kind !== "search" && kind !== "entry") || typeof depth !== "number" || depth < 1) return null;
+  if ((kind !== "search" && kind !== "scan" && kind !== "entry") || typeof depth !== "number" || depth < 1) return null;
   return stored as StoredView;
 }
 
@@ -44,10 +46,12 @@ export function useIngredientFlow() {
 
   // Ouvre un écran par-dessus l'écran actuel, en conservant le reste de l'état
   // de navigation (repas et journée du journal).
-  function push(next: StackedView) {
+  // Avec `replace`, l'écran prend la place de l'écran actuel dans l'historique.
+  function push(next: StackedView, { replace = false } = {}) {
     const base = (location.state && typeof location.state === "object" ? location.state : {}) as object;
     navigate(location.pathname + location.search, {
-      state: { ...base, [STATE_KEY]: { ...next, depth: depth + 1 } },
+      replace,
+      state: { ...base, [STATE_KEY]: { ...next, depth: replace ? depth : depth + 1 } },
     });
   }
 
@@ -57,12 +61,15 @@ export function useIngredientFlow() {
     showRecipe: () => {
       if (depth > 0) navigate(-depth);
     },
-    // Depuis la fiche d'un nouvel ingrédient, la recherche est l'écran précédent.
+    // Depuis le scan ou la fiche d'un nouvel ingrédient, la recherche est l'écran précédent.
     showSearch: () => {
-      if (view.kind === "entry" && depth >= 2) navigate(-1);
+      if ((view.kind === "scan" || view.kind === "entry") && depth >= 2) navigate(-1);
       else push({ kind: "search" });
     },
+    showScan: () => push({ kind: "scan" }),
+    // Le produit scanné remplace le scan : le retour depuis sa fiche mène à la
+    // recherche, comme dans le journal, sans rallumer la caméra.
     showEntry: (food: PickedFood, quantityG: number, key?: string) =>
-      push({ kind: "entry", food, quantityG, key }),
+      push({ kind: "entry", food, quantityG, key }, { replace: view.kind === "scan" }),
   };
 }

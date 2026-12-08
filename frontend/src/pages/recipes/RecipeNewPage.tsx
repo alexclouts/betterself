@@ -3,6 +3,7 @@ import { useBeforeUnload, useBlocker, useLocation, useNavigate } from "react-rou
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { RecipeCreate } from "../../api/generated/recipeCreate";
 import { IngredientEntry } from "../../components/recipes/IngredientEntry";
+import { IngredientBarcodeScan } from "../../components/recipes/IngredientBarcodeScan";
 import { IngredientSearch } from "../../components/recipes/IngredientSearch";
 import { RecipeComposition } from "../../components/recipes/RecipeComposition";
 import { RecipeDetailsFields } from "../../components/recipes/RecipeDetailsFields";
@@ -41,7 +42,7 @@ export function RecipeNewPage() {
   const location = useLocation();
   // Repas et journée choisis depuis le journal, relayés pour l'ajout de la recette au journal.
   const journalNavState = readJournalNavState(location.state);
-  const { view, showRecipe, showSearch, showEntry } = useIngredientFlow();
+  const { view, showRecipe, showSearch, showScan, showEntry } = useIngredientFlow();
 
   const [details, setDetails] = useState<RecipeDetailsValues>({
     name: "",
@@ -146,7 +147,21 @@ export function RecipeNewPage() {
         <IngredientSearch
           excludedFoodIds={excludedFoodIds}
           onPick={(food) => showEntry(food, suggestedQuantity(food).grams)}
+          onScan={showScan}
           onBack={showRecipe}
+        />
+        {leaveDialog}
+      </main>
+    );
+  }
+
+  if (view.kind === "scan") {
+    return (
+      <main className="mx-auto w-full max-w-md px-4 py-6">
+        <IngredientBarcodeScan
+          excludedFoodIds={excludedFoodIds}
+          onPick={(food) => showEntry(food, suggestedQuantity(food).grams)}
+          onBack={showSearch}
         />
         {leaveDialog}
       </main>

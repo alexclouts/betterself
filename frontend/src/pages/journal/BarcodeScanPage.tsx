@@ -3,8 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { BarcodeScanner } from "../../components/journal/BarcodeScanner";
 import Button from "../../components/ui/Button";
-import Input from "../../components/ui/Input";
-import { normalizeBarcode } from "../../lib/barcode";
+import { ManualBarcodeForm } from "../../components/journal/ManualBarcodeForm";
 import { readJournalNavState } from "../../lib/journal";
 import { queryKeys } from "../../lib/queryClient";
 import { foodService, type BarcodeLookup } from "../../services/foodService";
@@ -26,8 +25,6 @@ export function BarcodeScanPage() {
 
   // Change à chaque « Scanner un autre produit » : redémarre la caméra.
   const [scanKey, setScanKey] = useState(0);
-  const [manualCode, setManualCode] = useState("");
-  const [manualError, setManualError] = useState<string | null>(null);
 
   const lookup = useMutation({
     mutationFn: async (code: string): Promise<{ code: string; lookup: BarcodeLookup }> => {
@@ -50,24 +47,8 @@ export function BarcodeScanPage() {
   const notFound = outcome && outcome.lookup.status !== "found" ? outcome : null;
   const isScanning = !lookup.isPending && !notFound && !lookup.error;
 
-  function handleCode(code: string) {
-    setManualError(null);
-    lookup.mutate(code);
-  }
-
-  function handleManualSubmit(event: React.SubmitEvent) {
-    event.preventDefault();
-    const code = normalizeBarcode(manualCode);
-    if (!code) {
-      setManualError("Entrez les 8 à 14 chiffres sous le code-barres.");
-      return;
-    }
-    handleCode(code);
-  }
-
   function scanAgain() {
     lookup.reset();
-    setManualCode("");
     setScanKey((key) => key + 1);
   }
 
@@ -81,7 +62,7 @@ export function BarcodeScanPage() {
 
       <h1>Scanner un code-barres</h1>
 
-      {isScanning && <BarcodeScanner key={scanKey} onDetected={handleCode} />}
+      {isScanning && <BarcodeScanner key={scanKey} onDetected={lookup.mutate} />}
 
       {lookup.isPending && (
         <p className="mt-6 text-center" role="status">
@@ -120,32 +101,7 @@ export function BarcodeScanPage() {
       )}
 
       {/* Saisie du code : sans caméra, ou si l'étiquette ne se lit pas. */}
-      {isScanning && (
-        <form onSubmit={handleManualSubmit} className="mt-6 space-y-2 text-left" noValidate>
-          <label className="block">
-            <span className="text-sm font-medium">Saisissez le code</span>
-            <Input
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              placeholder="ex. 0055653170259"
-              value={manualCode}
-              onChange={(event) => setManualCode(event.target.value)}
-              className="mt-1"
-              aria-invalid={manualError !== null}
-            />
-          </label>
-          {manualError && <p className="text-sm text-danger">{manualError}</p>}
-          <Button
-            type="submit"
-            variant="secondary"
-            className="w-full disabled:cursor-not-allowed disabled:opacity-50 mt-2"
-            disabled={manualCode.trim() === ""}
-          >
-            Rechercher
-          </Button>
-        </form>
-      )}
+      {isScanning && <ManualBarcodeForm onSubmit={lookup.mutate} />}
     </main>
   );
 }

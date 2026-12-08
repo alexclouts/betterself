@@ -4,6 +4,7 @@ import type { FoodSearchResult } from "../../api/generated/foodSearchResult";
 import { FoodResultItem } from "../journal/FoodResultItem";
 import Button from "../ui/Button";
 import Input from "../ui/Input";
+import ScanIcon from "../ui/ScanIcon";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { queryKeys } from "../../lib/queryClient";
 import type { PickedFood } from "../../lib/recipe";
@@ -20,6 +21,7 @@ type IngredientSearchProps = {
   // Aliments déjà dans la recette : l'API refuse les doublons.
   excludedFoodIds: Set<string>;
   onPick: (food: PickedFood) => void;
+  onScan: () => void;
   onBack: () => void;
 };
 
@@ -27,7 +29,7 @@ type IngredientSearchProps = {
  * Recherche d'un ingrédient, sur le modèle de « Ajouter un aliment » du journal :
  * historique sans recherche, puis aliments créés et catalogue.
  */
-export function IngredientSearch({ excludedFoodIds, onPick, onBack }: IngredientSearchProps) {
+export function IngredientSearch({ excludedFoodIds, onPick, onScan, onBack }: IngredientSearchProps) {
   const queryClient = useQueryClient();
   const [query, setQuery] = useState("");
   const [isExpanded, setIsExpanded] = useState(false);
@@ -79,8 +81,8 @@ export function IngredientSearch({ excludedFoodIds, onPick, onBack }: Ingredient
 
       <h1>Ajouter un ingrédient</h1>
 
-      {/* Barre de recherche collée sous l'en-tête : on peut chercher à nouveau sans remonter. */}
-      <div className="sticky top-[calc(3.5rem+var(--safe-top))] z-30 -mx-4 mt-2 bg-[var(--bg)] px-4 py-2">
+      {/* Recherche et scan collés sous l'en-tête : on peut chercher à nouveau sans remonter. */}
+      <div className="sticky top-[calc(3.5rem+var(--safe-top))] z-30 -mx-4 mt-2 flex items-center gap-2 bg-[var(--bg)] px-4 py-2">
         <Input
           type="search"
           value={query}
@@ -90,9 +92,18 @@ export function IngredientSearch({ excludedFoodIds, onPick, onBack }: Ingredient
           }}
           placeholder="Rechercher un aliment"
           aria-label="Rechercher un aliment"
-          className="w-full border px-4 py-3"
+          className="w-full min-w-0 flex-1 border px-4 py-3"
           autoFocus
         />
+        <button
+          type="button"
+          onClick={onScan}
+          aria-label="Scanner un code-barres"
+          title="Scanner un code-barres"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-tertiary text-white hover:bg-tertiary-dark"
+        >
+          <ScanIcon className="h-6 w-6" />
+        </button>
       </div>
 
       {isSearching && searchQuery.isFetching && <p className="mt-4">Recherche…</p>}
