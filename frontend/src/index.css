@@ -45,6 +45,10 @@
   --surface-overlay: #ffffff;
   /* Fond des champs de saisie : blanc sur le fond gris, pour le contraste. */
   --field: #ffffff;
+  /* Sélecteur à segments : rail plus sombre que le fond en clair (couleur du fond
+     en sombre), option choisie blanche en clair et plus claire que la carte en sombre. */
+  --segment-track: #E4E4E4;
+  --segment-selected: #ffffff;
 
   --primary: #10b981;
   --primary-dark: #059669;
@@ -113,6 +117,8 @@
     --surface-raised: #353535;
     --surface-overlay: #262626;
     --field: #353535;
+    --segment-track: #161616;
+    --segment-selected: #4a4a4a;
     --border: #525252;
     --code-bg: #1f2028;
     --accent: #b89cff;
