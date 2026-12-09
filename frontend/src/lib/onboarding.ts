@@ -1,16 +1,12 @@
 import type { OnboardingCreate } from "../api/generated/onboardingCreate";
 import type { OnboardingFormState,} from "../context/OnboardingContext";
+import { heightFieldsToCm, parseDecimal, toKilograms } from "./measurementUnits";
 
 /**
  * Librairie pour la gestion de l’onboarding.
  */
 
-const LB_TO_KG = 0.45359237;
-
-export function poundsToKilograms(pounds: number): number {
-  return Number((pounds * LB_TO_KG).toFixed(2));
-}
-
+// Construit la requête : poids en kg et taille en cm entière, quelles que soient les unités choisies.
 export function buildOnboardingCreate(
     form: OnboardingFormState,
 ): OnboardingCreate {
@@ -20,10 +16,12 @@ export function buildOnboardingCreate(
         first_name: form.firstName,
         birth_year: Number(form.birthYear),
         sex: form.sex as OnboardingCreate["sex"],
-        height_cm: Number(form.heightCm),
-        current_weight_kg: poundsToKilograms(Number(form.currentWeightKg),),
-        target_weight_kg: form.targetWeightKg === ""? null : poundsToKilograms(Number(form.targetWeightKg),),
+        height_cm: Math.round(heightFieldsToCm(form.heightUnit, form)),
+        current_weight_kg: toKilograms(parseDecimal(form.currentWeight), form.weightUnit),
+        target_weight_kg: form.targetWeight === ""? null : toKilograms(parseDecimal(form.targetWeight), form.weightUnit),
         activity_level:
         form.activityLevel as OnboardingCreate["activity_level"],
+        weight_unit: form.weightUnit,
+        height_unit: form.heightUnit,
     };
 }

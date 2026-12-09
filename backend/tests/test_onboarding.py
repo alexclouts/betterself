@@ -369,3 +369,71 @@ def test_onboarding_minimum_age_boundary(client: TestClient) -> None:
     payload["birth_year"] = date.today().year - 14
     response = client.post(ONBOARDING_URL, json=payload, headers=auth_headers(access_token))
     assert response.status_code == 201
+
+
+# L'onboarding enregistre les unités choisies dans le profil.
+def test_complete_onboarding_saves_unit_preferences(client: TestClient) -> None:
+    access_token = register_and_login(client)
+    payload = make_onboarding_create_payload()
+    payload["weight_unit"] = "lbs"
+    payload["height_unit"] = "ft_in"
+
+    response = client.post(ONBOARDING_URL, json=payload, headers=auth_headers(access_token))
+    assert response.status_code == 201
+
+    profile = client.get(PROFILE_URL, headers=auth_headers(access_token)).json()
+    assert profile["weight_unit"] == "lbs"
+    assert profile["height_unit"] == "ft_in"
+
+
+# Sans unités dans la requête, le profil reçoit kg et cm.
+def test_complete_onboarding_defaults_to_metric_units(client: TestClient) -> None:
+    access_token = register_and_login(client)
+
+    response = client.post(
+        ONBOARDING_URL,
+        json=make_onboarding_create_payload(),
+        headers=auth_headers(access_token),
+    )
+    assert response.status_code == 201
+
+    profile = client.get(PROFILE_URL, headers=auth_headers(access_token)).json()
+    assert profile["weight_unit"] == "kg"
+    assert profile["height_unit"] == "cm"
+
+
+# Une unité inconnue est refusée.
+def test_onboarding_rejects_unknown_unit(client: TestClient) -> None:
+    payload = make_onboarding_create_payload()
+    payload["weight_unit"] = "stone"
+
+    response = client.post(f"{ONBOARDING_URL}/preview", json=payload)
+    assert response.status_code == 422
+
+
+# Modifier le profil sans unités conserve la préférence ; les fournir la change.
+def test_profile_update_keeps_or_changes_unit_preferences(client: TestClient) -> None:
+    access_token = register_and_login(client)
+    payload = make_onboarding_create_payload()
+    payload["weight_unit"] = "lbs"
+    client.post(ONBOARDING_URL, json=payload, headers=auth_headers(access_token))
+
+    profile_update = {
+        "first_name": "Test",
+        "year_of_birth": 2000,
+        "sex": "male",
+        "height_cm": 180,
+        "activity_level": "moderately_active",
+    }
+    response = client.put(PROFILE_URL, json=profile_update, headers=auth_headers(access_token))
+    assert response.status_code == 200
+    assert response.json()["weight_unit"] == "lbs"
+
+    response = client.put(
+        PROFILE_URL,
+        json={**profile_update, "weight_unit": "kg", "height_unit": "ft_in"},
+        headers=auth_headers(access_token),
+    )
+    assert response.status_code == 200
+    assert response.json()["weight_unit"] == "kg"
+    assert response.json()["height_unit"] == "ft_in"

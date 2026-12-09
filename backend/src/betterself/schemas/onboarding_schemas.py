@@ -8,7 +8,7 @@ from enum import Enum
 from pydantic import BaseModel, Field, field_validator
 from betterself.core.terms import validate_birth_year
 from betterself.schemas.goal_schemas import GoalType, GoalPace
-from betterself.schemas.profile_schemas import Sex
+from betterself.schemas.profile_schemas import HeightUnit, Sex, WeightUnit
 
 # Schéma de lecture du statut d'intégration d'un utilisateur, indiquant quelles étapes ont été complétées et lesquelles manquent.
 class OnboardingStatusRead(BaseModel):
@@ -26,6 +26,10 @@ class OnboardingCreate(BaseModel):
     current_weight_kg: float = Field(ge=30, le=300)
     target_weight_kg: float | None = Field(default=None, ge=30, le=300)
     activity_level: ActivityLevel
+    # Unités choisies pour la saisie. Les valeurs ci-dessus arrivent toujours
+    # en kg et en cm : le client convertit avant l'envoi.
+    weight_unit: WeightUnit = WeightUnit.KG
+    height_unit: HeightUnit = HeightUnit.CM
 
     # Même âge minimal que le profil (conditions d'utilisation).
     @field_validator("birth_year")

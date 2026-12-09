@@ -19,6 +19,22 @@ import { InstallAppSection } from "../../components/profile/InstallAppSection";
 import { PageHeader } from "../../components/navigation/PageHeader";
 import { RequiredMark } from "../../components/ui/RequiredMark";
 import { maxBirthYear } from "../../lib/terms";
+import { HeightInput } from "../../components/ui/HeightInput";
+import { SegmentedControl } from "../../components/ui/SegmentedControl";
+import {
+  HEIGHT_UNIT_LABELS,
+  HEIGHT_UNIT_OPTIONS,
+  HeightUnit,
+  WEIGHT_UNIT_LABELS,
+  WEIGHT_UNIT_OPTIONS,
+  WeightUnit,
+  cmToHeightFields,
+  formatHeight,
+  heightFieldsToCm,
+  toHeightUnit,
+  toWeightUnit,
+  type HeightFields,
+} from "../../lib/measurementUnits";
 
 const SEX_LABELS: Record<Sex, string> = {
   male: "Homme",
@@ -40,13 +56,15 @@ const MIN_BIRTH_YEAR = 1900;
 const MIN_HEIGHT_CM = 100;
 const MAX_HEIGHT_CM = 250;
 
-// Valeurs du formulaire, gardées en texte pendant la saisie.
-type ProfileForm = {
+// Valeurs du formulaire, gardées en texte pendant la saisie. La taille se saisit
+// dans l'unité préférée (heightCm, ou heightFeet et heightInches).
+type ProfileForm = HeightFields & {
   firstName: string;
   yearOfBirth: string;
   sex: Sex;
-  heightCm: string;
   activityLevel: ActivityLevel;
+  weightUnit: WeightUnit;
+  heightUnit: HeightUnit;
 };
 
 function toForm(profile: UserProfileRead): ProfileForm {
@@ -54,22 +72,34 @@ function toForm(profile: UserProfileRead): ProfileForm {
     firstName: profile.first_name ?? "",
     yearOfBirth: String(profile.year_of_birth),
     sex: profile.sex,
-    heightCm: String(Number(profile.height_cm)),
+    ...cmToHeightFields(Number(profile.height_cm)),
     activityLevel: profile.activity_level,
+    weightUnit: toWeightUnit(profile.weight_unit),
+    heightUnit: toHeightUnit(profile.height_unit),
   };
 }
 
-// Accepte la virgule comme séparateur décimal ; NaN si vide ou invalide.
-function parseDecimal(value: string): number {
-  if (value.trim() === "") return NaN;
-  return Number(value.replace(",", "."));
+/*
+ * Taille à envoyer, en cm. En pieds et pouces, la conversion arrondit au pouce :
+ * si les champs n'ont pas bougé, on renvoie la taille enregistrée telle quelle
+ * pour ne pas la modifier (ni recalculer la cible) sans raison.
+ */
+function heightToSubmit(form: ProfileForm, profile: UserProfileRead): number {
+  const saved = Number(profile.height_cm);
+  const untouched = cmToHeightFields(saved);
+  const unchanged =
+    form.heightUnit === HeightUnit.cm
+      ? heightFieldsToCm(HeightUnit.cm, form) === saved
+      : form.heightFeet === untouched.heightFeet && form.heightInches === untouched.heightInches;
+  if (unchanged) return saved;
+  return Math.round(heightFieldsToCm(form.heightUnit, form) * 100) / 100;
 }
 
 // Messages d'erreur par champ (null si valide). Le format du prénom est vérifié par le backend.
 function validate(form: ProfileForm) {
   const maxYear = maxBirthYear();
   const year = Number(form.yearOfBirth);
-  const height = parseDecimal(form.heightCm);
+  const height = heightFieldsToCm(form.heightUnit, form);
 
   return {
     firstName:
@@ -80,7 +110,9 @@ function validate(form: ProfileForm) {
         : null,
     heightCm:
       !Number.isFinite(height) || height < MIN_HEIGHT_CM || height > MAX_HEIGHT_CM
-        ? `Entre ${MIN_HEIGHT_CM} et ${MAX_HEIGHT_CM} cm.`
+        ? form.heightUnit === HeightUnit.cm
+          ? `Entre ${MIN_HEIGHT_CM} et ${MAX_HEIGHT_CM} cm.`
+          : "Entre 3 pi 4 po et 8 pi 2 po (pouces de 0 à 11)."
         : null,
   };
 }
@@ -129,7 +161,7 @@ export function ProfilePage() {
 
   async function handleSubmit(event: React.SubmitEvent) {
     event.preventDefault();
-    if (!form || !canSubmit) return;
+    if (!form || !profile || !canSubmit) return;
 
     setIsSubmitting(true);
     setError(null);
@@ -139,8 +171,10 @@ export function ProfilePage() {
         first_name: form.firstName.trim() || null,
         year_of_birth: Number(form.yearOfBirth),
         sex: form.sex,
-        height_cm: parseDecimal(form.heightCm),
+        height_cm: heightToSubmit(form, profile),
         activity_level: form.activityLevel,
+        weight_unit: form.weightUnit,
+        height_unit: form.heightUnit,
       });
       // Met à jour le cache : l'accueil affiche aussitôt le nouveau prénom.
       queryClient.setQueryData(queryKeys.profile, updated);
@@ -164,8 +198,12 @@ export function ProfilePage() {
           value: `${profile.year_of_birth} (${new Date().getFullYear() - profile.year_of_birth} ans)`,
         },
         { label: "Sexe", value: SEX_LABELS[profile.sex] },
-        { label: "Taille", value: `${Number(profile.height_cm).toLocaleString("fr-CA")} cm` },
+        { label: "Taille", value: formatHeight(Number(profile.height_cm), toHeightUnit(profile.height_unit)) },
         { label: "Niveau d’activité", value: ACTIVITY_LABELS[profile.activity_level] },
+        {
+          label: "Unités",
+          value: `Poids en ${WEIGHT_UNIT_LABELS[toWeightUnit(profile.weight_unit)]}, taille en ${HEIGHT_UNIT_LABELS[toHeightUnit(profile.height_unit)]}`,
+        },
       ]
     : [];
 
@@ -225,21 +263,22 @@ export function ProfilePage() {
             </Select>
           </label>
 
-          <label className="block">
-            <span className="text-sm font-medium">Taille (cm) <RequiredMark /></span>
-            <Input
-              type="text"
-              inputMode="decimal"
-              value={form.heightCm}
-              onChange={(event) => update("heightCm", event.target.value)}
+          <div>
+            <label htmlFor="profile-height" className="text-sm font-medium">
+              Taille ({form.heightUnit === HeightUnit.cm ? "cm" : "pieds et pouces"}) <RequiredMark />
+            </label>
+            <HeightInput
+              id="profile-height"
+              unit={form.heightUnit}
+              value={form}
+              onChange={(patch) => setForm((prev) => (prev ? { ...prev, ...patch } : prev))}
+              invalid={fieldErrors.heightCm !== null}
               className="mt-1"
-              aria-invalid={fieldErrors.heightCm !== null}
-              required
             />
             {fieldErrors.heightCm && (
               <span className="mt-1 block text-sm text-danger">{fieldErrors.heightCm}</span>
             )}
-          </label>
+          </div>
 
           <label className="block">
             <span className="text-sm font-medium">Niveau d’activité <RequiredMark /></span>
@@ -254,9 +293,47 @@ export function ProfilePage() {
             </Select>
           </label>
 
+          <fieldset className="mt-4">
+            <legend className="text-sm font-medium">Unités de mesure</legend>
+            <Card className="mt-2 w-full space-y-2 bg-surface px-3 py-3">
+              <div className="flex items-center justify-between gap-2">
+                <span>Poids</span>
+                <SegmentedControl
+                  label="Unité de poids"
+                  options={WEIGHT_UNIT_OPTIONS}
+                  value={form.weightUnit}
+                  onChange={(value) => update("weightUnit", value)}
+                  color="neutral"
+                  stretch
+                  className="w-36"
+                />
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <span>Taille</span>
+                <SegmentedControl
+                  label="Unité de taille"
+                  options={HEIGHT_UNIT_OPTIONS}
+                  value={form.heightUnit}
+                  onChange={(value) =>
+                    setForm((prev) => {
+                      if (!prev || !profile) return prev;
+                      // Repart de la taille enregistrée si elle n'a pas été modifiée : pas d'arrondi cumulé.
+                      const cm = heightToSubmit(prev, profile);
+                      const fields = Number.isFinite(cm) ? cmToHeightFields(cm) : {};
+                      return { ...prev, heightUnit: value, ...fields };
+                    })
+                  }
+                  color="neutral"
+                  stretch
+                  className="w-36"
+                />
+              </div>
+            </Card>
+          </fieldset>
+
           {error && <p className="text-danger" role="alert">{error}</p>}
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="mt-6 grid grid-cols-2 gap-2">
             <Button type="button" variant="secondary" onClick={() => setForm(null)} disabled={isSubmitting}>
               Annuler
             </Button>
@@ -270,7 +347,6 @@ export function ProfilePage() {
           <Card className="w-full bg-surface">
             <DetailList rows={rows} />
           </Card>
-
 
           <Button className="mt-4 w-full font-bold" onClick={startEditing}>
             Modifier

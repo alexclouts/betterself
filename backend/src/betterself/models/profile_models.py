@@ -14,7 +14,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from betterself.schemas.profile_schemas import Sex, ActivityLevel
+from betterself.schemas.profile_schemas import Sex, ActivityLevel, WeightUnit, HeightUnit
 
 from betterself.core.database import Base
 
@@ -68,6 +68,22 @@ class UserProfile(Base):
         nullable=False,
     )
 
+    # Unités préférées pour afficher et saisir le poids et la taille.
+    # Les valeurs restent stockées en kg et en cm ; seule la présentation change.
+    weight_unit: Mapped[str] = mapped_column(
+        String(3),
+        nullable=False,
+        default=WeightUnit.KG.value,
+        server_default=WeightUnit.KG.value,
+    )
+
+    height_unit: Mapped[str] = mapped_column(
+        String(5),
+        nullable=False,
+        default=HeightUnit.CM.value,
+        server_default=HeightUnit.CM.value,
+    )
+
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
@@ -105,5 +121,13 @@ class UserProfile(Base):
         CheckConstraint(
             "activity_level IN ('sedentary', 'lightly_active', 'moderately_active', 'very_active', 'extremely_active')",
             name="user_profiles_check_activity_level",
+        ),
+        CheckConstraint(
+            "weight_unit IN ('kg', 'lbs')",
+            name="user_profiles_check_weight_unit",
+        ),
+        CheckConstraint(
+            "height_unit IN ('cm', 'ft_in')",
+            name="user_profiles_check_height_unit",
         ),
     )

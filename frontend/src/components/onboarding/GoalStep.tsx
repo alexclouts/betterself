@@ -2,6 +2,8 @@ import { useOnboarding } from "../../context/useOnboarding";
 import Button from "../../components/ui/Button";
 import Select from "../../components/ui/Select";
 import Input from "../ui/Input";
+import type { GoalPace } from "../../api/generated/goalPace";
+import { WEIGHT_UNIT_SYMBOLS, paceLabel, weightBounds } from "../../lib/measurementUnits";
 
 type GoalStepProps = {
     onBack: () => void;
@@ -24,20 +26,7 @@ const goals = [
     },
 ];
 
-const paceOptions = [
-  {
-    value: "slow",
-    label: "0,5 lb / semaine",
-  },
-  {
-    value: "moderate",
-    label: "1 lb / semaine",
-  },
-  {
-    value: "aggressive",
-    label: "1,5 lb / semaine",
-  },
-];
+const paces: GoalPace[] = ["slow", "moderate", "aggressive"];
 
 export function GoalStep({
     onBack,
@@ -53,6 +42,10 @@ export function GoalStep({
 
     // Vérifie si l'objectif sélectionné est un objectif de changement de poids (perte de poids ou gain de muscle)
     const isWeightChangeGoal = form.goalType === "lose_weight" || form.goalType === "gain_muscle";
+
+    // Poids saisis dans l'unité choisie à l'étape précédente.
+    const unit = form.weightUnit;
+    const bounds = weightBounds(unit);
 
     const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -90,7 +83,7 @@ export function GoalStep({
             updateForm({
               goalType: event.target.value as typeof form.goalType,
               pace: "",
-              targetWeightKg: "",
+              targetWeight: "",
             });
           }}
           required
@@ -115,19 +108,20 @@ export function GoalStep({
           htmlFor="currentWeight"
           className="mb-2 block"
         >
-          Poids actuel (lb)
+          Poids actuel ({WEIGHT_UNIT_SYMBOLS[unit]})
         </label>
 
         <Input
           id="currentWeight"
           name="currentWeight"
           type="number"
-          min="1"
+          min={bounds.min}
+          max={bounds.max}
           step="0.1"
-          value={form.currentWeightKg}
+          value={form.currentWeight}
           onChange={(event) => {
             updateForm({
-              currentWeightKg: event.target.value,
+              currentWeight: event.target.value,
             });
           }}
           required
@@ -141,19 +135,20 @@ export function GoalStep({
               htmlFor="targetWeight"
               className="mb-2 block"
             >
-              Poids cible (lb)
+              Poids cible ({WEIGHT_UNIT_SYMBOLS[unit]})
             </label>
 
             <Input
               id="targetWeight"
               name="targetWeight"
               type="number"
-              min="1"
+              min={bounds.min}
+              max={bounds.max}
               step="0.1"
-              value={form.targetWeightKg}
+              value={form.targetWeight}
               onChange={(event) => {
                 updateForm({
-                  targetWeightKg: event.target.value,
+                  targetWeight: event.target.value,
                 });
               }}
               required
@@ -183,12 +178,12 @@ export function GoalStep({
                 Sélectionne un rythme
               </option>
 
-              {paceOptions.map((pace) => (
+              {paces.map((pace) => (
                 <option
-                  key={pace.value}
-                  value={pace.value}
+                  key={pace}
+                  value={pace}
                 >
-                  {pace.label}
+                  {paceLabel(pace, unit)}
                 </option>
               ))}
             </Select>

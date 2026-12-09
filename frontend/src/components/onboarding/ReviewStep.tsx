@@ -1,6 +1,7 @@
 import { useOnboarding } from "../../context/useOnboarding";
 import Button from "../../components/ui/Button";
 import Card from "../ui/Card";
+import { WEIGHT_UNIT_SYMBOLS, formatHeight, heightFieldsToCm, parseDecimal } from "../../lib/measurementUnits";
 
 type ReviewStepProps = {
   onBack: () => void;
@@ -34,6 +35,13 @@ export function ReviewStep({
   isSubmitting = false,
 }: ReviewStepProps) {
   const { goalPreview, form, error, completeOnboarding } = useOnboarding();
+
+  // Taille et poids affichés dans les unités choisies.
+  const heightCm = heightFieldsToCm(form.heightUnit, form);
+  const formatEnteredWeight = (value: string) =>
+    value === ""
+      ? "Non défini"
+      : `${parseDecimal(value).toLocaleString("fr-CA", { maximumFractionDigits: 1 })} ${WEIGHT_UNIT_SYMBOLS[form.weightUnit]}`;
 
 
   const handleSubmit = async (
@@ -107,7 +115,7 @@ export function ReviewStep({
 
               <li>
                 <strong>Taille :</strong>{" "}
-                {form.heightCm || "Non définie"} cm
+                {Number.isFinite(heightCm) ? formatHeight(heightCm, form.heightUnit) : "Non définie"}
               </li>
 
               <li>
@@ -122,12 +130,12 @@ export function ReviewStep({
 
               <li>
                 <strong>Poids :</strong>{" "}
-                {form.currentWeightKg || "Non défini"} kg
+                {formatEnteredWeight(form.currentWeight)}
               </li>
 
               <li>
                 <strong>Poids cible :</strong>{" "}
-                {form.targetWeightKg || "Non défini"} kg
+                {formatEnteredWeight(form.targetWeight)}
               </li>
 
               <li>

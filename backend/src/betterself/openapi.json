@@ -3753,6 +3753,14 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "HeightUnit": {
+        "type": "string",
+        "enum": [
+          "cm",
+          "ft_in"
+        ],
+        "title": "HeightUnit"
+      },
       "MealType": {
         "type": "string",
         "enum": [
@@ -4151,6 +4159,14 @@
           },
           "activity_level": {
             "$ref": "#/components/schemas/ActivityLevel"
+          },
+          "weight_unit": {
+            "$ref": "#/components/schemas/WeightUnit",
+            "default": "kg"
+          },
+          "height_unit": {
+            "$ref": "#/components/schemas/HeightUnit",
+            "default": "cm"
           }
         },
         "type": "object",
@@ -5021,6 +5037,12 @@
           "activity_level": {
             "$ref": "#/components/schemas/ActivityLevel"
           },
+          "weight_unit": {
+            "$ref": "#/components/schemas/WeightUnit"
+          },
+          "height_unit": {
+            "$ref": "#/components/schemas/HeightUnit"
+          },
           "updated_at": {
             "type": "string",
             "format": "date-time",
@@ -5035,6 +5057,8 @@
           "sex",
           "height_cm",
           "activity_level",
+          "weight_unit",
+          "height_unit",
           "updated_at"
         ],
         "title": "UserProfileRead"
@@ -5092,6 +5116,32 @@
             "examples": [
               "moderately_active"
             ]
+          },
+          "weight_unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WeightUnit"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "lbs"
+            ]
+          },
+          "height_unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HeightUnit"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "cm"
+            ]
           }
         },
         "type": "object",
@@ -5135,6 +5185,12 @@
           "activity_level": {
             "$ref": "#/components/schemas/ActivityLevel"
           },
+          "weight_unit": {
+            "$ref": "#/components/schemas/WeightUnit"
+          },
+          "height_unit": {
+            "$ref": "#/components/schemas/HeightUnit"
+          },
           "updated_at": {
             "type": "string",
             "format": "date-time",
@@ -5159,6 +5215,8 @@
           "sex",
           "height_cm",
           "activity_level",
+          "weight_unit",
+          "height_unit",
           "updated_at"
         ],
         "title": "UserProfileUpdatedRead"
@@ -5279,6 +5337,14 @@
           "password"
         ],
         "title": "VerifyEmailRequest"
+      },
+      "WeightUnit": {
+        "type": "string",
+        "enum": [
+          "kg",
+          "lbs"
+        ],
+        "title": "WeightUnit"
       }
     },
     "securitySchemes": {

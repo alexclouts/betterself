@@ -49,6 +49,8 @@
      en sombre), option choisie blanche en clair et plus claire que la carte en sombre. */
   --segment-track: #E4E4E4;
   --segment-selected: #ffffff;
+  /* Option non choisie : couleur du texte secondaire (suit le mode sombre). */
+  --segment-unselected: var(--muted);
 
   --primary: #10b981;
   --primary-dark: #059669;

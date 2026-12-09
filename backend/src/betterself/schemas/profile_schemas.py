@@ -21,7 +21,19 @@ class ActivityLevel(str, Enum):
     MODERATELY_ACTIVE = "moderately_active"
     VERY_ACTIVE = "very_active"
     EXTREMELY_ACTIVE = "extremely_active"
-    
+
+
+# Unité d'affichage et de saisie du poids. Les poids restent stockés en kg.
+class WeightUnit(str, Enum):
+    KG = "kg"
+    LB = "lbs"
+
+
+# Unité d'affichage et de saisie de la taille. La taille reste stockée en cm.
+class HeightUnit(str, Enum):
+    CM = "cm"
+    FT_IN = "ft_in"
+
 
 """
 Représentation d'un profil utilisateur renvoyée par l'API.
@@ -35,6 +47,8 @@ class UserProfileRead(BaseModel):
     sex: Sex
     height_cm: Decimal
     activity_level: ActivityLevel
+    weight_unit: WeightUnit
+    height_unit: HeightUnit
     updated_at: datetime
 
 
@@ -62,7 +76,7 @@ class UserProfileUpdate(BaseModel):
     sex: Sex = Field(
         examples=["male"],
     )
-
+    # Validation de grandeur : la taille doit être comprise entre 100 et 250 cm.
     height_cm: Decimal = Field(
         ge=100,
         le=250,
@@ -73,12 +87,24 @@ class UserProfileUpdate(BaseModel):
         examples=["moderately_active"],
     )
 
+    # Préférences d'unités : None conserve la valeur actuelle (kg et cm à la création).
+    weight_unit: WeightUnit | None = Field(
+        default=None,
+        examples=["lbs"],
+    )
 
+    height_unit: HeightUnit | None = Field(
+        default=None,
+        examples=["cm"],
+    )
+
+    # Validateur pour l'année de naissance : utilise la fonction utilitaire validate_birth_year.
     @field_validator("year_of_birth")
     @classmethod
     def validate_year_of_birth(cls, value: int) -> int:
         return validate_birth_year(value)
 
+    # Validateur pour le prénom : supprime les espaces superflus et vérifie les caractères autorisés.
     @field_validator("first_name")
     @classmethod
     def validate_first_name(cls, value: str | None) -> str | None:
