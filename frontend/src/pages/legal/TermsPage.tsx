@@ -9,7 +9,7 @@ import { TERMS_EFFECTIVE_DATE, TERMS_VERSION } from "../../lib/terms";
  * IMPORTANT : ce texte est une première version rédigée à partir du code de
  * l'application. Ce n'est pas un avis juridique. Il doit être relu (idéalement
  * par une personne compétente en droit québécois de la vie privée) et chaque
- * marqueur « [À COMPLÉTER : …] » doit être rempli avant la mise en production.
+ * nouveau marqueur « [À COMPLÉTER : …] » doit être rempli avant la mise en production.
  *
  * Le texte décrit seulement ce que l'application fait vraiment. Si une donnée,
  * un fournisseur ou un traitement change dans le code, mettre ce texte à jour,
@@ -331,13 +331,14 @@ export function TermsPage() {
                     <List>
                         <li>
                             <strong>Hébergement :</strong> l'application et sa base de données sont
-                            hébergées par un fournisseur infonuagique. [À COMPLÉTER : fournisseur
-                            d'hébergement et région.]
+                            hébergées par Amazon Web Services (AWS Lightsail), dans la région Canada
+                            (Centre), à Montréal.
                         </li>
                         <li>
                             <strong>Courriels :</strong> les courriels du compte sont transmis par un
-                            fournisseur d'envoi de courriels, qui reçoit votre adresse et le contenu
-                            du message. [À COMPLÉTER : fournisseur SMTP.]
+                            fournisseur d'envoi de courriels, Amazon Simple Email Service (Amazon SES),
+                            dans la même région, à Montréal. Il reçoit votre adresse et le contenu
+                            du message.
                         </li>
                         <li>
                             <strong>Open Food Facts :</strong> une copie de la base publique est
@@ -370,12 +371,12 @@ export function TermsPage() {
 
                     <Subheading>Où et combien de temps</Subheading>
                     <p>
-                        Vos renseignements peuvent être hébergés à l'extérieur du Québec, et même du
-                        Canada. Avant de communiquer des renseignements personnels à l'extérieur du
-                        Québec, la Loi 25 exige une évaluation des facteurs relatifs à la vie privée,
-                        qui vérifie notamment qu'ils y bénéficient d'une protection adéquate. [À
-                        COMPLÉTER : fournisseur d'hébergement et région, et résultat de l'évaluation
-                        des facteurs relatifs à la vie privée.]
+                        Vos renseignements sont hébergés au Québec, dans les centres de données
+                        d'Amazon Web Services à Montréal (région Canada, Centre). C'est aussi le cas
+                        de la base de données, des copies de sauvegarde et de l'envoi des courriels.
+                        Ils ne sont pas communiqués à l'extérieur du Québec. Si cela devait changer,
+                        une évaluation des facteurs relatifs à la vie privée serait réalisée au
+                        préalable, comme l'exige la Loi 25, et cette politique serait mise à jour.
                     </p>
                     <p>
                         Vos renseignements personnels sont conservés tant que votre compte existe et 
