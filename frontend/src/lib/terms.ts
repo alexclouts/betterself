@@ -8,10 +8,10 @@
  * (pages/legal/TermsPage.tsx), changer la version ici et dans le backend, ainsi
  * que la date d'entrée en vigueur.
  */
-export const TERMS_VERSION = "1.0";
+export const TERMS_VERSION = "1.1";
 
 // Date d'entrée en vigueur de cette version (AAAA-MM-JJ).
-export const TERMS_EFFECTIVE_DATE = "2026-11-29";
+export const TERMS_EFFECTIVE_DATE = "2026-12-11";
 
 // Adresse de la page des conditions, et ancre de la politique de confidentialité.
 export const TERMS_PATH = "/conditions";

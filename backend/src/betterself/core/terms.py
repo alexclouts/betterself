@@ -8,7 +8,7 @@ les deux en même temps, à chaque modification du texte.
 """
 from datetime import date
 
-TERMS_VERSION = "1.0"
+TERMS_VERSION = "1.1"
 
 # Âge minimal pour utiliser BetterSelf, selon les conditions d'utilisation : au Québec,
 # une personne de moins de 14 ans ne peut consentir seule à la collecte de ses
