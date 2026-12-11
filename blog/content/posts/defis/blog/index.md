@@ -1,5 +1,5 @@
 ---
-title: "Présentation du Blog"
+title: "Présentation du blog"
 header: ""
 date: 2026-10-04T14:30:00.000Z
 description: "Une vidéo de présentation du blog, suivie de la correction d'un bogue de navigation dans la section « Étapes du projet »."
@@ -18,9 +18,7 @@ width="500">}}
 
 La publication que je vous partage aujourd'hui présente les derniers préparatifs avant d'entâmer le développement de l'application `BetterSelf`. Dans le cadre d'une vidéo explicative, je vous explique les fonctionnalités du blog et les choix que j'ai fait afin de construire le site.
 
-Trouvez le lien vers la vidéo YouTube [ici](https://www.youtube.com/watch?v=CSiVBhjG1qg "Vidéo 1: Présentation du Blog").
-
-{{< youtube-card id="CSiVBhjG1qg" title="Vidéo 1: Présentation du Blog" >}}
+{{< youtube-card id="CSiVBhjG1qg" title="Présentation du blog" >}}
 
 ## Erreur de navigation
 

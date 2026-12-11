@@ -21,6 +21,8 @@ width="500">}}
 
 Cet article vise à décrire les problèmes rencontrés depuis le début de la session. Au total, **30** problèmes ont été discutés. Le tableau suivant recense, en ordre chronologique, les problèmes décrits dans les articles de ce blogue depuis le Jalon 1.
 
+_NB: Tableau construit par l'IA_.
+
 | #   | Date                | Problème                                                                                                               | Cause                                                                                                                       | Solution                                                                                                | Article                                                                                           |
 | --- | ------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | 1   | 26 septembre 2026   | `uv init` crée `src/betterself/__init__.py` au lieu de `main.py`, et le pipeline CI échoue sur `from main import ...`. | Le chemin d'importation ne correspondait pas à la structure générée par `uv`.                                               | Importer les fonctions avec `from betterself import ...`.                                               | [Premiers défis : uv, Git et l'IA]({{< relref "/posts/defis/github_commits" >}})                  |

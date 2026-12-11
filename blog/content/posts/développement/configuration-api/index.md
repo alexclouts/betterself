@@ -20,9 +20,7 @@ width="500">}}
 
 # Déploiement du projet
 
-Je vous invite à consulter la [Vidéo 2: Données et début de conception](https://youtu.be/KnhiKsN72_A). Celle-ci vous présente brièvement la progression réalisée au cours des dernières semaines. Bon visionnement.
-
-{{< youtube-card id="KnhiKsN72_A" title="Vidéo 2: Données et début de conception" >}}
+{{< youtube-card id="KnhiKsN72_A" title="Architecture des données et début de conception" >}}
 
 ## Un premier problème
 

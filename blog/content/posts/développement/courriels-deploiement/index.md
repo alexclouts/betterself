@@ -25,6 +25,8 @@ width="500">}}
 
 Cet article décrit les dernières étapes qui précèdent le déploiement de la première version de BetterSelf. J'aborderai la mise en place du mécanisme permettant de confirmer le courriel de l'utilisation lors de la création de son compte et les décisions que j'ai dû prendre en lien avec cette étape. Le deuxième sujet important porte sur le choix de la solution d'hébergement de l'application. Il est important de mentionner que la décision finale n'a pas été celle qui était prévue initialement durant l'étape de l'élaboration des choix techniques. Ce changement sera d'ailleurs expliqué en détails. Je conclus finalement en élaborant davantage sur ma vision future de l'application.
 
+{{< youtube-card id="I0WJ_cGlqkE" title="Envoi de courriels et politique de confidentialité" >}}
+
 ## Confirmation du courriel
 
 Une bonne pratique à mettre en place est de confirmer l'adresse courriel d'un utilisateur. Sans cela, n'importe qui pourrait se créer un nouveau compte associé au courriel d'un inconnu. Cette confirmation est aussi importante pour des raisons de sécurité.
