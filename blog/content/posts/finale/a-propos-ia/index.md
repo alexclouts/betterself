@@ -28,7 +28,7 @@ Cet article est le bilan de ces dernières semaines. Je nommerai les tâches pou
 
 ## Méthode de travail
 
-Dans le cadre de ce travail, j'ai surtout utilisé l'IA afin d'**améliorer les méthodes de travail que j'ai adopté au fil du temps**. Afin de réussir à concevoir seul une application fonctionnelle et véritablement utile dans les délais attendus par le cours, je n'ai pas eu le choix de réfléchir à des manières d'optimiser ma stratégie de développement. Quoi de mieux que l'IA pour m'apprendre à utiliser l'IA plus efficacement?
+Dans le cadre de ce travail, j'ai surtout utilisé l'IA afin d'**améliorer les méthodes de travail que j'ai adopté au fil du temps**. Pour réussir à concevoir, seul, une application fonctionnelle et véritablement utile dans les délais pévus du cours, je n'ai pas eu le choix de réfléchir à des manières d'optimiser ma stratégie de développement. Quoi de mieux que l'IA pour m'apprendre à utiliser l'IA plus efficacement?
 
 ### Le passage à Claude Code
 
@@ -52,25 +52,25 @@ Malheureusement, cette approche n'a pas duré très longtemps. À un certain mom
 Copilot was unable to review this pull request because the user who requested the review has insufficient remaining quota. Try requesting a review at a lower effort level.
 ```
 
-Par souci d'économie budgétaire, j'ai choisi de renoncer à cette façon de faire et de plutôt m'occuper de la révision moi-même.
+Par souci d'économie budgétaire, j'ai choisi de renoncer à cette façon de faire et de plutôt m'occuper de la révision moi-même. Je reviendrai sur ce sujet un peu plus loin.
 
 ### Les agents en parallèle
 
 **29 novembre 2026**
 
-J'ai posé une question qui a changé ma façon de travailler avec l'IA : « Comment ferais-je pour donner une autre tâche à un agent pendant que tu règles des correctifs ? » Jusque-là, je travaillais en série. Je confiais une tâche à Claude, j'attendais, je révisais, puis je passais à la suivante. Initialement, j'ai posé cette question puisque j'avais l'impression d'être _moins productif_ lorsque j'attendais que Claude ait terminé d'apporter ses correctifs.
+J'ai posé une question qui a changé ma façon de travailler avec l'IA : « _Comment ferais-je pour donner une autre tâche à un agent pendant que tu règles des correctifs ?_ » Jusque-là, je travaillais en série. Je confiais une tâche à Claude, j'attendais, je révisais, puis je passais à la suivante. Initialement, j'avais l'impression d'être _moins productif_ lorsque j'attendais que Claude ait terminé d'apporter ses correctifs.
 
 La réponse a été d'utiliser des **worktrees git** : Chaque agent reçoit son propre répertoire de travail et sa propre branche, sans qu'ils empiètent sur le travail de l'autre. J'ai donc lancé deux agents en même temps.
 
-Le premier devait ajouter le bouton « Afficher le mot de passe » (_représenté par un oeil dans le champ d'écriture_) et nettoyer les variables non utilisées sur la page. Je lui avais demandé de me consulter avant de toucher à toute autre variable que celles qu'on avait convenues initialement. Je gardais ainsi la décision sur les changements plus décisifs.
+**Le premier** devait ajouter le bouton « Afficher le mot de passe » (_représenté par un oeil dans le champ d'écriture_) et nettoyer les variables non utilisées sur la page. Je lui avais demandé de me consulter avant de toucher à toute autre variable que celles qu'on avait convenues initialement. Je gardais ainsi la décision sur les changements plus décisifs.
 
-Le second devait rédiger les conditions d'utilisation et la politique de confidentialité, en tenant compte de la **Loi 25**. Certaines informations à mon sujet lui étaient inconnues. Il les a donc marquées [À COMPLÉTER] au lieu de les inventer. C'est exactement le comportement que je voulais d'une IA qui rédige un document pouvant avoir des impacts juridiques.
+**Le second** devait rédiger les conditions d'utilisation et la politique de confidentialité, en tenant compte de la **Loi 25**. Certaines informations à mon sujet lui étaient inconnues. Il les a donc marquées `[À COMPLÉTER]` au lieu de les inventer. C'est exactement le comportement que je voulais d'une IA qui rédige un document pouvant avoir des impacts juridiques.
 
 #### Le revers
 
 Tout n'a pas été aussi fluide que j'espérais. Quand j'ai voulu tester la branche du second agent, git m'a répondu : `fatal: 'feature/conformite-politique' is already used by worktree… `. Une branche occupée par un agent ne peut pas être extraite ailleurs. Je ne pouvais donc pas la tester tant que l'agent la gardait.
 
-J'ai compris que le parallélisme peut me faire gagner du temps, mais le coût à payer est parfois celui d'une complexité de gestion supplémentaire qui ne vaut pas la peine. La révision devient également une tâche plus fastidieuse, car elle nécessite de diviser son attention entre plusieurs composantes qui ne jouent pas le même rôle au sein du projet.
+J'ai compris que le parallélisme peut me faire gagner du temps, mais le coût à payer est parfois celui d'une complexité de gestion supplémentaire qui ne vaut pas la peine. La révision devient également une tâche plus fastidieuse, car elle nécessite de diviser son attention entre plusieurs composantes qui ne jouent pas le même rôle au sein du projet. La [transcription de session](transcript-worktree.html) est disponible à ce sujet.
 
 # Les tâches accomplies
 
