@@ -64,13 +64,13 @@ La réponse a été d'utiliser des **worktrees git** : Chaque agent reçoit son 
 
 **Le premier** devait ajouter le bouton « Afficher le mot de passe » (_représenté par un oeil dans le champ d'écriture_) et nettoyer les variables non utilisées sur la page. Je lui avais demandé de me consulter avant de toucher à toute autre variable que celles qu'on avait convenues initialement. Je gardais ainsi la décision sur les changements plus décisifs.
 
-**Le second** devait rédiger les conditions d'utilisation et la politique de confidentialité, en tenant compte de la **Loi 25**. Certaines informations à mon sujet lui étaient inconnues. Il les a donc marquées `[À COMPLÉTER]` au lieu de les inventer. C'est exactement le comportement que je voulais d'une IA qui rédige un document pouvant avoir des impacts juridiques.
+**Le second** devait rédiger les conditions d'utilisation et la politique de confidentialité, en tenant compte de la **Loi 25**. Certaines informations à mon sujet lui étaient inconnues. Il les a donc marquées `[À COMPLÉTER]` au lieu de les inventer. C'est exactement le comportement que je voulais d'une IA qui rédige un document pouvant avoir des impacts juridiques. La [transcription de session](transcript-agents-paralleles.html) présente cet échange avec Claude.
 
 #### Le revers
 
 Tout n'a pas été aussi fluide que j'espérais. Quand j'ai voulu tester la branche du second agent, git m'a répondu : `fatal: 'feature/conformite-politique' is already used by worktree… `. Une branche occupée par un agent ne peut pas être extraite ailleurs. Je ne pouvais donc pas la tester tant que l'agent la gardait.
 
-J'ai compris que le parallélisme peut me faire gagner du temps, mais le coût à payer est parfois celui d'une complexité de gestion supplémentaire qui ne vaut pas la peine. La révision devient également une tâche plus fastidieuse, car elle nécessite de diviser son attention entre plusieurs composantes qui ne jouent pas le même rôle au sein du projet. La [transcription de session](transcript-worktree.html) est disponible à ce sujet.
+J'ai compris que le parallélisme peut me faire gagner du temps, mais le coût à payer est parfois celui d'une complexité de gestion supplémentaire qui ne vaut pas la peine. La révision devient également une tâche plus fastidieuse, car elle nécessite de diviser mon attention entre plusieurs composantes qui ne jouent pas le même rôle au sein du projet. La [transcription de session](transcript-worktree.html) est disponible à ce sujet.
 
 # Les tâches accomplies
 
@@ -82,15 +82,15 @@ Au fil des semaines, j'ai confié à l'IA des tâches très variées. La concept
 
 ### Itérations rapides du UI
 
-L'IA m'a aussi été d'une grande utilité afin d'apporter des modifications rapides de l'interface. Une fois le MVP constitué, j'ai effectué près de 80 demandes ciblées afin de modifier certains aspects visuels de l'application (ex: barres de proportion des macronutriments et les couleurs associées, mise en place d'un bouton "Retour" fixe, le sélecteur d'unité `SegmentedControl`, changement du _font_, etc.) En quelques heures, je suis parvenu à accomplir ce qui m'aurait pris plusieurs jours de travail autrefois. D'ailleurs, ce sujet est abordé dans mon article portant sur l'[intégration du Barcode Reader](https://alexcloutier.com/legourmet/posts/développement/scan-code-barres/).
+L'IA m'a aussi été d'une grande utilité afin d'apporter des modifications rapides sur l'interface. Une fois le MVP constitué, j'ai effectué près de 80 demandes ciblées afin de modifier certains aspects visuels de l'application (ex: barres de proportion des macronutriments et les couleurs associées, mise en place d'un bouton "Retour" fixe, le sélecteur d'unité `SegmentedControl`, changement du _font_, etc.) En quelques heures, je suis parvenu à accomplir ce qui m'aurait pris plusieurs jours de travail autrefois. D'ailleurs, ce sujet est abordé dans mon article portant sur l'[intégration du Barcode Reader](https://alexcloutier.com/legourmet/posts/développement/scan-code-barres/) à la section `Amélioration du UI/UX`.
 
 ### Infrastructure et DevOps
 
-Du côté de l'infrastructure, Claude m'a aidé à configurer le serveur _Lightsail_ avec _CloudFormation_ avant d'effectuer la migration du projet sur celui-ci. Il m'a aussi aidé à configurer le service **SES** avec DKIM, MAIL FROM et DMARC et à faire ma demande pour sortir du _sandbox_ imposé par AWS d'emblée. Avec un accès direct à mon compte, il s'est aussi occupé de fixer un budget AWS et de mettre _CloudWatch_ en place afin de m'envoyer des alertes lorsque c'est nécessaire. Encore une fois, l'économie de temps est le plus grand avantage que l'IA m'a procuré. Puisque je n'ai jamais déployé de site Web auparavant, la plupart de ces détails techniques m'étaient inconnus.
+Du côté de l'infrastructure, Claude m'a aidé à configurer le serveur _Lightsail_ avec _CloudFormation_ avant d'effectuer la migration du projet sur celui-ci. Il m'a aussi aidé à configurer le service **SES** avec DKIM, MAIL FROM et DMARC et à faire ma demande pour sortir du _sandbox_ imposé par AWS d'emblée. Avec un accès direct à mon compte, il s'est aussi occupé de fixer un budget AWS et de mettre _CloudWatch_ en place afin de m'envoyer des alertes lorsque c'est nécessaire. Encore une fois, l'économie de temps est le plus grand avantage que l'IA m'a procuré. Puisque je n'avais jamais déployé de site Web auparavant, la plupart de ces étapes m'étaient inconnus.
 
 ### Des conseils techniques
 
-Une des tâches les plus importantes, à mon avis, était de me conseiller sur le choix des technologies mises en place. À plusieus reprises je lui ai demandé de me décrire les avantages et les inconvénients des stratégies que je voulais implémenter. Ce fût le cas, par exemple, de l'intégration d'un `Raspberry Pi` que je lui ai suggéré. L'idée initiale était d'utiliser le _Pi_ comme serveur pour héberger les données provenant d'**OpenFoodFacts**. Elle allait aussi s'occuper d'effectuer certaines opérations, telles que les mises à jour hebdomadaires des données auxquelles mon application aura accès. Cette situation fait d'ailleurs l'objet d'une [transcription de session](transcript-raspberry-pi.html) portant sur ma conversation avec l'IA à ce sujet. De plus, après avoir considéré mes critères pour le choix d'un hébergeur, Claude m'a aidé à trancher entre _Railway_, _OVHCloud_, _AWS_ et _Patrii Cloud_ après avoir évalué le coût mensuel de chaque option. Ce choix fait aussi l'objet d'une [ADR](https://github.com/alexclouts/betterself/blob/main/docs/adr/aws-lightsail-hosting/index.md) et d'une [transcription](transcript-choix-hebergeur.html).
+Une des tâches les plus importantes, à mon avis, était de me conseiller sur le choix des technologies à mettre en place. À plusieus reprises je lui ai demandé de me décrire les avantages et les inconvénients des stratégies que je voulais implémenter. Ce fût le cas, par exemple, de l'intégration d'un `Raspberry Pi` que je lui ai suggéré. L'idée initiale était d'utiliser le _Pi_ comme serveur pour héberger les données provenant d'**OpenFoodFacts**. Elle allait aussi s'occuper d'effectuer certaines opérations, telles que les mises à jour hebdomadaires des données auxquelles mon application a accès. Cette situation fait d'ailleurs l'objet d'une [transcription de session](transcript-raspberry-pi.html) portant sur ma conversation avec l'IA à ce sujet. De plus, après avoir considéré mes critères pour le choix d'un hébergeur, Claude m'a aidé à trancher entre _Railway_, _OVHCloud_, _AWS_ et _Patrii Cloud_ après avoir évalué le coût mensuel de chaque option. Ce choix fait aussi l'objet d'une [ADR](https://github.com/alexclouts/betterself/blob/main/docs/adr/aws-lightsail-hosting/index.md) et d'une [transcription](transcript-choix-hebergeur.html).
 
 Je vous invite aussi à consulter l'article portant sur l'[envoi de courriels et déploiement](https://alexcloutier.com/legourmet/posts/développement/courriels-deploiement/) pour en savoir davantage sur le choix de l'hébergeur et sur la mise en place de l'infrastructure.
 
@@ -100,7 +100,7 @@ Je vous invite aussi à consulter l'article portant sur l'[envoi de courriels et
 
 ### Débogage sur les appareils
 
-Finalement, l'IA m'a aidé à configurer les environnements de test sur les différentes plateformes utilisées. La particularité du projet est qu'il est conçu pour être majoritairement utilisé sur sa **version mobile**. D'ailleurs, la méthode utilisée n'est pas la même pour iOS que pour Android, ce qui a entraîné des défis supplémentaires impliquant, entre autre, le recours au _port forwarding_ et à une connexion USB pour visualiser l'application en développement. Une [transcription de session](transcript-debogage-mobile.html) décrivant cette partie est disponible. De plus, la section [Premier pas sur mobile](https://alexcloutier.com/legourmet/posts/développement/scan-code-barres/) de mon article élabore ce sujet davantage.
+Finalement, l'IA m'a aidé à configurer les environnements de test sur les différentes plateformes utilisées. La particularité du projet est qu'il est conçu pour être majoritairement utilisé sur sa **version mobile**. D'ailleurs, la méthode utilisée n'est pas la même pour iOS que pour Android, ce qui a entraîné des défis supplémentaires impliquant, entre autre, le recours au _port forwarding_ et à une connexion USB pour visualiser l'application en développement. Une [transcription de session](transcript-debogage-mobile.html) décrivant cette partie est disponible. De plus, la section **Premier pas sur mobile** de [mon article](https://alexcloutier.com/legourmet/posts/développement/scan-code-barres/) élabore ce sujet davantage.
 
 # Surprises et déceptions
 
@@ -108,7 +108,9 @@ Plusieurs événements ont suscité des surprises et des réflexions intéressan
 
 ### La race condition des aliments
 
-Cette situation a déjà été abordé au sein de mon compte-rendu du **Jalon 3** et de l'article intitulé [Les ramifications du frontend](https://alexcloutier.com/legourmet/posts/développement/ramifications-frontend/) donc j'en parlerai que brièvement ici. Le problème identifié par Claude est certainement celui qui m'a le plus étonné. Dans un contexte où le temps dédié aux tests est plus limité, ce genre de bogue peut facilement _passer entre les craques du tapis_. J'étais content que l'IA me suggère de passer à **TanStack Query** pour contourner les limitations imposées par mon code. La [transcription de cette situation](https://alexcloutier.com/legourmet/posts/développement/remise-jalon-3/transcript-resultats-melanges.html) est disponible également.
+**15 novembre 2026**
+
+Cette situation a déjà été abordé au sein de mon compte-rendu du **Jalon 3** et de l'article intitulé [Les ramifications du frontend](https://alexcloutier.com/legourmet/posts/développement/ramifications-frontend/) donc j'en parlerai que brièvement ici. Le problème identifié par Claude est certainement celui qui m'a le plus étonné. Dans un contexte où le temps dédié aux tests est plus limité, ce genre de bogue peut facilement _passer entre les craques du tapis_. J'étais content que l'IA me suggère de passer à **TanStack Query** pour contourner les limitations imposées par mon code. La [transcription de session](https://alexcloutier.com/legourmet/posts/développement/remise-jalon-3/transcript-resultats-melanges.html) est disponible également.
 
 ### Les nuances du Raspberry Pi
 
@@ -122,7 +124,7 @@ L'IA ne m'a pas simplement donné raison. Elle l'a **déconseillé pour l'héber
 
 **22 novembre 2026**
 
-Quand j'ai considéré mes options au sujet de l'utilisation des données d'_OpenFoodFacts_, l'IA m'a initialement dit, le 17 novembre 2026, que la recherche par code-barres offerte par l'API était beaucoup plus permissive que la recherche par mot-clés. Quelques jours plus tard, durant une conversation portant sur le même sujet, Claude a reconnu son erreur et s'est corrigé lui-même. En réalité, la limite n'était pas si différente : elle permettait seulement 15 requêtes/minute par adresse IP. Cependant, celle-ci est partagée entre tous les utilisateurs de l'application, ce qui signifie qu'elle est très limitée. La [transcription de session](transcript-correction-code-barres.html) est disponible à ce sujet. On y trouve mes 2 questions ainsi que les réponses offertes par Claude.
+Quand j'ai considéré mes options au sujet de l'utilisation des données d'_OpenFoodFacts_, l'IA m'a initialement dit, le 17 novembre dernier, que la recherche par code-barres offerte par l'API était **beaucoup plus permissive** que la recherche par mot-clés. Quelques jours plus tard, durant une conversation portant sur le même sujet, Claude a reconnu son erreur et s'est corrigé lui-même. En réalité, la limite n'était pas si différente : elle permettait seulement 15 requêtes/minute par adresse IP. Cependant, celle-ci est partagée entre tous les utilisateurs de l'application, ce qui signifie qu'elle est très limitée. La [transcription de session](transcript-correction-code-barres.html) est disponible à ce sujet. On y trouve mes 2 questions ainsi que les réponses offertes par Claude.
 
 ### La sécurité de SMTP
 
@@ -156,8 +158,24 @@ Il ne faut pas compter sur l'IA pour écrire du code sans aucune faille. C'est c
 
 Finalement, le budget est une limite que j'attribuerais à l'usage de l'IA. Je crois sincèrement que la qualité de production du code généré par une intelligence artificielle dépend de nos moyens financiers. Après tout, les meilleurs modèles sont ceux qui nécessitent un abonnement plus dispendieux. J'ai aussi vécu une grande déception lorsque Copilot a annoncé que mon quota n'était plus suffisant pour réviser les prochaines PR. Ma stratégie a dû être changé, ce qui a probablement entraîné une baisse de qualité du code produit à compter de ce moment.
 
-## À suivre
+## À venir
 
-Dans le prochain article, je passerai en revue les outils _open source_ retenus et je discuterai de ce que le projet m'a appris. Mon rôle a changé au fil du temps: bien que j'écris moins de code, je révise et je prends des décisions importantes, tel un chef d'orchestre.
+Dans le prochain article, je ferai un bilan des problèmes que j'ai rencontré au courant de la session. Je présenterai également les 3 situations qui m'ont ouvert les yeux sur ce que j'aurais dû faire autrement.
+
+## Transcriptions de session
+
+Voici la liste condensée des transcriptions présentées ci-haut.
+
+| Transcription                                                                                                                             | Date                             | Description                                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Les agents en parallèle](transcript-agents-paralleles.html)                                                                              | 29-30 novembre 2026              | Je confie des tâches à deux agents en parallèle, chacun dans son worktree, puis je décide à partir de leurs rapports.                            |
+| [La branche bloquée par un worktree](transcript-worktree.html)                                                                            | 29-30 novembre 2026              | Les worktrees des agents gardent leurs branches occupées, ce qui m'empêche de les tester dans mon dossier principal.                             |
+| [Open Food Facts et le Raspberry Pi](transcript-raspberry-pi.html)                                                                        | 17 novembre 2026                 | Claude nuance mon idée d'héberger les données d'_OpenFoodFacts_ sur un _Raspberry Pi_ et lui propose plutôt un rôle de traitement.               |
+| [Le choix de l'hébergeur](transcript-choix-hebergeur.html)                                                                                | 30 novembre au 1er décembre 2026 | La comparaison entre _Railway_, _OVHCloud_, _Patrii Cloud_ et _AWS Lightsail_, selon le coût, la fiabilité et la Loi 25.                         |
+| [Le débogage Android et iOS](transcript-debogage-mobile.html)                                                                             | 25 novembre et 1er décembre 2026 | Le test du lecteur de code-barres sur Android et sur iPad, puis la barre de navigation Android restée claire en mode sombre.                     |
+| [Le bug des résultats mélangés](https://alexcloutier.com/legourmet/posts/développement/remise-jalon-3/transcript-resultats-melanges.html) | 15-16 novembre 2026              | Les réponses de la recherche arrivent dans le désordre, ce qui mène à la migration vers _TanStack Query_.                                        |
+| [Claude se corrige](transcript-correction-code-barres.html)                                                                               | 17-22 novembre 2026              | Claude revient de lui-même sur son affirmation au sujet des limites de l'API d'_OpenFoodFacts_ pour la recherche par code-barres.                |
+| [La sécurité du serveur et des secrets](transcript-securite.html)                                                                         | 1er décembre 2026                | La publication des mesures de sécurité dans un dépôt public, les secrets à changer avant le déploiement et la création de mes identifiants SMTP. |
+| [Les régressions dans l'interface](transcript-regressions-interface.html)                                                                 | 26 novembre 2026                 | Le déplacement des boutons en bas de l'écran fait bouger l'interface au défilement, jusqu'au retour à l'ancienne disposition.                    |
 
 [Retour]({{< relref "/posts" >}})
