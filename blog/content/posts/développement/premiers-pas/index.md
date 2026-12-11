@@ -65,7 +65,7 @@ L'IA m'a proposé le code associé à chaque étape énoncée ci-haut. Celles-ci
 
 ## Analyse
 
-J'ai aimé que l'IA me propose rapidement une feuille de route à suivre. Par contre, la suite de la conversation est trop précipitée à mon avis : elle me propose aussitôt 13 étapes afin d'implémenter les premières composantes, sans fournir les explications qui me permettraient de comprendre leur rôle au sien de l'application.
+J'ai aimé que l'IA me propose rapidement une feuille de route à suivre. Par contre, la suite de la conversation est trop précipitée à mon avis : elle me propose aussitôt 13 étapes afin d'implémenter les premières composantes, sans fournir les explications qui me permettraient de comprendre leur rôle au sein de l'application.
 
 De plus, elle ne reflète pas la méthode que je désirais préconiser, soit l'approche de _Test-Driven Development_. Plutôt que de recopier aveuglement les suggestions proposées, j'ai choisi de corriger le tir en apportant des précisions :
 
