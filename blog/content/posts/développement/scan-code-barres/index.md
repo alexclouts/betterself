@@ -25,6 +25,8 @@ L'article de cette semaine discute de la mise en place du lecteur de code-barres
 
 Vous pouvez également consulté la [Vidéo 6: Lecteur de code barres](https://youtu.be/n5oUSrrmOo4) où je vous fait une courte démonstration du projet en cours.
 
+{{< youtube-card id="n5oUSrrmOo4" title="Vidéo 6: Lecteur de code barres" >}}
+
 ## Les tests
 
 Le lecteur de code-barres est une fonctionnalité très pratique au quotidien afin de rechercher rapidement des aliments sans avoir à trier les résultats nous-mêmes. Les enjeux que j'ai rencontré portent surtout sur les manières de tester cet outil sur différents appareils (Android et iOS). Ma première idée était de déployer l'application sur mon réseau local, ce qui aurait permis à tous mes appareils de lui accéder facilement depuis le navigateur. Cependant, l'accès à la caméra n'est pas possible sur le protocole `HTTP`. Il faut obligatoirement une connexion sécurisée ou passer par le `localhost`.

@@ -26,6 +26,8 @@ J'aborderai ici **3 sujets** qui ont suscité une réflexion inattendue lors du 
 
 Vous pouvez également consulter la [vidéo explicative](https://youtu.be/xKFyHWf_j0A) où je décris certains enjeux abordés ci-dessous.
 
+{{< youtube-card id="xKFyHWf_j0A" title="Vidéo 3: Conception des modèles" >}}
+
 # La gestion des fonctions dupliquées
 
 Dans l'implémentation initiale de mon projet, chaque table est déclarée de manière indépendante. Il n'y avait donc aucune logique partagée entre deux modèles. Cependant, je me suis rapidement aperçu que certaines fonctions se dupliquaient dans mon code. Par exemple, la table `recipe_ingredients` doit s'assurer que la recette en question existe bel et bien dans la base de données avant que l'utilisateur puisse ajouter un ingrédient. Un ingrédient est d'ailleurs un aliment, donc cette classe doit aussi récupérer l'aliment pour créer une nouvelle entrée.

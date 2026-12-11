@@ -1,0 +1,11 @@
+{{- /*
+  Grille de cartes vidéo.
+  Usage :
+  {{< videos >}}
+    {{< youtube-card id="..." title="..." >}}
+    {{< youtube-card id="..." title="..." >}}
+  {{< /videos >}}
+*/ -}}
+<div class="video-grid grid grid-cols-1 gap-4 sm:grid-cols-2 [&>.video-card]:my-0 [&>.video-card]:max-w-none">
+  {{ .Inner }}
+</div>
