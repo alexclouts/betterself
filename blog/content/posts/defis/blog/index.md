@@ -20,6 +20,8 @@ La publication que je vous partage aujourd'hui présente les derniers préparati
 
 Trouvez le lien vers la vidéo YouTube [ici](https://www.youtube.com/watch?v=CSiVBhjG1qg "Vidéo 1: Présentation du Blog").
 
+{{< youtube-card id="CSiVBhjG1qg" title="Vidéo 1: Présentation du Blog" >}}
+
 ## Erreur de navigation
 
 Durant la vidéo, je décris un problème que j'ai rencontré pendant que je testais les fonctionnalité du site. En naviguant à la section `Étapes du projet`, la redirection de page échoue lorsque je clique sur une étape. J'ai vérifié la logique de l'application et j'en ai conclu que le problème était probablement lié au chemin d'accès. En effet, j'ai renommé l'onglet original `Categories`, ainsi que son chemin URL pour qu'il devienne `phases`, comme le démontre l'image suivante:
