@@ -11,10 +11,11 @@ Vous y trouverez mes réflexions, les choix techniques que j'ai fait pour ce pro
 Voici la liste des vidéos réalisées lors du développement du projet :
 
 {{< videos >}}
-{{< youtube-card id="CSiVBhjG1qg" title="Vidéo 1: Présentation du Blog" >}}
-{{< youtube-card id="KnhiKsN72_A" title="Vidéo 2: Données et début de conception" >}}
-{{< youtube-card id="xKFyHWf_j0A" title="Vidéo 3: Conception des modèles" >}}
-{{< youtube-card id="sD8Af65OU6c" title="Vidéo 4: Processus du Onboarding" >}}
-{{< youtube-card id="gS_KuYTpvRI" title="Vidéo 5: Ramifications du frontend" >}}
-{{< youtube-card id="n5oUSrrmOo4" title="Vidéo 6: Lecteur de code barres" >}}
+{{< youtube-card id="CSiVBhjG1qg" title="Présentation du blogue" >}}
+{{< youtube-card id="KnhiKsN72_A" title="Architecture des données et début de conception" >}}
+{{< youtube-card id="xKFyHWf_j0A" title="Conception des modèles de données" >}}
+{{< youtube-card id="sD8Af65OU6c" title="Processus de Onboarding" >}}
+{{< youtube-card id="gS_KuYTpvRI" title="Les ramifications du Frontend" >}}
+{{< youtube-card id="n5oUSrrmOo4" title="Lecteur de code barres et démonstration" >}}
+{{< youtube-card id="I0WJ_cGlqkE" title="Envoi de courriels et politique de confidentialité" >}}
 {{< /videos >}}

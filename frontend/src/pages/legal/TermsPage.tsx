@@ -7,9 +7,7 @@ import { TERMS_EFFECTIVE_DATE, TERMS_VERSION } from "../../lib/terms";
  * Conditions d'utilisation et politique de confidentialité (page publique).
  *
  * IMPORTANT : ce texte est une première version rédigée à partir du code de
- * l'application. Ce n'est pas un avis juridique. Il doit être relu (idéalement
- * par une personne compétente en droit québécois de la vie privée) et chaque
- * nouveau marqueur « [À COMPLÉTER : …] » doit être rempli avant la mise en production.
+ * l'application. Ce n'est pas un avis juridique.
  *
  * Le texte décrit seulement ce que l'application fait vraiment. Si une donnée,
  * un fournisseur ou un traitement change dans le code, mettre ce texte à jour,
