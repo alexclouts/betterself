@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code transcript - choix de l&#x27;hébergeur (extrait)</title>
+    <style>
+:root { --bg-color: #f5f5f5; --card-bg: #ffffff; --user-bg: #e3f2fd; --user-border: #1976d2; --assistant-bg: #f5f5f5; --assistant-border: #9e9e9e; --thinking-bg: #fff8e1; --thinking-border: #ffc107; --thinking-text: #666; --tool-bg: #f3e5f5; --tool-border: #9c27b0; --tool-result-bg: #e8f5e9; --tool-error-bg: #ffebee; --text-color: #212121; --text-muted: #757575; --code-bg: #263238; --code-text: #aed581; }
+* { box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-color); color: var(--text-color); margin: 0; padding: 16px; line-height: 1.6; }
+.container { max-width: 800px; margin: 0 auto; }
+h1 { font-size: 1.5rem; margin-bottom: 24px; padding-bottom: 8px; border-bottom: 2px solid var(--user-border); }
+.header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 2px solid var(--user-border); padding-bottom: 8px; margin-bottom: 24px; }
+.header-row h1 { border-bottom: none; padding-bottom: 0; margin-bottom: 0; flex: 1; min-width: 200px; }
+.message { margin-bottom: 16px; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.message.user { background: var(--user-bg); border-left: 4px solid var(--user-border); }
+.message.assistant { background: var(--card-bg); border-left: 4px solid var(--assistant-border); }
+.message.tool-reply { background: #fff8e1; border-left: 4px solid #ff9800; }
+.tool-reply .role-label { color: #e65100; }
+.tool-reply .tool-result { background: transparent; padding: 0; margin: 0; }
+.tool-reply .tool-result .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, #fff8e1); }
+.message-header { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; background: rgba(0,0,0,0.03); font-size: 0.85rem; }
+.role-label { font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.user .role-label { color: var(--user-border); }
+time { color: var(--text-muted); font-size: 0.8rem; }
+.timestamp-link { color: inherit; text-decoration: none; }
+.timestamp-link:hover { text-decoration: underline; }
+.message:target { animation: highlight 2s ease-out; }
+@keyframes highlight { 0% { background-color: rgba(25, 118, 210, 0.2); } 100% { background-color: transparent; } }
+.message-content { padding: 16px; }
+.message-content p { margin: 0 0 12px 0; }
+.message-content p:last-child { margin-bottom: 0; }
+.thinking { background: var(--thinking-bg); border: 1px solid var(--thinking-border); border-radius: 8px; padding: 12px; margin: 12px 0; font-size: 0.9rem; color: var(--thinking-text); }
+.thinking-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: #f57c00; margin-bottom: 8px; }
+.thinking p { margin: 8px 0; }
+.assistant-text { margin: 8px 0; }
+.tool-use { background: var(--tool-bg); border: 1px solid var(--tool-border); border-radius: 8px; padding: 12px; margin: 12px 0; }
+.tool-header { font-weight: 600; color: var(--tool-border); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.tool-icon { font-size: 1.1rem; }
+.tool-description { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 8px; font-style: italic; }
+.tool-result { background: var(--tool-result-bg); border-radius: 8px; padding: 12px; margin: 12px 0; }
+.tool-result.tool-error { background: var(--tool-error-bg); }
+.file-tool { border-radius: 8px; padding: 12px; margin: 12px 0; }
+.write-tool { background: linear-gradient(135deg, #e3f2fd 0%, #e8f5e9 100%); border: 1px solid #4caf50; }
+.edit-tool { background: linear-gradient(135deg, #fff3e0 0%, #fce4ec 100%); border: 1px solid #ff9800; }
+.file-tool-header { font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; font-size: 0.95rem; }
+.write-header { color: #2e7d32; }
+.edit-header { color: #e65100; }
+.file-tool-icon { font-size: 1rem; }
+.file-tool-path { font-family: monospace; background: rgba(0,0,0,0.08); padding: 2px 8px; border-radius: 4px; }
+.file-tool-fullpath { font-family: monospace; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; word-break: break-all; }
+.file-content { margin: 0; }
+.edit-section { display: flex; margin: 4px 0; border-radius: 4px; overflow: hidden; }
+.edit-label { padding: 8px 12px; font-weight: bold; font-family: monospace; display: flex; align-items: flex-start; }
+.edit-old { background: #fce4ec; }
+.edit-old .edit-label { color: #b71c1c; background: #f8bbd9; }
+.edit-old .edit-content { color: #880e4f; }
+.edit-new { background: #e8f5e9; }
+.edit-new .edit-label { color: #1b5e20; background: #a5d6a7; }
+.edit-new .edit-content { color: #1b5e20; }
+.edit-content { margin: 0; flex: 1; background: transparent; font-size: 0.85rem; }
+.edit-replace-all { font-size: 0.75rem; font-weight: normal; color: var(--text-muted); }
+.write-tool .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, #e6f4ea); }
+.edit-tool .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, #fff0e5); }
+.todo-list { background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%); border: 1px solid #81c784; border-radius: 8px; padding: 12px; margin: 12px 0; }
+.todo-header { font-weight: 600; color: #2e7d32; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; font-size: 0.95rem; }
+.todo-items { list-style: none; margin: 0; padding: 0; }
+.todo-item { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 0.9rem; }
+.todo-item:last-child { border-bottom: none; }
+.todo-icon { flex-shrink: 0; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 50%; }
+.todo-completed .todo-icon { color: #2e7d32; background: rgba(46, 125, 50, 0.15); }
+.todo-completed .todo-content { color: #558b2f; text-decoration: line-through; }
+.todo-in-progress .todo-icon { color: #f57c00; background: rgba(245, 124, 0, 0.15); }
+.todo-in-progress .todo-content { color: #e65100; font-weight: 500; }
+.todo-pending .todo-icon { color: #757575; background: rgba(0,0,0,0.05); }
+.todo-pending .todo-content { color: #616161; }
+pre { background: var(--code-bg); color: var(--code-text); padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 0.85rem; line-height: 1.5; margin: 8px 0; white-space: pre-wrap; word-wrap: break-word; }
+pre.json { color: #e0e0e0; }
+code { background: rgba(0,0,0,0.08); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+pre code { background: none; padding: 0; }
+.user-content { margin: 0; }
+.truncatable { position: relative; }
+.truncatable.truncated .truncatable-content { max-height: 200px; overflow: hidden; }
+.truncatable.truncated::after { content: ''; position: absolute; bottom: 32px; left: 0; right: 0; height: 60px; background: linear-gradient(to bottom, transparent, var(--card-bg)); pointer-events: none; }
+.message.user .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, var(--user-bg)); }
+.message.tool-reply .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, #fff8e1); }
+.tool-use .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, var(--tool-bg)); }
+.tool-result .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, var(--tool-result-bg)); }
+.expand-btn { display: none; width: 100%; padding: 8px 16px; margin-top: 4px; background: rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.1); border-radius: 6px; cursor: pointer; font-size: 0.85rem; color: var(--text-muted); }
+.expand-btn:hover { background: rgba(0,0,0,0.1); }
+.truncatable.truncated .expand-btn, .truncatable.expanded .expand-btn { display: block; }
+.pagination { display: flex; justify-content: center; gap: 8px; margin: 24px 0; flex-wrap: wrap; }
+.pagination a, .pagination span { padding: 5px 10px; border-radius: 6px; text-decoration: none; font-size: 0.85rem; }
+.pagination a { background: var(--card-bg); color: var(--user-border); border: 1px solid var(--user-border); }
+.pagination a:hover { background: var(--user-bg); }
+.pagination .current { background: var(--user-border); color: white; }
+.pagination .disabled { color: var(--text-muted); border: 1px solid #ddd; }
+.pagination .index-link { background: var(--user-border); color: white; }
+details.continuation { margin-bottom: 16px; }
+details.continuation summary { cursor: pointer; padding: 12px 16px; background: var(--user-bg); border-left: 4px solid var(--user-border); border-radius: 12px; font-weight: 500; color: var(--text-muted); }
+details.continuation summary:hover { background: rgba(25, 118, 210, 0.15); }
+details.continuation[open] summary { border-radius: 12px 12px 0 0; margin-bottom: 0; }
+.index-item { margin-bottom: 16px; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); background: var(--user-bg); border-left: 4px solid var(--user-border); }
+.index-item a { display: block; text-decoration: none; color: inherit; }
+.index-item a:hover { background: rgba(25, 118, 210, 0.1); }
+.index-item-header { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; background: rgba(0,0,0,0.03); font-size: 0.85rem; }
+.index-item-number { font-weight: 600; color: var(--user-border); }
+.index-item-content { padding: 16px; }
+.index-item-stats { padding: 8px 16px 12px 32px; font-size: 0.85rem; color: var(--text-muted); border-top: 1px solid rgba(0,0,0,0.06); }
+.index-item-commit { margin-top: 6px; padding: 4px 8px; background: #fff3e0; border-radius: 4px; font-size: 0.85rem; color: #e65100; }
+.index-item-commit code { background: rgba(0,0,0,0.08); padding: 1px 4px; border-radius: 3px; font-size: 0.8rem; margin-right: 6px; }
+.commit-card { margin: 8px 0; padding: 10px 14px; background: #fff3e0; border-left: 4px solid #ff9800; border-radius: 6px; }
+.commit-card a { text-decoration: none; color: #5d4037; display: block; }
+.commit-card a:hover { color: #e65100; }
+.commit-card-hash { font-family: monospace; color: #e65100; font-weight: 600; margin-right: 8px; }
+.index-commit { margin-bottom: 12px; padding: 10px 16px; background: #fff3e0; border-left: 4px solid #ff9800; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+.index-commit a { display: block; text-decoration: none; color: inherit; }
+.index-commit a:hover { background: rgba(255, 152, 0, 0.1); margin: -10px -16px; padding: 10px 16px; border-radius: 8px; }
+.index-commit-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; margin-bottom: 4px; }
+.index-commit-hash { font-family: monospace; color: #e65100; font-weight: 600; }
+.index-commit-msg { color: #5d4037; }
+.index-item-long-text { margin-top: 8px; padding: 12px; background: var(--card-bg); border-radius: 8px; border-left: 3px solid var(--assistant-border); }
+.index-item-long-text .truncatable.truncated::after { background: linear-gradient(to bottom, transparent, var(--card-bg)); }
+.index-item-long-text-content { color: var(--text-color); }
+#search-box { display: none; align-items: center; gap: 8px; }
+#search-box input { padding: 6px 12px; border: 1px solid var(--assistant-border); border-radius: 6px; font-size: 16px; width: 180px; }
+#search-box button, #modal-search-btn, #modal-close-btn { background: var(--user-border); color: white; border: none; border-radius: 6px; padding: 6px 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+#search-box button:hover, #modal-search-btn:hover { background: #1565c0; }
+#modal-close-btn { background: var(--text-muted); margin-left: 8px; }
+#modal-close-btn:hover { background: #616161; }
+#search-modal[open] { border: none; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,0.2); padding: 0; width: 90vw; max-width: 900px; height: 80vh; max-height: 80vh; display: flex; flex-direction: column; }
+#search-modal::backdrop { background: rgba(0,0,0,0.5); }
+.search-modal-header { display: flex; align-items: center; gap: 8px; padding: 16px; border-bottom: 1px solid var(--assistant-border); background: var(--bg-color); border-radius: 12px 12px 0 0; }
+.search-modal-header input { flex: 1; padding: 8px 12px; border: 1px solid var(--assistant-border); border-radius: 6px; font-size: 16px; }
+#search-status { padding: 8px 16px; font-size: 0.85rem; color: var(--text-muted); border-bottom: 1px solid rgba(0,0,0,0.06); }
+#search-results { flex: 1; overflow-y: auto; padding: 16px; }
+.search-result { margin-bottom: 16px; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.search-result a { display: block; text-decoration: none; color: inherit; }
+.search-result a:hover { background: rgba(25, 118, 210, 0.05); }
+.search-result-page { padding: 6px 12px; background: rgba(0,0,0,0.03); font-size: 0.8rem; color: var(--text-muted); border-bottom: 1px solid rgba(0,0,0,0.06); }
+.search-result-content { padding: 12px; }
+.search-result mark { background: #fff59d; padding: 1px 2px; border-radius: 2px; }
+@media (max-width: 600px) { body { padding: 8px; } .message, .index-item { border-radius: 8px; } .message-content, .index-item-content { padding: 12px; } pre { font-size: 0.8rem; padding: 8px; } #search-box input { width: 120px; } #search-modal[open] { width: 95vw; height: 90vh; } }
+</style>
+<style>
+body{font-size:13px;line-height:1.4}
+.container{max-width:860px;padding:8px}
+.message{margin-bottom:8px}
+.message-content{padding:8px 12px}
+.message-content p,.message-content ul{margin:4px 0}
+pre{padding:6px 10px;margin:4px 0}
+h1{font-size:1.3rem;margin:4px 0}
+h2{font-size:1.05rem;margin:14px 0 6px}
+.coupe{color:#757575;font-style:italic}
+table{border-collapse:collapse;margin:6px 0}th,td{border:1px solid #ccc;padding:3px 8px;text-align:left}
+</style>
+</head>
+<body>
+    <div class="container">
+<h1>Claude Code transcript — choix de l&#x27;hébergeur (extrait)</h1>
+<p><em>Extrait de la session du 30 novembre au 1er décembre 2026. J'avais d'abord retenu AWS Lightsail à Montréal pour respecter la Loi 25, puis j'ai remis ce choix en question à cause du prix. Seuls les messages de l'utilisateur et les réponses finales de Claude sont conservés; les appels d'outils et certains passages (marqués […]) ont été retirés.</em></p>
+<h2>Partie 1 — La première proposition : AWS Lightsail à Montréal</h2>
+<div class="message user" id="msg-2026-11-30T20-24-05-519Z"><div class="message-header"><span class="role-label">User</span><a href="#msg-2026-11-30T20-24-05-519Z" class="timestamp-link"><time datetime="2026-11-30T20:24:05.519Z" data-timestamp="2026-11-30T20:24:05.519Z">2026-11-30T20:24:05.519Z</time></a></div><div class="message-content">
+<div class="user-content"><p>Tu peux inclure CLAUDE.md a git et donne moi les directives pour commencer 'a configurer le VPS</p></div></div></div>
+<div class="message assistant" id="msg-2026-11-30T20-24-46-883Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-11-30T20-24-46-883Z" class="timestamp-link"><time datetime="2026-11-30T20:24:46.883Z" data-timestamp="2026-11-30T20:24:46.883Z">2026-11-30T20:24:46.883Z</time></a></div><div class="message-content">
+<div class="assistant-text"><p><code>CLAUDE.md</code> est commité sur une nouvelle branche, <code>chore/regles-aws</code>, partie du <code>main</code> à jour (commit <code>308f087</code>). Je ne l'ai pas encore poussé : dis-moi si je pousse et j'ouvre la PR.</p>
+<p>Voici comment je te propose de configurer le VPS, en 4 étapes.</p>
+<h4>1. Créer l'instance Lightsail (Montréal, <code>ca-central-1</code>)</h4>
+<p>Je recommande la formule <strong><code>small_3_0</code> à 12 $ US par mois</strong> : 2 Go de mémoire vive, 2 processeurs virtuels, 60 Go de disque et 3 To de transfert. 1 Go serait trop juste pour faire tourner PostgreSQL, l'API et bcrypt ensemble. Avec ton budget de 20 $, il reste une marge pour les sauvegardes.</p>
+<ul><li><strong>Image :</strong> Ubuntu 24.04 LTS.</li><li><strong>Clé SSH :</strong> une clé dédiée au serveur. On désactive ensuite la connexion SSH par mot de passe.</li><li><strong>IP statique :</strong> à attacher à l'instance. Elle est gratuite tant qu'elle est attachée, et le DNS en dépend.</li><li><strong>Pare-feu Lightsail :</strong> ouvrir seulement les ports 22 (SSH, limité à ton adresse IP si possible), 80 et 443. Ne jamais ouvrir 5432 (PostgreSQL) ni 8000 (API).</li><li><strong>Sauvegardes automatiques quotidiennes :</strong> environ 3 $ par mois. Elles restent à Montréal, ce qui est cohérent avec la Loi 25.</li></ul>
+<p>Je peux faire toute cette étape avec la CLI AWS. Une des règles AWS recommande de passer par du code d'infrastructure (CloudFormation), mais pour un seul VPS, des commandes CLI notées dans un script du dépôt suffisent.</p>
+<p class="coupe">[…] Étapes de sécurisation, de déploiement et de configuration du domaine retirées.</p></div></div></div>
+<h2>Partie 2 — Comparer AWS et OVH</h2>
+<div class="message user" id="msg-2026-11-30T20-29-21-707Z"><div class="message-header"><span class="role-label">User</span><a href="#msg-2026-11-30T20-29-21-707Z" class="timestamp-link"><time datetime="2026-11-30T20:29:21.707Z" data-timestamp="2026-11-30T20:29:21.707Z">2026-11-30T20:29:21.707Z</time></a></div><div class="message-content">
+<div class="user-content"><p>Je trouve cette option chère comparé à celle de OVHCloud. Peux-tu évaluer les pours et les contre de chaque solution, considérant que l'option de Beauharnois n'est pas dispo?</p></div></div></div>
+<div class="message assistant" id="msg-2026-11-30T20-30-47-821Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-11-30T20-30-47-821Z" class="timestamp-link"><time datetime="2026-11-30T20:30:47.821Z" data-timestamp="2026-11-30T20:30:47.821Z">2026-11-30T20:30:47.821Z</time></a></div><div class="message-content">
+<div class="assistant-text"><p><strong>En bref :</strong> pour une V1 avec peu d'utilisateurs, OVH donne beaucoup plus pour moins cher. AWS à Montréal se justifie surtout si tu tiens à ce que les données restent au Québec, sans évaluation de la vie privée supplémentaire pour l'hébergement.</p>
+<h5>Les prix</h5>
+<table><tr><th></th><th><strong>AWS Lightsail, Montréal</strong></th><th><strong>OVH VPS-1, Canada hors Beauharnois</strong></th></tr><tr><td>Prix</td><td>12 $ US par mois (environ 16 à 17 $ CA), plus environ 3 $ US pour les sauvegardes</td><td>À partir de 6,20 $ par mois. C'est affiché sur le site canadien, donc probablement en dollars canadiens, mais la page ne le précise pas.</td></tr><tr><td>Mémoire, processeur, disque</td><td>2 Go, 2 vCPU, 60 Go</td><td><strong>4 Go</strong>, 2 vCores, 40 Go NVMe</td></tr><tr><td>Sauvegarde quotidienne</td><td>En option, payante</td><td>Incluse</td></tr><tr><td>Transfert</td><td>3 To par mois</td><td>Illimité, à 500 Mbps</td></tr><tr><td>Engagement</td><td>Aucun, à l'heure</td><td>Aucun. Il y a des mois gratuits si tu t'engages pour 6 ou 12 mois.</td></tr></table>
+<p>À formule comparable, OVH coûte environ <strong>3 fois moins cher</strong>, avec deux fois plus de mémoire. Même la formule à 7 $ US de Lightsail (1 Go) reste plus chère que VPS-1, pour quatre fois moins de mémoire.</p>
+<h5>AWS Lightsail à Montréal</h5>
+<p><strong>Pour :</strong></p>
+<ul><li><strong>Les données restent au Québec.</strong> La Loi 25 n'exige pas d'évaluation de la vie privée pour un transfert hors Québec, du moins pour l'hébergement.</li><li><strong>Tout est déjà prêt :</strong> la CLI AWS, le profil, le budget avec alertes et l'Agent Toolkit. Je peux tout piloter d'ici.</li><li><strong>D'autres services AWS dans la même région</strong> : par exemple SES pour les courriels, à quelques sous par mois, ou une base gérée plus tard.</li><li><strong>Très bonne disponibilité</strong>, sans pénurie de stock.</li></ul>
+<p><strong>Contre :</strong></p>
+<ul><li><strong>Le prix.</strong></li><li><strong>AWS est une entreprise américaine.</strong> Le CLOUD Act lui permet en théorie de donner accès aux données aux autorités américaines, même si elles sont à Montréal. C'est un facteur à mentionner dans ton évaluation de la vie privée.</li><li><strong>Plus complexe :</strong> l'organisation AWS et les factures en dollars US.</li></ul>
+<h5>OVH, hors Beauharnois</h5>
+<p><strong>Pour :</strong></p>
+<ul><li><strong>Le prix</strong>, avec la sauvegarde incluse et une protection anti-DDoS mentionnée sur la page.</li><li><strong>OVH Canada est une entreprise canadienne</strong>, donc moins exposée au CLOUD Act. C'est l'argument de souveraineté.</li><li><strong>Assez de mémoire</strong> pour PostgreSQL, l'API et Caddy sur la même machine, sans compter au plus juste.</li></ul>
+<p><strong>Contre :</strong></p>
+<ul><li><strong>Les données seraient hors Québec</strong>, probablement en Ontario. Ce n'est pas interdit, mais la Loi 25 exige alors une <strong>évaluation des facteurs relatifs à la vie privée</strong> (EFVP). Pour une province canadienne soumise à la loi fédérale (LPRPDE) et un hébergeur canadien, la conclusion devrait être favorable, mais il faut la rédiger. Je ne suis pas juriste.</li><li><strong>L'emplacement est à confirmer.</strong> La page officielle parle d'un datacentre au Canada sans nommer la ville, et je n'ai pas pu confirmer Toronto. Vérifie l'emplacement exact dans le configurateur avant de commander. S'il s'agit des États-Unis, la conclusion change.</li><li><strong>Des ruptures de stock sont signalées</strong> sur VPS-1, et OVH a augmenté ses prix d'environ 10 % en 2026.</li><li><strong>Je ne peux pas le piloter d'ici</strong> comme AWS. Ce sera par SSH, une fois la machine créée.</li></ul>
+<h5>Ma recommandation</h5>
+<p><strong>OVH VPS-1</strong> si l'emplacement est bien au Canada. L'économie d'environ 120 à 150 $ CA par an est réelle pour une V1, et l'EFVP est un document à rédiger une fois, que je peux t'aider à préparer. Le déploiement serait le même dans les deux cas (Docker Compose avec Caddy).</p>
+<p>Si tu changes pour OVH, ce que tu as fait chez AWS n'a rien coûté : le budget et l'organisation restent sans frais. Tu pourras quand même utiliser SES à Montréal pour les courriels.</p>
+<p><strong>Dans tous les cas, avant la mise en ligne :</strong> ta politique de confidentialité contient encore deux mentions <code>[À COMPLÉTER : fournisseur d'hébergement et région…]</code>, dans « Fournisseurs et autres tiers » et dans « Où et combien de temps ». La deuxième demande aussi le résultat de l'EFVP. Il faudra les remplir une fois l'hébergeur choisi.</p>
+<p class="coupe">[…] Liste des sources retirée.</p></div></div></div>
+<div class="message user" id="msg-2026-11-30T20-35-51-053Z"><div class="message-header"><span class="role-label">User</span><a href="#msg-2026-11-30T20-35-51-053Z" class="timestamp-link"><time datetime="2026-11-30T20:35:51.053Z" data-timestamp="2026-11-30T20:35:51.053Z">2026-11-30T20:35:51.053Z</time></a></div><div class="message-content">
+<div class="user-content"><p>https://statusgator.com/services/ovhcloud</p>
+<p>Est-ce que ça peut expliquer les problèmes?</p></div></div></div>
+<div class="message assistant" id="msg-2026-11-30T20-36-33-035Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-11-30T20-36-33-035Z" class="timestamp-link"><time datetime="2026-11-30T20:36:33.035Z" data-timestamp="2026-11-30T20:36:33.035Z">2026-11-30T20:36:33.035Z</time></a></div><div class="message-content">
+<div class="assistant-text"><p>Peut-être en partie, mais StatusGator ne permet pas de le confirmer.</p>
+<p><strong>Ce qui pourrait l'expliquer :</strong></p>
+<ul><li>StatusGator signale en ce moment un problème sur le composant <strong>« BHS - Virtual Private Services »</strong>, soit les VPS de Beauharnois. Ça concorde avec ce que tu observes.</li><li>Ce n'est pas un problème propre à Beauharnois. Le même avertissement touche aussi les VPS d'Erith (Royaume-Uni), de Prague et d'une vingtaine d'autres composants. On dirait un problème général des VPS chez OVH, qui pourrait bloquer la livraison ou la commande de nouveaux serveurs.</li></ul>
+<p><strong>Pourquoi ça ne prouve rien :</strong></p>
+<ul><li><strong>StatusGator n'est pas la source officielle.</strong> Il regroupe et interprète les pages d'état d'OVH, et sa propre page se contredit : elle annonce une « panne partielle », mais son résumé n'indique qu'un simple avertissement.</li><li><strong>Une rupture de stock n'apparaît pas sur une page d'état.</strong> Si Beauharnois n'est simplement plus proposé dans le configurateur, c'est probablement une question de stock, ce qui est déjà signalé pour VPS-1. Ça n'a rien à voir avec une panne.</li><li><strong>Aucun incident détaillé ne nomme Beauharnois, le Canada ou Toronto</strong> dans les 30 derniers jours. Les incidents listés concernent surtout la Virginie et l'Oregon.</li><li><strong>Le lien officiel vers lequel renvoie StatusGator, <code>status.us.ovhcloud.com</code>, est celui d'OVH US</strong>, une société distincte d'OVH Canada, dont dépend Beauharnois. Je ne l'ai pas consulté.</li></ul>
+<p><strong>Ce que ça dit quand même sur la fiabilité :</strong></p>
+<ul><li>En novembre, OVH a eu plusieurs incidents en Amérique du Nord : quatre sur son réseau principal entre le 16 et le 17 novembre, des problèmes du panneau de contrôle les 6, 10 et 18 novembre, et une installation de système d'exploitation impossible pendant 22 h le 9 novembre.</li><li>C'est un point en faveur d'AWS dans la comparaison. Mais pour une V1 avec peu d'utilisateurs, des pannes ponctuelles de quelques heures restent généralement acceptables.</li></ul>
+<p><strong>Pour en avoir le cœur net :</strong></p>
+<ol><li>Retourne dans le configurateur OVH d'ici quelques heures ou demain. Si Beauharnois réapparaît, c'était temporaire, et cette option règle aussi la question de la Loi 25, puisque les données resteraient au Québec.</li><li>Si Beauharnois reste indisponible, écris au support d'OVH Canada pour demander si c'est une rupture de stock et quand le stock reviendra.</li></ol>
+<p>Si Beauharnois redevient disponible, c'est probablement la meilleure option des trois : prix d'OVH, données au Québec et entreprise canadienne.</p>
+<p class="coupe">[…] Liste des sources retirée.</p></div></div></div>
+<div class="message user" id="msg-2026-11-30T20-48-00-735Z"><div class="message-header"><span class="role-label">User</span><a href="#msg-2026-11-30T20-48-00-735Z" class="timestamp-link"><time datetime="2026-11-30T20:48:00.735Z" data-timestamp="2026-11-30T20:48:00.735Z">2026-11-30T20:48:00.735Z</time></a></div><div class="message-content">
+<div class="user-content"><p>Bon, j'ai le choix entre Asia Pacific (Singapore - Singapore) et Europe (France - Gravelines) sur la version canadienne, tandis que la version us me propose North America (US - East - Vint Hill) Que devrais-je choisir?</p></div></div></div>
+<div class="message assistant" id="msg-2026-11-30T20-48-19-931Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-11-30T20-48-19-931Z" class="timestamp-link"><time datetime="2026-11-30T20:48:19.931Z" data-timestamp="2026-11-30T20:48:19.931Z">2026-11-30T20:48:19.931Z</time></a></div><div class="message-content">
+<div class="assistant-text"><p>Aucune de ces trois options ne garde les données au Canada. Puisque tu as choisi ton plan pour respecter la Loi 25, je te recommande de rester sur <strong>AWS Lightsail à Montréal</strong>. Si le prix reste le critère principal, prends <strong>Gravelines</strong> parmi les trois.</p>
+<h5>Les trois options d'OVH</h5>
+<table><tr><th></th><th>Gravelines (France)</th><th>Vint Hill (Virginie, OVH US)</th><th>Singapour</th></tr><tr><td>Évaluation de la vie privée (Loi 25)</td><td>Obligatoire, mais la plus facile à justifier : le RGPD européen est le cadre le plus protecteur</td><td>Obligatoire et difficile à justifier : pas de loi fédérale sur la vie privée, CLOUD Act</td><td>Obligatoire, avec un cadre (PDPA) moins familier</td></tr><tr><td>Entreprise</td><td>OVH, entreprise française</td><td><strong>OVH US, entreprise américaine</strong> soumise au CLOUD Act</td><td>OVH</td></tr><tr><td>Temps de réponse depuis le Québec</td><td>Environ 80 à 100 ms, acceptable</td><td>Environ 20 à 30 ms, très bon</td><td>Environ 230 ms ou plus, lent</td></tr><tr><td>Fiabilité récente (StatusGator)</td><td>Rien de signalé</td><td>Plusieurs incidents réseau à Vint Hill en novembre</td><td>Rien de signalé</td></tr></table>
+<ul><li><strong>À écarter : Singapour</strong>, trop loin de tes utilisateurs, et <strong>Vint Hill</strong>. Vint Hill est le moins cher, mais c'est le pire choix pour la Loi 25 : entreprise américaine, pas de loi fédérale américaine sur la vie privée, et ses incidents récents sont justement ceux de la page StatusGator.</li><li><strong>Gravelines est défendable</strong> : protection forte grâce au RGPD et délai de réponse correct. Il faut quand même une évaluation de la vie privée et une mention claire dans ta politique (« hébergé en France »). Certains utilisateurs québécois pourraient aussi s'étonner que leurs données soient en Europe.</li></ul>
+<h5>Pourquoi je reviens à AWS Montréal</h5>
+<ul><li><strong>Les données restent au Québec.</strong> Aucune évaluation n'est exigée pour un transfert hors Québec, et ta politique est simple à compléter.</li><li><strong>L'écart de prix est d'environ 10 $ CA par mois.</strong> C'est réel, mais faible par rapport au temps passé à rédiger et maintenir une évaluation de la vie privée pour la France.</li><li><strong>Il y a un compromis pour réduire la facture :</strong> la formule Lightsail <strong><code>micro_3_0</code> à 7 $ US par mois</strong> (1 Go, 2 vCPU, 40 Go), avec 2 Go de swap. Pour une V1 avec peu d'utilisateurs, PostgreSQL, un seul processus pour l'API et Caddy tiennent en 1 Go. Ça fait environ 10 $ CA, plus les sauvegardes. Si l'app grossit, on passe à <code>small_3_0</code> en quelques minutes à partir d'un instantané, sans tout réinstaller.</li><li><strong>Tout est déjà configuré</strong> : la CLI, le profil, le budget et les alertes.</li></ul>
+<h5>Ma recommandation</h5>
+<p>Prends <strong>Lightsail <code>micro_3_0</code> à Montréal</strong>. Si Beauharnois redevient disponible chez OVH Canada d'ici la mise en ligne, ça reste une bonne option à reconsidérer, puisque les données resteraient au Québec à prix d'OVH.</p>
+<p>Si tu es d'accord, réponds à ces trois questions et je crée l'instance :</p>
+<ul><li>As-tu déjà un nom de domaine ?</li><li>Veux-tu limiter l'accès SSH à ton adresse IP ?</li><li>Veux-tu les sauvegardes automatiques (environ 2 $ US par mois pour 40 Go) ?</li></ul></div></div></div>
+<h2>Partie 3 — Chercher une alternative canadienne</h2>
+<div class="message user" id="msg-2026-11-30T20-54-37-095Z"><div class="message-header"><span class="role-label">User</span><a href="#msg-2026-11-30T20-54-37-095Z" class="timestamp-link"><time datetime="2026-11-30T20:54:37.095Z" data-timestamp="2026-11-30T20:54:37.095Z">2026-11-30T20:54:37.095Z</time></a></div><div class="message-content">
+<div class="user-content"><p>Ai-je une alternative à ces options? AWS est un peu au delà de mon budget, tandis que OVH n'offre pas une option qui me convient parfaitement.</p></div></div></div>
+<div class="message assistant" id="msg-2026-11-30T20-55-19-010Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-11-30T20-55-19-010Z" class="timestamp-link"><time datetime="2026-11-30T20:55:19.010Z" data-timestamp="2026-11-30T20:55:19.010Z">2026-11-30T20:55:19.010Z</time></a></div><div class="message-content">
+<div class="assistant-text"><p>Oui. Le plus intéressant pour ton budget et pour la Loi 25 : un <strong>petit hébergeur canadien qui a ses serveurs à Montréal</strong>. Tes données restent au Québec, pour un prix proche de celui d'OVH.</p>
+<h5>1. Hébergeurs canadiens à Montréal (mon premier choix)</h5>
+<table><tr><th>Hébergeur</th><th>Prix d'entrée annoncé</th><th>Particularité</th></tr><tr><td><a href="https://patrii.cloud/fr">Patrii Cloud</a></td><td>Dès <strong>5,25 $ CA par mois</strong>, plus taxes</td><td>Entreprise canadienne. Pas de frais de bande passante au Canada.</td></tr><tr><td><a href="https://sucuranetworks.ca/montreal-hosting">Sucura Networks</a></td><td>Environ <strong>7,50 $ par mois</strong></td><td>Entreprise canadienne, centre de données au Québec</td></tr><tr><td><a href="https://vshield.com/fr/vps-montreal/">vShield</a></td><td>Environ 12,99 $ par mois</td><td>Entreprise québécoise, soutien en français</td></tr><tr><td>Astral Internet</td><td>Environ 17,49 $ CA par mois</td><td>Entreprise québécoise, centres de données Tier III</td></tr></table>
+<p><strong>Pour :</strong></p>
+<ul><li><strong>Loi 25 :</strong> les données restent au Québec, chez une entreprise canadienne. Pas d'évaluation pour un transfert hors Québec, et pas d'exposition au CLOUD Act.</li><li><strong>Prix :</strong> environ 5 à 8 $ CA par mois, soit moins que Lightsail.</li><li><strong>Facturation en dollars canadiens.</strong></li></ul>
+<p><strong>Contre :</strong></p>
+<ul><li><strong>Entreprises plus petites :</strong> soutien technique, garantie de disponibilité et pérennité à vérifier.</li><li><strong>Prix non vérifiés :</strong> ils viennent des sites des fournisseurs ou de comparatifs, et pas toujours à jour.</li></ul>
+<p><strong>À vérifier avant de commander :</strong></p>
+<ul><li><strong>Mémoire :</strong> au moins 2 Go, ou 1 Go avec swap.</li><li><strong>Virtualisation KVM</strong>, pour pouvoir installer Docker.</li><li><strong>Sauvegardes ou instantanés</strong> inclus.</li><li><strong>Adresse IPv4</strong> incluse.</li><li><strong>Centre de données :</strong> il doit être réellement à Montréal.</li><li><strong>Contrat de sous-traitance :</strong> la Loi 25 exige un contrat écrit avec tout fournisseur qui traite des renseignements personnels pour toi. Les hébergeurs sérieux en fournissent un.</li></ul>
+<p class="coupe">[…] Trois autres options (OVH Public Cloud, Oracle Cloud gratuit, hébergeurs américains à bas prix) retirées.</p>
+<h5>Ma recommandation</h5>
+<p>Compare <strong>Patrii Cloud</strong> et <strong>Sucura Networks</strong> avec la liste de vérifications ci-dessus. Si l'un des deux offre 2 Go de mémoire, des sauvegardes et un contrat de sous-traitance pour moins de 10 $ CA par mois, c'est le meilleur compromis pour toi.</p>
+<p>Le déploiement prévu (Docker Compose avec Caddy, et le reste) fonctionne sur n'importe quel VPS Linux. Seule la création de l'instance changerait, et je ne pourrais plus la piloter d'ici avec la CLI comme chez AWS.</p>
+<p>Je peux consulter les grilles tarifaires de Patrii et de Sucura pour te faire un comparatif précis, formule par formule, avec Lightsail <code>micro_3_0</code>.</p>
+<p class="coupe">[…] Liste des sources retirée.</p></div></div></div>
+<div class="message user" id="msg-2026-11-30T21-11-12-240Z"><div class="message-header"><span class="role-label">User</span><a href="#msg-2026-11-30T21-11-12-240Z" class="timestamp-link"><time datetime="2026-11-30T21:11:12.240Z" data-timestamp="2026-11-30T21:11:12.240Z">2026-11-30T21:11:12.240Z</time></a></div><div class="message-content">
+<div class="user-content"><p>Serais-je correcte avec cette option: https://patrii.cloud/fr_CA/shop/vps-partage-equilibre-1-vcpu-1-go-ram-20-go-ssd-27?attribute_values=9</p>
+<p>Considérant que je crois avoir moins de 100 utilisateurs.</p></div></div></div>
+<div class="message assistant" id="msg-2026-11-30T21-12-48-598Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-11-30T21-12-48-598Z" class="timestamp-link"><time datetime="2026-11-30T21:12:48.598Z" data-timestamp="2026-11-30T21:12:48.598Z">2026-11-30T21:12:48.598Z</time></a></div><div class="message-content">
+<div class="assistant-text"><p>Oui. Pour moins de 100 utilisateurs, cette formule suffit, et elle est bien placée pour la Loi 25. Mais le prix affiché de 5,25 $ n'est pas le coût réel : il faut ajouter quelques options.</p>
+<h5>La capacité suffit</h5>
+<ul><li><strong>Mémoire :</strong> 1 Go suffit pour PostgreSQL, l'API avec un seul processus et Caddy, avec 1 à 2 Go de swap. Avec si peu d'utilisateurs, la charge sera très faible. Le moment le plus exigeant est le hachage bcrypt à la connexion, qui ne dure qu'une fraction de seconde.</li><li><strong>Disque de 20 Go :</strong> environ 5 Go pour le système, 2 à 3 Go pour les images Docker, et une base de moins de 200 Mo, catalogue compris. Il reste une bonne marge.</li><li><strong>Processeur partagé :</strong> sans problème à ce volume.</li></ul>
+<h5>Le coût réel, environ 12 à 14 $ CA par mois</h5>
+<table><tr><th>Élément</th><th>Prix par mois</th><th>Nécessaire ?</th></tr><tr><td>VPS Équilibré (1 vCPU, 1 Go, 20 Go)</td><td>5,25 $</td><td>Oui</td></tr><tr><td>Adresse IPv4 publique</td><td>2,15 $</td><td><strong>Oui</strong> : l'IPv6 seule ne suffit pas, beaucoup d'utilisateurs n'y ont pas accès</td></tr><tr><td>Passerelle externe</td><td>2,15 $</td><td><strong>Oui</strong>, exigée pour l'IPv4</td></tr><tr><td>Volume persistant de 10 Go pour la base de données</td><td>1,00 $</td><td><strong>Fortement recommandé</strong>, voir plus bas</td></tr><tr><td>Instantanés (environ 20 Go)</td><td>environ 1,40 $</td><td>Recommandé</td></tr><tr><td><strong>Total avant taxes</strong></td><td><strong>environ 12 $</strong></td><td>Environ 13,80 $ avec la TPS et la TVQ</td></tr></table>
+<p>L'engagement de 12 mois coûte 63 $, exactement 12 fois 5,25 $ : il n'y a aucun rabais. Prends le paiement mensuel.</p>
+<p>À titre de comparaison, Lightsail <code>micro_3_0</code> à Montréal revient à environ 12 à 13 $ CA avec les sauvegardes. Le prix est donc presque le même. Patrii a l'avantage d'être une entreprise québécoise, sans exposition au CLOUD Act, tandis qu'AWS a l'avantage de la maturité.</p>
+<h5>Les points de vigilance</h5>
+<ol><li><strong>Le disque inclus est « éphémère ».</strong> La page du produit dit qu'il « est supprimé avec le serveur ». Sur ce type de plateforme (OpenStack), un tel disque survit normalement aux redémarrages, mais une mauvaise manipulation peut l'effacer. Je mettrais donc les données PostgreSQL sur un <strong>volume persistant</strong> séparé (environ 1 $ par mois), avec des sauvegardes <code>pg_dump</code> régulières.</li><li><strong>C'est une jeune entreprise</strong>, active depuis 2025.<ul><li>Ses certifications (SOC 2, ISO 27001) sont « en cours », et la conformité à la loi fédérale (LPRPDE) est indiquée comme « prévue ».</li><li>Ses pages emploient deux raisons sociales : « Patrii Québec inc. » et « Patrii Cloud inc. ».</li><li>La disponibilité promise est de 99,9 %. Pour une V1, c'est acceptable, à condition de garder des sauvegardes que tu peux restaurer ailleurs.</li></ul></li></ol>
+<h5>Pour la Loi 25, c'est un bon choix</h5>
+<ul><li><strong>Données à Montréal</strong>, chez une entreprise québécoise, et contrat régi par le droit québécois. Pas d'évaluation pour un transfert hors Québec.</li><li><strong>Un contrat de sous-traitance existe</strong> (<a href="https://patrii.cloud/fr_CA/legal/dpa">entente de traitement des données</a>). Il prévoit des données gardées au Canada, un droit de vérification, et l'effacement des données à la fin du contrat. C'est ce que la Loi 25 exige d'un fournisseur qui traite des renseignements personnels pour toi. Conserve-en une copie datée.</li></ul>
+<p class="coupe">[…] Questions à poser au soutien et étapes de commande retirées.</p></div></div></div>
+<div class="message user" id="msg-2026-11-30T21-20-41-833Z"><div class="message-header"><span class="role-label">User</span><a href="#msg-2026-11-30T21-20-41-833Z" class="timestamp-link"><time datetime="2026-11-30T21:20:41.833Z" data-timestamp="2026-11-30T21:20:41.833Z">2026-11-30T21:20:41.833Z</time></a></div><div class="message-content">
+<div class="user-content"><p>Si je prends la passerelle externe, l'adresse IPv4 uniquement, ça ajoute 4,30$. Le volume de 1Go de stockage persistant est à 0,10$ par mois selon le site, ce qui fait un total de 9,65 avant taxes. Est-ce que j'ai manqué quelque chose?</p></div></div></div>
+<div class="message assistant" id="msg-2026-11-30T21-20-54-717Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-11-30T21-20-54-717Z" class="timestamp-link"><time datetime="2026-11-30T21:20:54.717Z" data-timestamp="2026-11-30T21:20:54.717Z">2026-11-30T21:20:54.717Z</time></a></div><div class="message-content">
+<div class="assistant-text"><p>Ton calcul est juste : 5,25 $ + 2,15 $ + 2,15 $ + 0,10 $ = <strong>9,65 $ avant taxes</strong>. Il manque quelques éléments, dont un qui compte.</p>
+<p><strong>1. Le volume de 1 Go est trop petit.</strong> Le 0,10 $ est un prix <strong>par Go</strong> : tu choisis la taille du volume, et la facture suit.</p>
+<ul><li><strong>Les données elles-mêmes sont petites :</strong> ta base de développement pèse 58 Mo, catalogue compris.</li><li><strong>Mais PostgreSQL a besoin de place pour son journal de transactions (WAL).</strong> Il peut monter jusqu'à 1 Go par défaut. Un volume de 1 Go risque donc de se remplir, et PostgreSQL s'arrête quand son disque est plein.</li><li><strong>Les copies de sauvegarde (<code>pg_dump</code>) prennent aussi de la place</strong> si elles restent sur le même volume.</li></ul>
+<p>Prends <strong>5 Go (0,50 $)</strong>, ou 10 Go (1,00 $) pour être tranquille. C'est 40 à 90 cents de plus par mois.</p>
+<p><strong>2. Les taxes.</strong> Avec la TPS et la TVQ (14,975 %), 10,05 $ avec un volume de 5 Go deviennent environ <strong>11,55 $ par mois</strong>.</p>
+<p><strong>3. Les instantanés (facultatifs).</strong> Ils coûtent 0,07 $ par Go et par mois, soit environ 1,40 $ pour garder une image complète du serveur de 20 Go. Ce n'est pas indispensable si tu fais des sauvegardes <code>pg_dump</code> régulières et que tu peux réinstaller le serveur à partir du dépôt. C'est simplement plus rapide en cas de pépin.</p>
+<p><strong>4. Les frais en dehors de Patrii</strong>, qu'il faut prévoir quel que soit l'hébergeur :</p>
+<ul><li><strong>Nom de domaine :</strong> environ 15 à 25 $ par année pour un <code>.ca</code>.</li><li><strong>Courriel transactionnel :</strong> AWS SES à Montréal coûte environ 0,10 $ US par tranche de 1 000 courriels, donc pratiquement rien pour 100 utilisateurs. Ton compte AWS est déjà prêt pour ça.</li><li><strong>Trafic hors du Canada :</strong> Patrii ne dit rien sur son prix. Ça ne devrait pas te concerner si tes utilisateurs sont au Canada.</li></ul>
+<p><strong>Total réaliste :</strong> environ <strong>11,50 à 13 $ CA par mois</strong>, taxes comprises, plus le nom de domaine.</p></div></div></div>
+<h2>Partie 4 — La décision</h2>
+<div class="message user" id="msg-2026-12-01T02-32-30-947Z"><div class="message-header"><span class="role-label">User</span><a href="#msg-2026-12-01T02-32-30-947Z" class="timestamp-link"><time datetime="2026-12-01T02:32:30.947Z" data-timestamp="2026-12-01T02:32:30.947Z">2026-12-01T02:32:30.947Z</time></a></div><div class="message-content">
+<div class="user-content"><p>J'ai décidé d'y aller avec Amazon AWS pour des raisons de simplicité et de fiabilité. Avec le serveur a Montréal.</p></div></div></div>
+<div class="message assistant" id="msg-2026-12-01T02-33-10-636Z"><div class="message-header"><span class="role-label">Assistant</span><a href="#msg-2026-12-01T02-33-10-636Z" class="timestamp-link"><time datetime="2026-12-01T02:33:10.636Z" data-timestamp="2026-12-01T02:33:10.636Z">2026-12-01T02:33:10.636Z</time></a></div><div class="message-content">
+<div class="assistant-text"><p>Bon choix pour la simplicité. J'ai vérifié ton compte AWS à Montréal (<code>ca-central-1</code>) : la connexion fonctionne, et il n'y a encore aucun serveur, aucune adresse IP fixe ni aucune clé SSH. On part de zéro.</p>
+<p><strong>Ce que je propose de créer :</strong></p>
+<table><tr><th>Élément</th><th>Choix</th><th>Coût</th></tr><tr><td>Serveur</td><td>Lightsail <code>micro_3_0</code> : 1 Go de RAM, 2 vCPU, 40 Go de disque, 2 To de trafic</td><td>7 $ US/mois (≈ 9,80 $ CA), adresse IPv4 comprise</td></tr><tr><td>Système</td><td>Ubuntu 24.04 LTS</td><td>inclus</td></tr><tr><td>Adresse IP fixe</td><td>attachée au serveur, pour pointer ton domaine dessus</td><td>gratuite tant qu'elle reste attachée</td></tr><tr><td>Clé SSH</td><td>ta clé SSH existante</td><td>gratuit</td></tr><tr><td>Pare-feu Lightsail</td><td>ports 22, 80 et 443 seulement</td><td>gratuit</td></tr><tr><td>Instantané automatique</td><td>une copie quotidienne du disque</td><td>≈ 0,05 $ US par Go utilisé</td></tr></table>
+<p><strong>Pourquoi 1 Go suffit :</strong> pour moins de 100 utilisateurs, PostgreSQL, l'API et Caddy tiennent dans 1 Go si j'ajoute 2 Go d'espace d'échange (swap). Le disque de 40 Go est persistant : pas besoin de volume séparé comme chez Patrii. Si ça devient serré, tu pourras passer au forfait 2 Go (12 $ US) à partir d'un instantané.</p>
+<p><strong>Comment je le créerais :</strong> les règles de ton <code>CLAUDE.md</code> demandent de décrire l'infrastructure dans un fichier plutôt que de taper les commandes à la main. J'écrirais donc un gabarit CloudFormation, <code>infra/lightsail.yaml</code>, sur une nouvelle branche créée à partir de <code>main</code> à jour. Je le validerais, puis je le déploierais. Tu pourras recréer exactement le même serveur au besoin.</p>
+<p><strong>Un point de sécurité :</strong> ta session AWS actuelle utilise le compte <strong>root</strong>. Ça passe pour démarrer, mais on devrait ensuite créer un utilisateur dédié (IAM Identity Center) et réserver le root aux urgences. Je peux te guider là-dessus après.</p>
+<p>Est-ce que je crée le serveur <code>micro_3_0</code> comme décrit ? Il sera facturé dès sa création.</p></div></div></div>
+</div>
+</body>
+</html>
