@@ -24,9 +24,7 @@ Cet article porte sur les apprentissages et les défis que j'ai rencontré lors 
 
 J'aborderai ici **3 sujets** qui ont suscité une réflexion inattendue lors du développement. J'aborderai la façon de faire que j'ai adopté pour gérer les fonctions dupliquées entre plusieurs services, l'ajout de la librairie `jscpd` pour m'aider à détecter le code _copier/coller_ entre mes fichiers, ainsi que la découverte des relations (`relationship`) inter-modèles et mes considérations en matière de sécurité.
 
-Vous pouvez également consulter la [vidéo explicative](https://youtu.be/xKFyHWf_j0A) où je décris certains enjeux abordés ci-dessous.
-
-{{< youtube-card id="xKFyHWf_j0A" title="Vidéo 3: Conception des modèles" >}}
+{{< youtube-card id="xKFyHWf_j0A" title="Conception des modèles de données" >}}
 
 # La gestion des fonctions dupliquées
 

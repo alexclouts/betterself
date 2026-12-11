@@ -23,9 +23,7 @@ width="500">}}
 
 L'article de cette semaine discute de la mise en place du lecteur de code-barres. Je présente les défis liés à la réalisation des tests sur un appareil mobile dans un environnement local. De plus, j'analyserai les limites de l'utilisation d'une base de données publique pour la gestion des données, surtout en ce qui concerne les unités de mesure non normalisés.
 
-Vous pouvez également consulté la [Vidéo 6: Lecteur de code barres](https://youtu.be/n5oUSrrmOo4) où je vous fait une courte démonstration du projet en cours.
-
-{{< youtube-card id="n5oUSrrmOo4" title="Vidéo 6: Lecteur de code barres" >}}
+{{< youtube-card id="n5oUSrrmOo4" title="Lecteur de code barres et démonstration" >}}
 
 ## Les tests
 
