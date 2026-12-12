@@ -27,6 +27,28 @@ Une base de données permettrait de conserver les informations propres à chaque
 
 # Déploiement
 
+## Lancer avec Docker
+
+Docker suffit pour lancer l'application complète, sous Windows, macOS ou Linux : Python, Node et PostgreSQL ne sont pas requis sur la machine. Il faut Docker Desktop (Windows, macOS) ou Docker Engine avec le module Compose (Linux). Depuis la racine du projet :
+
+```bash
+docker compose --profile app up -d --build    # construit les images, puis démarre les services
+```
+
+| Service   | Adresse                      | Rôle                                                       |
+| --------- | ---------------------------- | ---------------------------------------------------------- |
+| `web`     | http://localhost:8080        | Application (Caddy sert le frontend et relaie `/api`)      |
+| `api`     | http://localhost:8000/docs   | API FastAPI, qui applique les migrations au démarrage      |
+| `mailpit` | http://localhost:8025        | Courriels envoyés par l'API (vérification du compte, etc.) |
+| `db`      | `localhost:5432`             | PostgreSQL (bases `betterself` et `betterself_test`)       |
+
+- Le premier lancement prend quelques minutes : les images sont construites. Après une modification du code, relancer la même commande pour reconstruire.
+- Pour créer un compte, ouvrir le lien de vérification reçu dans Mailpit.
+- `docker compose --profile app logs -f api` affiche les journaux de l'API.
+- `docker compose --profile app down` arrête tout. Les données restent dans le volume `pgdata`; `down -v` les efface.
+- Les images `api` et `web` sont celles de la production (`backend/Dockerfile`, `frontend/Dockerfile`). Seules les variables d'environnement changent (voir `deploy/README.md` pour le serveur).
+- Sans le profil `app`, `docker compose up -d` ne démarre que PostgreSQL et Mailpit, pour développer avec `uv` et `npm` (section suivante). Le port 8080 est alors libre pour `npm run dev`.
+
 ## Pipeline CI
 
 L’intégration continue (CI) exécute automatiquement les tests du backend à chaque push ou pull request vers la branche `main`. La configuration se trouve dans `.github/workflows/ci.yml`.
