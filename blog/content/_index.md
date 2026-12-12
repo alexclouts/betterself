@@ -8,7 +8,7 @@ Bienvenue sur mon blog **Le Gourmet** ! L'objectif de ce blog est de documenter 
 Le menu `Publications` vous offre un aperçu des plus récents développements.
 Vous y trouverez mes réflexions, les choix techniques que j'ai fait pour ce projet et les connaissances acquises en cours de route.
 
-Cliquez sur [ce lien](https://betterself.cloutierdev.com/) pour accéder à l'application.
+{{< app-card url="https://betterself.cloutierdev.com/" >}}
 
 Voici la liste des vidéos réalisées lors du développement du projet :
 
