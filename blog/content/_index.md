@@ -20,4 +20,5 @@ Voici la liste des vidéos réalisées lors du développement du projet :
 {{< youtube-card id="gS_KuYTpvRI" title="Les ramifications du Frontend" >}}
 {{< youtube-card id="n5oUSrrmOo4" title="Lecteur de code barres et démonstration" >}}
 {{< youtube-card id="I0WJ_cGlqkE" title="Envoi de courriels et politique de confidentialité" >}}
+{{< youtube-card id="lT4VaW4H6nQ" title="Présentation finale du projet" >}}
 {{< /videos >}}
